@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biology visualizers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101318);--ink:light-dark(#15181e,#e8ebf0);--mute:light-dark(#5a6170,#9ca5b4);--panel:light-dark(#f4f5f7,#181d25);--line:light-dark(#d8dbe1,#2c333f)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{padding:clamp(32px,6vw,72px) max(5vw,16px) 24px;background:linear-gradient(135deg,#0f766e,#1d4ed8);color:#fff}
+h1,h2{font-family:Lexend,system-ui,sans-serif;margin:0;line-height:1.15}h1{font-size:clamp(34px,5.4vw,54px)}header p{margin:12px 0 0;max-width:60ch;opacity:.92}
+main{padding:32px max(5vw,16px) 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:18px;max-width:1300px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:22px}
+a.card:hover,a.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+a.card h2{font-size:24px;color:var(--c)}a.card p{margin:10px 0 0;color:var(--mute);font-size:16px}a.card ul{margin:10px 0 0;padding-left:1.1em;font-size:15.5px}
+footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:15px}
+</style></head><body>
+<header><h1>Biology visualizers</h1><p>Interactive pages for exploring the molecules of life: drag, slide and play to see how structure explains function.</p></header>
+<main>
+<a class="card" href="carbohydrates.html" style="--c:light-dark(#c2410c,#fb923c)"><h2>Carbohydrates</h2><p>Monomers to polysaccharides.</p><ul><li>Carbon bonding builder</li><li>Condensation &amp; hydrolysis</li><li>Mono-, di- and polysaccharides</li><li>Energy release, glycoproteins</li></ul></a>
+<a class="card" href="lipids.html" style="--c:light-dark(#b45309,#fbbf24)"><h2>Lipids</h2><p>Fats, oils and membranes.</p><ul><li>Hydrophobic properties</li><li>Triglycerides &amp; fatty acids</li><li>Cis vs trans, energy storage</li><li>The lipid bilayer</li></ul></a>
+<a class="card" href="proteins.html" style="--c:light-dark(#be185d,#f472b6)"><h2>Proteins</h2><p>From amino acids to denaturation.</p><ul><li>The 20 amino acids</li><li>Peptide bonds</li><li>Essential amino acids, diversity</li><li>Effect of temperature and pH</li></ul></a>
+<a class="card" href="water.html" style="--c:light-dark(#0369a1,#38bdf8)"><h2>Water</h2><p>Why water is special.</p><ul><li>Polarity &amp; hydrogen bonds</li><li>Cohesion &amp; adhesion</li><li>Solvent properties</li><li>Physical properties</li></ul></a>
+</main>
+<footer>Simplified models for learning: drawings and animations are not to scale.</footer>
+</body></html>

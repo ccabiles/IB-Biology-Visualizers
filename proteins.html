@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protein visualizer</title>
+<meta name="claude:search" content="An interactive protein visualizer for biology students, a companion to the carbohydrate and lipid visualizers. Sections cover amino acid structure and R groups, peptide bonds formed by condensation, and the primary, secondary, tertiary and quaternary levels of protein structure.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: clear, exact, friendly
+   IDEA companion to the carbohydrate visualizer: same model-kit wall chart, in amber for lipids
+   COLOUR white ground and ink, amber title band; blue water, lavender non-polar solvent, golden lipids
+   TYPE Lexend display + Atkinson Hyperlegible text */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101318);--ink:light-dark(#15181e,#e8ebf0);--mute:light-dark(#5a6170,#9ca5b4);--panel:light-dark(#f4f5f7,#181d25);--line:light-dark(#d8dbe1,#2c333e);--ox:light-dark(#cc1430,#ff6074);--band:light-dark(#1e3a8a,#172c66);--w:light-dark(#1370c8,#66b4ff);--water:light-dark(#dcefff,#16314a);--hex:light-dark(#efeafd,#272340);--hexs:light-dark(#7c6bb5,#b3a6ec);--stagebg:light-dark(#fbfbfc,#2a313d);--hc1:light-dark(#b45309,#fbbf24);--st:light-dark(#3d8a2c,#79cf5c);--oil:#f2c230;--fat:#f3e3b0;--wax:#e8c25a;--ster:#f4f4f4;--head:light-dark(#d9480f,#ff8a4c);--hc2:light-dark(#0f766e,#2dd4bf);--phos:#f5c518;--philic:light-dark(#1d6fd1,#5fb0ff);--phobic:light-dark(#c2410c,#fb923c);--hc3:light-dark(#7c3aed,#b794ff);--db:light-dark(#d6141f,#ff5c66);--hc4:light-dark(#be185d,#f472b6);--good:light-dark(#2f8a1f,#6fd65a);--plaque:#f4d35e;--art:light-dark(#f6c9c9,#5a2a2e);--artw:light-dark(#d98585,#a85a60);--blood:light-dark(#fbe4e4,#3a1d20);--hc5:light-dark(#0369a1,#38bdf8);--cyto:light-dark(#fde8e1,#3b2a2a);--carb:light-dark(#a0522d,#d08a5c);--sky:light-dark(#e3f1fd,#18273a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:19px;letter-spacing:-.01em}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff;padding-bottom:28px}
+header p{max-width:64ch;margin:14px 0 0;font-size:17px;color:#e6edff}
+header a{color:#fff;font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);align-items:center}
+nav a{flex:none;padding:13px 12px;color:var(--ink);text-decoration:none;font-weight:700}
+nav a:hover{color:var(--hc1)}
+nav a.other{margin-left:auto;color:var(--mute);font-weight:400}
+section+section{border-top:1px solid var(--line)}
+#hydro h2{color:var(--hc1)}#tri h2,#tri .cards3 h3{color:var(--hc2)}#tri .pick .seg button[aria-pressed=true]{background:var(--hc2);border-color:var(--hc2)}
+#fa h2,#fa .cards3 h3{color:var(--hc3)}#fa .seg button[aria-pressed=true]{background:var(--hc3);border-color:var(--hc3);color:#fff}#fsvg{display:block;width:100%;height:auto}
+.facard.dim{opacity:.45}.facard dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facard dt{font-weight:700;color:var(--mute)}.facard dd{margin:0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{border:1.5px solid var(--hc3);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+#ct h2,#ct .cards3 h3{color:var(--hc4)}#ct .seg button[aria-pressed=true]{background:var(--hc4);border-color:var(--hc4);color:#fff}#ct button.go{background:var(--hc4);border-color:var(--hc4)}#ct input[type=range]{accent-color:var(--hc4)}#ksvg,#vsvg{display:block;width:100%;height:auto}#ct .ctab thead th{color:var(--hc4)}
+#es h2,#es .cards3 h3{color:var(--hc5)}#es .seg button[aria-pressed=true]{background:var(--hc5);border-color:var(--hc5);color:#fff}#es button.go{background:var(--hc5);border-color:var(--hc5)}#es input[type=range]{accent-color:var(--hc5)}#asvg,#qsvg,#bsvg{display:block;width:100%;height:auto}
+#tsvg,#csvg{display:block;width:100%;height:auto}.badge{display:inline-block;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
+.ctab{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.ctab th,.ctab td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}.ctab thead th{font-family:Lexend,system-ui,sans-serif;color:var(--hc2)}.ctab tbody th{color:var(--mute);white-space:nowrap}.tscroll{overflow-x:auto}
+.lede{color:var(--mute);max-width:70ch;margin:10px 0 0}
+label.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--hc1);margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+button.go{background:var(--hc1);border-color:var(--hc1);color:#fff}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px}
+.anim{background:var(--stagebg)}
+.modebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.lbl2{font-weight:700;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg)}
+.ctl input[type=range]{flex:1;min-width:140px;accent-color:var(--hc1)}
+.rl{font-weight:700;color:var(--mute);font-size:15px}
+.cap{margin:0;padding:14px 16px;min-height:3.4em;border-top:1px solid var(--line)}
+svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+#hsvg{display:block;width:100%;height:auto}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px;margin-top:16px}
+.cards3>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.cards3 h3{margin:0 0 8px;color:var(--hc1)}.cards3 p{margin:6px 0 0}
+.cards3 svg{display:block;width:100%;max-width:320px;height:auto;margin:4px auto 6px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:18px}.pick .seg button[aria-pressed=true]{background:var(--hc1);border-color:var(--hc1);color:#fff}.subt{margin-top:12px}.subt button{min-height:40px}
+#mcards{grid-template-columns:repeat(auto-fit,minmax(14em,1fr))}.mcard h3{display:flex;align-items:center;gap:8px}.mcard ul{margin:6px 0 0;padding-left:1.2em}.mcard li{margin:2px 0}.mcard.on{outline:3px solid var(--hc1);outline-offset:-1px}
+.facts{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facts dt{font-weight:700;color:var(--mute)}.facts dd{margin:0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+#aa h2,#aa .cards3 h3{color:var(--pa)}#pb h2,#pb .cards3 h3{color:var(--pb)}#ps h2,#ps .cards3 h3{color:var(--pc)}
+:root{--pa:light-dark(#1d4ed8,#60a5fa);--pb:light-dark(#0f766e,#2dd4bf);--pc:light-dark(#9333ea,#c084fc);--amine:light-dark(#1d6fd1,#5fb0ff);--carbx:light-dark(#d6141f,#ff5c66);--rg:light-dark(#2f8a1f,#6fd65a);--np:#f59e0b;--po:#38bdf8;--pos:#6366f1;--neg:#ef4444}
+.aalist{flex-direction:column;align-items:stretch;gap:6px}.aarow{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.aagrp{font-weight:700;font-size:13.5px;min-width:12.5em}
+.aachip{min-height:34px;padding:0 11px;font-size:14px;border-radius:999px;border-color:var(--cc);border-width:1.5px}.aachip.on{background:var(--cc);color:#15181e}
+#aaall{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}#aaall[hidden]{display:none}@media(max-width:760px){#aaall{grid-template-columns:1fr}.aagrp{min-width:0;width:100%}}
+.quad{border:2px solid var(--cc);border-radius:16px;padding:10px 12px;background:var(--bg)}.quad h4{margin:0 0 8px;font-family:Lexend,system-ui,sans-serif;font-size:16px;color:var(--cc)}.quad h4 span{color:var(--mute);font-weight:400}.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;align-items:start}
+#aaall .aacard{padding:6px 6px 2px}#aaall .aacard .nm{font-size:13px}#aaall .aacard .ab{font-size:11px}#asv[hidden]{display:none}
+#aagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:start;gap:10px;margin-top:10px}#aagrid .gcat{grid-column:1/-1;margin:14px 0 0;font-family:Lexend,system-ui,sans-serif;font-size:17px}#aagrid .gcat span{color:var(--mute);font-weight:400}
+.aacard{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:10px 10px 6px;min-height:0;height:auto;border-radius:14px;border:1.5px solid var(--line);border-top:5px solid var(--cc);background:var(--panel)}.aacard:hover{border-color:var(--cc)}.aacard.on{outline:3px solid var(--cc);outline-offset:1px}.aacard{position:relative}.aacard .pin{position:absolute;top:8px;right:8px;font-size:11.5px;font-weight:700;color:#15181e;background:var(--cc);border-radius:999px;padding:1px 8px}#aashow button[aria-pressed=true],#aamode button[aria-pressed=true]{background:var(--pa);border-color:var(--pa);color:#fff}
+.aacard .nm{font-family:Lexend,system-ui,sans-serif;font-size:15px}.aacard .ab{font-size:12.5px;color:var(--mute);font-weight:400}.aacard svg{width:100%;height:auto;margin-top:4px}
+#aa .seg button[aria-pressed=true]{background:var(--pa);border-color:var(--pa);color:#fff}#pb .seg button[aria-pressed=true],#pb button.go{background:var(--pb);border-color:var(--pb);color:#fff}#pb input[type=range]{accent-color:var(--pb)}#ps .seg button[aria-pressed=true]{background:var(--pc);border-color:var(--pc);color:#fff}
+#asv,#psv,#ssv{display:block;width:100%;height:auto}.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:#15181e}
+nav a.other+a.other{margin-left:0}
+#ea h2,#ea .cards3 h3{color:var(--pe)}#ea .seg button[aria-pressed=true]{background:var(--pe);border-color:var(--pe);color:#fff}
+:root{--pe:light-dark(#c2410c,#fb923c);--es:light-dark(#c2410c,#fb923c);--ne:light-dark(#0369a1,#38bdf8);--mi:light-dark(#6b7280,#9ca3af)}
+#esvg{display:block;width:100%;height:auto}#esvg .pill{cursor:pointer}#esvg .pill:focus{outline:none}#esvg .pill:focus-visible rect{stroke-width:4}
+.einfo{padding:14px 18px;border-top:1px solid var(--line);background:var(--bg)}.einfo h3{margin:0 0 4px;font-family:Lexend,system-ui,sans-serif}.einfo p{margin:4px 0 0}
+.etag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:#fff;margin-left:8px;vertical-align:middle}
+.ekey{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 18px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}.ekey span{display:inline-flex;align-items:center;gap:6px}
+#pd h2,#pd .cards3 h3{color:var(--pdv)}#pd .seg button[aria-pressed=true],#pd button.go{background:var(--pdv);border-color:var(--pdv);color:#fff}#pd input[type=range]{accent-color:var(--pdv)}
+:root{--pdv:light-dark(#be185d,#f472b6)}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;padding:18px 14px 6px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:3px}.slot b{width:44px;height:52px;border-radius:10px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-family:Lexend,system-ui,sans-serif;font-size:24px;color:#15181e;transition:background .15s}
+.slot small{font-size:12px;color:var(--mute);font-weight:700}.slot.more b{background:none;border-style:dashed;color:var(--mute);font-size:16px;width:auto;padding:0 10px}
+.eqn{text-align:center;font-size:18px;padding:4px 14px 2px}.eqn .big{display:block;font-family:Lexend,system-ui,sans-serif;font-size:clamp(22px,4.4vw,38px);font-weight:700;color:var(--pdv);word-break:break-all;line-height:1.2;margin:6px 0 2px}
+.eqn .sub{font-size:15px;color:var(--mute)}
+#dgrid{display:block;margin:10px auto 0;max-width:100%;height:auto;image-rendering:pixelated}
+#dlog{display:block;width:100%;height:auto}
+.dnote{text-align:center;color:var(--mute);font-size:14.5px;padding:6px 14px 14px}
+#dn5 h2,#dn5 .cards3 h3{color:var(--pdn)}#dn5 .seg button[aria-pressed=true],#dn5 button.go{background:var(--pdn);border-color:var(--pdn);color:#fff}#dn5 input[type=range]{accent-color:var(--pdn)}
+:root{--pdn:light-dark(#b91c1c,#f87171);--hb:light-dark(#2563eb,#60a5fa);--ib:light-dark(#7c3aed,#a78bfa);--ss:#ca8a04}
+#nsvg{display:block;width:100%;height:auto}.nkey{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 18px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}.nkey span{display:inline-flex;align-items:center;gap:6px}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1>Protein visualizer</h1>
+<p>How amino acids join into polypeptides, and how those chains fold into working proteins. A companion to the <a href="carbohydrates.html">Carbohydrate visualizer</a>, the <a href="lipids.html">Lipid visualizer</a> and the <a href="water.html">Water visualizer</a>.</p>
+</div></header>
+<nav aria-label="Sections"><div class="wrap"><a href="#aa">1 · Amino Acids</a><a href="#pb">2 · Peptide Bonds</a><a href="#ea">3 · Essential Amino Acids</a><a href="#pd">4 · Protein Diversity</a><a href="#dn5">5 · Effect on Structure</a><a href="#ps" hidden>Protein Structure</a><a class="other" href="carbohydrates.html">↔ Carbohydrates</a><a class="other" href="lipids.html">↔ Lipids</a><a class="other" href="water.html">↔ Water</a></div></nav>
+
+<section class="band" id="aa"><div class="wrap">
+<h2>Amino acids: the monomers of proteins</h2>
+<p class="lede">Every amino acid has the same backbone: a central carbon joined to an <b style="color:var(--amine)">amine group</b>, a <b style="color:var(--carbx)">carboxyl group</b>, a hydrogen atom and an <b style="color:var(--rg)">R group</b>. There are 20 amino acids in proteins, and only the R group differs between them.</p>
+<div class="stage">
+<div class="modebar aalist" id="aalist"></div>
+<div class="modebar"><button id="aaprev" aria-label="Previous amino acid">◀</button><span class="rl" id="aacount" style="min-width:6.5em;text-align:center"></span><button id="aanext" aria-label="Next amino acid">▶</button><label class="ck" style="margin-left:auto"><input type="checkbox" id="aahl" checked>Highlight the groups</label><label class="ck"><input type="checkbox" id="aafade" checked>Fade the identical backbone</label></div>
+<div class="anim"><svg id="asv" viewBox="0 0 760 380" role="img" aria-label="Structure of an amino acid"></svg><div id="aaall" hidden></div></div>
+<p class="cap" id="acap"></p>
+</div>
+<div class="cards3"><div><h3>Amine group (–NH₂)</h3><p>Contains nitrogen. Its H takes part in forming a peptide bond. In cells it usually carries an extra H⁺ (–NH₃⁺).</p></div><div><h3>Carboxyl group (–COOH)</h3><p>An acidic group. Its –OH is removed when a peptide bond forms. In cells it usually loses H⁺ (–COO⁻).</p></div><div><h3>R group</h3><p>The variable side chain. It can be <b>non-polar</b> (hydrophobic), <b>polar</b>, or <b>charged</b> (+ or −). R groups decide how a protein folds and what it does.</p></div></div>
+</div></section>
+
+<section class="band" id="pb"><div class="wrap">
+<h2>Peptide bonds: building a polypeptide</h2>
+<p class="lede">Amino acids join by <b>condensation</b>: the –OH of one carboxyl group and an H from the next amine group are removed as water, forming a <b>peptide bond</b> (C–N). Two amino acids make a dipeptide; many make a polypeptide.</p>
+<div class="stage">
+<div class="modebar"><span class="lbl2">Build a</span><div class="seg" id="ptype" role="group" aria-label="Chain type"><button data-n="2" aria-pressed="false">Dipeptide</button><button data-n="3" aria-pressed="false">Tripeptide</button><button data-n="6" aria-pressed="true">Polypeptide</button></div><span class="rl" style="margin-left:6px">Amino acids in chain</span><input type="range" id="pn" min="2" max="10" value="4" aria-label="Number of amino acids in the chain" style="flex:1;min-width:140px;max-width:260px;accent-color:var(--pb)"><span class="rl" id="pnl" style="min-width:1.5em">4</span></div>
+<div class="modebar"><span class="badge" id="pbadge" style="background:var(--pb)">Condensation →</span><label class="ck" style="margin-left:auto"><input type="checkbox" id="pen" checked>Show energy</label><label class="ck"><input type="checkbox" id="psimple">Simple shapes</label></div>
+<div class="anim"><div id="ptitle" style="text-align:center;font-weight:700;font-size:17px;padding:12px 10px 0"></div><div id="pwrap"><svg id="psv" viewBox="0 40 760 360" style="display:block;width:100%;height:auto" role="img" aria-label="Amino acids joining by peptide bonds"></svg></div></div>
+<div class="ctl"><button class="go" id="pplay">Play condensation</button><button id="phyd">Play hydrolysis</button><button id="pprev" aria-label="Previous step">◀ Step</button><button id="pnext" aria-label="Next step">Step ▶</button><input type="range" id="psl" min="0" max="3000" value="0" aria-label="Reaction progress"><span class="rl" id="prl">0 peptide bonds</span></div>
+<p class="cap" id="pcap"></p>
+</div>
+<div class="cards3"><div><h3>Peptide bond</h3><p>The covalent bond between the carbon of one carboxyl group and the nitrogen of the next amine group: –CO–NH–.</p></div><div><h3>Direction</h3><p>A polypeptide always has a free amine group at one end (the <b>N-terminus</b>) and a free carboxyl group at the other (the <b>C-terminus</b>).</p></div><div><h3>Hydrolysis</h3><p>Protease enzymes (such as pepsin and trypsin in digestion) add water back to break peptide bonds and release amino acids.</p></div></div>
+</div></section>
+
+<section class="band" id="ea"><div class="wrap">
+<h2>Essential vs non-essential amino acids</h2>
+<p class="lede">Of the 20 amino acids, <b>9 are essential</b>: the body cannot make them, so they must come from food. The other <b>11 are non-essential</b>: the body makes them itself, and a few of them are built from essential amino acids.</p>
+<div class="pick"><span class="lbl2">Show</span><div class="seg" id="emode" role="group" aria-label="Which links to show"><button data-m="ess" aria-pressed="true">Made from essential amino acids</button><button data-m="all" aria-pressed="false">Where every non-essential one comes from</button></div></div>
+<div class="stage">
+<svg id="esvg" viewBox="0 0 760 500" role="img" aria-label="Map linking essential amino acids to the non-essential amino acids made from them"></svg>
+<div class="ekey" id="ekey"></div>
+<div class="einfo" id="einfo" aria-live="polite"></div>
+</div>
+<div class="cards3">
+<div class="stage" style="padding:16px 18px;margin-top:0"><h3>Essential (9)</h3><p>Must be eaten. <b>Complete proteins</b> contain all 9: meat, fish, eggs, dairy, soya and quinoa.</p><p>Most plant proteins are low in one or more, so vegans combine foods, for example rice + beans, or hummus + pitta bread.</p></div>
+<div class="stage" style="padding:16px 18px;margin-top:0"><h3>Non-essential (11)</h3><p>Made in the body, mainly in the liver. Most are built from molecules made during <b>respiration</b> (from glucose), plus an amino group (–NH₂) passed on from another amino acid (<b>transamination</b>).</p></div>
+<div class="stage" style="padding:16px 18px;margin-top:0"><h3>Why the links matter</h3><p>If the diet is short of <b>phenylalanine</b>, the body cannot make enough <b>tyrosine</b>; short of <b>methionine</b>, it cannot make enough <b>cysteine</b>.</p><p>People with <b>PKU</b> (phenylketonuria) cannot convert phenylalanine into tyrosine, so for them tyrosine becomes essential.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="pd"><div class="wrap">
+<h2>Protein diversity</h2>
+<p class="lede">Each position in a polypeptide can hold any of the <b>20 amino acids</b>. So a chain of <b>n</b> amino acids can be built in <b>20 × 20 × … (n times) = 20<sup>n</sup></b> different sequences, and each sequence folds into its own shape.</p>
+<div class="pick"><span class="lbl2">Chain length</span><input type="range" id="dn" min="1" max="20" value="3" aria-label="Number of amino acids" style="flex:1;min-width:160px;max-width:340px"><span class="rl" id="dnl" style="min-width:5.5em">n = 3</span>
+<div class="seg" id="dpre" role="group" aria-label="Real proteins"><button data-n="51" aria-pressed="false">Insulin (51)</button><button data-n="146" aria-pressed="false">Haemoglobin β chain (146)</button><button data-n="300" aria-pressed="false">Average protein (~300)</button></div></div>
+<div class="stage">
+<div class="slots" id="dslots" aria-label="Sequence positions"></div>
+<div class="eqn" id="deqn"></div>
+<div class="ctl" style="justify-content:center"><button class="go" id="drand">Make a random sequence</button></div>
+<canvas id="dgrid" width="600" height="300" aria-label="Every possible sequence drawn as a dot"></canvas>
+<p class="dnote" id="dgn"></p>
+<div style="padding:0 14px 6px"><svg id="dlog" viewBox="0 0 760 158" role="img" aria-label="Number of possible sequences on a scale of powers of ten"></svg></div>
+</div>
+<div class="cards3">
+<div class="stage" style="padding:16px 18px;margin-top:0"><h3>Order matters</h3><p>Gly–Ala and Ala–Gly are <b>different</b> dipeptides. Changing the order, or just one amino acid, gives a new sequence (primary structure).</p></div>
+<div class="stage" style="padding:16px 18px;margin-top:0"><h3>Sequence → shape → function</h3><p>The sequence decides how the chain folds, and the shape decides the job: enzymes, antibodies, hormones like insulin, transport proteins like haemoglobin, and structural proteins like collagen and keratin.</p></div>
+<div class="stage" style="padding:16px 18px;margin-top:0"><h3>Only a tiny fraction exist</h3><p>Humans make roughly <b>20,000</b> kinds of protein from their genes. Compared with 20<sup>300</sup> possible sequences for an average-sized protein, living things use only a minute fraction of what is possible.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="dn5"><div class="wrap">
+<h2>Effect on structure: denaturation</h2>
+<p class="lede">A protein's 3D shape is held by weak bonds between R groups: <b>hydrogen bonds</b>, <b>ionic bonds</b> and hydrophobic interactions, plus strong <b>disulfide bridges</b>. High temperature or the wrong pH breaks the weak bonds, the chain unfolds, and the protein is <b>denatured</b>: it loses its shape and stops working.</p>
+<div class="pick"><div class="seg" id="nmode" role="group" aria-label="What to change"><button data-m="t" aria-pressed="true">Temperature</button><button data-m="p" aria-pressed="false">pH</button></div>
+<div class="seg" id="nenz" role="group" aria-label="Enzyme" hidden><button data-e="pep" aria-pressed="false">Pepsin (stomach)</button><button data-e="amy" aria-pressed="true">Amylase (saliva)</button><button data-e="try" aria-pressed="false">Trypsin (small intestine)</button></div></div>
+<div class="stage">
+<svg id="nsvg" viewBox="0 0 760 410" role="img" aria-label="An enzyme unfolding as conditions change, beside a graph of its activity"></svg>
+<div class="ctl"><span class="rl" id="nlab">Temperature</span><input type="range" id="nsl" min="0" max="80" step="1" value="37" aria-label="Temperature"><span class="rl" id="nval" style="min-width:4.5em">37 °C</span><button id="nreset">New protein</button></div>
+<div class="nkey" id="nkey"></div>
+<p class="cap" id="ncap" aria-live="polite"></p>
+</div>
+<div class="cards3">
+<div class="stage" style="padding:16px 18px;margin-top:0"><h3>What changes, what doesn't</h3><p>Denaturation destroys the <b>secondary, tertiary and quaternary</b> structure. The <b>primary structure</b> (the amino acid sequence) is not changed: peptide bonds are strong covalent bonds and do not break.</p></div>
+<div class="stage" style="padding:16px 18px;margin-top:0"><h3>Temperature</h3><p>Heat makes the chain vibrate more until <b>hydrogen bonds</b> and other weak bonds break. Above about 40–50 °C most human proteins denature, and this is usually <b>permanent</b>: a cooked egg white never turns clear again. Cold does not denature; it just slows the protein down.</p></div>
+<div class="stage" style="padding:16px 18px;margin-top:0"><h3>pH</h3><p>Extra H⁺ (acid) or OH⁻ (alkali) changes the <b>charges on R groups</b>, so <b>ionic bonds</b> and hydrogen bonds break. Each enzyme has its own optimum: pepsin works in stomach acid (pH 2), amylase at pH 7, trypsin at pH 8.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="ps" hidden><div class="wrap">
+<h2>Protein structure: four levels</h2>
+<p class="lede">A polypeptide folds in stages. Pick a level to watch the same chain of 30 amino acids rearrange.</p>
+<div class="stage">
+<div class="modebar"><span class="lbl2">Level</span><div class="seg" id="slev" role="group" aria-label="Level of structure"><button data-l="0" aria-pressed="true">1 · Primary</button><button data-l="1" aria-pressed="false">2 · Secondary</button><button data-l="2" aria-pressed="false">3 · Tertiary</button><button data-l="3" aria-pressed="false">4 · Quaternary</button></div><label class="ck" style="margin-left:auto"><input type="checkbox" id="sbond" checked>Show bonds</label></div>
+<div class="anim"><svg id="ssv" viewBox="0 0 760 420" role="img" aria-label="Levels of protein structure"></svg></div>
+<p class="cap" id="scap"></p>
+</div>
+<div class="cards3" id="scards"></div>
+</div></section>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const e=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lerp=(a,b,t)=>a+(b-a)*t,f1=n=>Math.round(n*10)/10;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const at=(x,y,t,c='var(--ink)',fs=18,fw=700)=>`<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="${fw}" fill="${c}">${t}</text>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2.2)=>`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const box=(x,y,w,h,c,o=.16)=>`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="12" fill="${c}" fill-opacity="${o}" stroke="${c}" stroke-width="2" stroke-dasharray="6 4"/>`;
+/* ---------- 1 amino acids ---------- */
+const CO=c=>({np:'var(--np)',po:'var(--po)',pos:'var(--pos)',neg:'var(--neg)'})[c];
+const CAT={np:'Non-polar (hydrophobic)',po:'Polar (hydrophilic)',pos:'Charged + (basic)',neg:'Charged − (acidic)'};
+const S=(c,side,dbl)=>({c,side,dbl});
+const AA=[
+['gly','Glycine','Gly','G','np',['H'],'The smallest amino acid: its R group is a single hydrogen atom, so it fits into tight turns.'],
+['ala','Alanine','Ala','A','np',['CH₃'],'A small non-polar R group.'],
+['val','Valine','Val','V','np',[S('CH','CH₃'),'CH₃'],'A branched, non-polar R group.'],
+['leu','Leucine','Leu','L','np',['CH₂',S('CH','CH₃'),'CH₃'],'A branched non-polar R group, common in the hydrophobic core of proteins.'],
+['ile','Isoleucine','Ile','I','np',[S('CH','CH₃'),'CH₂','CH₃'],'Same atoms as leucine, arranged differently: still non-polar.'],
+['met','Methionine','Met','M','np',['CH₂','CH₂','S','CH₃'],'Contains sulfur. Almost every polypeptide starts with methionine.'],
+['phe','Phenylalanine','Phe','F','np',['CH₂','benz'],'A large non-polar ring.'],
+['trp','Tryptophan','Trp','W','np',['CH₂','indole'],'The largest R group: a double ring.'],
+['pro','Proline','Pro','P','np',['pro'],'Its R group bonds back to its own amine nitrogen, making a ring. This puts a sharp bend in the chain.'],
+['ser','Serine','Ser','S','po',['CH₂','OH'],'The –OH makes it polar, so it forms hydrogen bonds.'],
+['thr','Threonine','Thr','T','po',[S('CH','OH'),'CH₃'],'Polar: like serine, it has an –OH group.'],
+['cys','Cysteine','Cys','C','po',['CH₂','SH'],'Contains sulfur. Two cysteines can form a strong disulfide bridge (S–S).'],
+['tyr','Tyrosine','Tyr','Y','po',['CH₂','phenol'],'A ring with an –OH, which makes it polar.'],
+['asn','Asparagine','Asn','N','po',['CH₂',S('C','O',1),'NH₂'],'Polar: its C=O and NH₂ form hydrogen bonds.'],
+['gln','Glutamine','Gln','Q','po',['CH₂','CH₂',S('C','O',1),'NH₂'],'Like asparagine with one more CH₂: polar.'],
+['lys','Lysine','Lys','K','pos',['CH₂','CH₂','CH₂','CH₂','NH₃⁺'],'Positively charged: forms ionic bonds with negative R groups.'],
+['arg','Arginine','Arg','R','pos',['CH₂','CH₂','CH₂','NH',S('C','NH₂⁺',1),'NH₂'],'Positively charged: the most basic R group of all.'],
+['his','Histidine','His','H','pos',['CH₂','imid'],'Its ring can gain an H⁺ and become positively charged.'],
+['asp','Aspartic acid','Asp','D','neg',['CH₂',S('C','O',1),'O⁻'],'Negatively charged: forms ionic bonds with positive R groups.'],
+['glu','Glutamic acid','Glu','E','neg',['CH₂','CH₂',S('C','O',1),'O⁻'],'Negatively charged, like aspartic acid but one CH₂ longer.']].map(([k,n,ab,one,c,r,d])=>({k,n,ab,one,c,r,d}));
+const GEN={k:'R',n:'General',c:null,r:null};let aaK='R',aaHL=true,aaFade=true;
+const poly=(cx,cy,r,n,rot=-90)=>{const p=[];for(let j=0;j<n;j++){const t=(rot+j*360/n)*Math.PI/180;p.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}return p};
+const pg=(p,sw)=>`<polygon points="${p.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const lbl=(x,y,t,fs)=>`<rect x="${f1(x-t.length*fs*.32)}" y="${f1(y-fs*.55)}" width="${f1(t.length*fs*.64)}" height="${f1(fs*1.1)}" fill="var(--bg)" rx="3"/>`+at(x,y,t,'var(--ink)',fs);
+function rDraw(x,y,tok,fs,sw=2){let g='',yy=y,first=true;const gap=fs*.7;
+ tok.forEach(t=>{if(!first){g+=ln(x,yy-gap+3,x,yy-3,'var(--ink)',sw)}first=false;
+  if(typeof t=='string'&&!['benz','phenol','indole','imid','pro'].includes(t)){g+=at(x,yy+fs*.55,t,'var(--ink)',fs);yy+=fs*1.1+gap}
+  else if(t.c){const w=t.c.length*fs*.36;g+=at(x,yy+fs*.55,t.c,'var(--ink)',fs);const x1=x+w+3,x2=x1+fs*1.1,my=yy+fs*.55;g+=t.dbl?ln(x1,my-2.5,x2,my-2.5,'var(--ink)',sw)+ln(x1,my+2.5,x2,my+2.5,'var(--ink)',sw):ln(x1,my,x2,my,'var(--ink)',sw);g+=`<text x="${f1(x2+3)}" y="${f1(my)}" dominant-baseline="central" font-size="${fs}" font-weight="700">${t.side}</text>`;yy+=fs*1.1+gap}
+  else{const r=fs*1.05;if(t=='benz'||t=='phenol'){const c=yy+r;g+=pg(poly(x,c,r,6),sw)+`<circle cx="${f1(x)}" cy="${f1(c)}" r="${f1(r*.55)}" fill="none" stroke="var(--ink)" stroke-width="${sw*.8}"/>`;yy=c+r+gap;if(t=='phenol'){g+=ln(x,yy-gap+3,x,yy-3,'var(--ink)',sw)+at(x,yy+fs*.55,'OH','var(--ink)',fs);yy+=fs*1.1+gap}}
+   else if(t=='imid'){const c=yy+r,P=poly(x,c,r,5);g+=pg(P,sw)+lbl(P[2][0],P[2][1],'N',fs*.75)+lbl(P[3][0],P[3][1],'NH',fs*.75);yy=c+r+gap}
+   else if(t=='indole'){const c=yy+r,P=poly(x,c,r,5),hx=P[2][0]+r*.85,H=poly(hx+r*.1,c+r*.55,r,6,-30);g+=pg(P,sw)+pg(H,sw)+lbl(P[3][0],P[3][1],'NH',fs*.75);yy=c+r*1.7+gap}}});
+ return[g,yy]}
+// mini card
+function miniSVG(a){const fs=17,cx=100,cy=44;let s='';const bc=aaFade?'var(--mute)':'var(--ink)',bo=aaFade?.55:1;
+ let b=`<text x="24" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="var(--amine)">${a.k=='pro'?'HN':'H₂N'}</text>`+ln(46,cy,cx-10,cy,bc,2)+at(cx,cy,'C',bc,fs)+ln(cx+10,cy,134,cy,bc,2)+`<text x="170" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="var(--carbx)">COOH</text>`+ln(cx,cy-10,cx,cy-22,bc,2)+at(cx,cy-32,'H',bc,fs-1);
+ s+=`<g opacity="${bo}">${b}</g>`;
+ let rs,ry;if(a.k=='pro'){const A=[cx,cy+50],B=[cx-38,cy+80],D=[24,cy+50];rs=ln(cx,cy+8,A[0],A[1]-8,'var(--ink)',1.8)+at(A[0],A[1],'CH₂','var(--ink)',fs)+ln(A[0]-12,A[1]+6,B[0]+10,B[1]-6,'var(--ink)',1.8)+at(B[0],B[1],'CH₂','var(--ink)',fs)+ln(B[0]-14,B[1]-6,D[0]+10,D[1]+6,'var(--ink)',1.8)+at(D[0],D[1],'CH₂','var(--ink)',fs)+ln(D[0],D[1]-9,30,cy+9,'var(--ink)',1.8);ry=cy+96}
+ else{const [g,y2]=rDraw(cx,cy+26,a.r,fs,2);rs=ln(cx,cy+10,cx,cy+22,'var(--ink)',2)+g;ry=y2}
+ if(aaHL)s+=`<rect x="${a.k=='pro'?4:44}" y="${cy+14}" width="${a.k=='pro'?140:150}" height="${f1(ry-cy-14)}" rx="10" fill="${CO(a.c)}" fill-opacity=".18" stroke="${CO(a.c)}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+ return `<svg viewBox="0 0 200 ${Math.max(150,ry+4)}" aria-hidden="true">${s}${rs}</svg>`}
+const ORDER=['R',...AA.map(a=>a.k)];
+function drawList(){const chip=(k,t,c)=>`<button class="aachip${aaK==k?' on':''}" data-k="${k}" style="--cc:${c}" aria-pressed="${aaK==k}">${t}</button>`;
+ $('#aalist').innerHTML=`<div class="aarow">${chip('R','General structure (R)','var(--rg)')}${chip('ALL','All amino acids','var(--pa)')}</div>`+['np','po','pos','neg'].map(c=>`<div class="aarow"><span class="aagrp" style="color:${CO(c)}">${CAT[c]}</span>${AA.filter(a=>a.c==c).map(a=>chip(a.k,a.n,CO(c))).join('')}</div>`).join('');
+ document.querySelectorAll('#aalist .aachip').forEach(b=>b.addEventListener('click',()=>goAA(b.dataset.k)))}
+function drawAll(){$('#aaall').innerHTML=['np','po','pos','neg'].map(c=>`<div class="quad" style="--cc:${CO(c)}"><h4>${CAT[c]} <span>(${AA.filter(a=>a.c==c).length})</span></h4><div class="qgrid">${AA.filter(a=>a.c==c).map(a=>`<button class="aacard" data-k="${a.k}" style="--cc:${CO(a.c)}"><span class="nm">${a.n}</span><span class="ab">${a.ab} · ${a.one}</span>${miniSVG(a)}</button>`).join('')}</div></div>`).join('');
+ document.querySelectorAll('#aaall .aacard').forEach(b=>b.addEventListener('click',()=>goAA(b.dataset.k)))}
+function goAA(k){aaK=k;const all=k=='ALL';$('#asv').toggleAttribute('hidden',all);$('#aaall').toggleAttribute('hidden',!all);drawList();if(all){drawAll();$('#aacount').textContent='All 20';$('#acap').innerHTML='All 20 amino acids, grouped by their R group. The backbone (H₂N–CH–COOH) is identical in every one; only the coloured <b>R group</b> differs. Click any card to see it in detail.'}else{drawAA();const i=ORDER.indexOf(k);$('#aacount').textContent=i?`${i} of 20`:'General'}}
+function stepAA(d){let i=aaK=='ALL'?(d>0?-1:ORDER.length):ORDER.indexOf(aaK);i=(i+d+ORDER.length)%ORDER.length;goAA(ORDER[i])}
+$('#aaprev').addEventListener('click',()=>stepAA(-1));$('#aanext').addEventListener('click',()=>stepAA(1));
+$('#aa .stage').addEventListener('keydown',ev=>{if(ev.target.closest('input'))return;if(ev.key=='ArrowRight'){stepAA(1);ev.preventDefault()}if(ev.key=='ArrowLeft'){stepAA(-1);ev.preventDefault()}});
+function drawAA(){const a=aaK=='R'?GEN:AA.find(q=>q.k==aaK);let s='';const C=[250,150];
+ s+=ln(C[0]-14,C[1],C[0]-62,C[1])+ln(C[0]+14,C[1],C[0]+66,C[1])+ln(C[0],C[1]-14,C[0],C[1]-46)+ln(C[0],C[1]+14,C[0],C[1]+40);
+ s+=at(C[0],C[1],'C')+at(C[0],C[1]-58,'H',undefined,17);
+ const N=[C[0]-76,C[1]],pro=a.k=='pro';s+=at(N[0],N[1],'N','var(--amine)')+ln(N[0]-12,N[1]-8,N[0]-36,N[1]-26)+at(N[0]-46,N[1]-34,'H',undefined,17);if(!pro)s+=ln(N[0]-12,N[1]+8,N[0]-36,N[1]+26)+at(N[0]-46,N[1]+34,'H',undefined,17);
+ const K=[C[0]+80,C[1]];s+=at(K[0],K[1],'C')+ln(K[0]+6,K[1]-12,K[0]+26,K[1]-40)+ln(K[0]-2,K[1]-14,K[0]+18,K[1]-42)+at(K[0]+30,K[1]-54,'O','var(--carbx)')+ln(K[0]+12,K[1]+6,K[0]+34,K[1]+20)+at(K[0]+46,K[1]+28,'O','var(--carbx)')+ln(K[0]+58,K[1]+28,K[0]+70,K[1]+28)+at(K[0]+80,K[1]+28,'H',undefined,17);
+ let rg,ry,bx=C[0]-54,bw=140;
+ if(!a.r){rg=at(C[0],C[1]+58,'R','var(--rg)',26);ry=C[1]+80;bx=C[0]-46;bw=92}
+ else if(pro){const A=[C[0],C[1]+66],B=[C[0]-40,C[1]+100],D=[N[0],C[1]+66];rg=at(A[0],A[1],'CH₂')+ln(A[0]-14,A[1]+8,B[0]+12,B[1]-8)+at(B[0],B[1],'CH₂')+ln(B[0]-16,B[1]-8,D[0]+12,D[1]+8)+at(D[0],D[1],'CH₂')+ln(D[0],D[1]-12,N[0],N[1]+12);ry=C[1]+120;bx=N[0]-34;bw=C[0]-N[0]+64}
+ else{const r=rDraw(C[0],C[1]+48,a.r,18,2.2);rg=r[0];ry=r[1]}
+ s+=rg;const col=a.c?CO(a.c):'var(--rg)';
+ if(aaHL){s+=box(N[0]-62,N[1]-56,78,112,'var(--amine)')+box(K[0]-16,K[1]-76,112,120,'var(--carbx)')+box(bx,C[1]+50,bw,ry-C[1]-46,col)+`<circle cx="${C[0]}" cy="${C[1]}" r="18" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  s+=at(N[0]-24,N[1]-68,'amine group','var(--amine)',14)+at(K[0]+40,K[1]-88,'carboxyl group','var(--carbx)',14)+`<text x="${bx+bw+8}" y="${C[1]+62}" text-anchor="start" font-size="14" font-weight="700" fill="${col}">R group</text>`}
+ const px=500;s+=`<rect x="${px}" y="30" width="240" height="330" rx="14" fill="var(--bg)" stroke="var(--line)"/>`;
+ if(!a.c){s+=`<text x="${px+20}" y="64" font-family="Lexend,system-ui,sans-serif" font-size="18" font-weight="700" fill="var(--pa)">General structure</text>`;['Every amino acid has:','• an amine group (–NH₂)','• a carboxyl group (–COOH)','• a hydrogen atom','• an R group (side chain)','all joined to one central','carbon atom (dashed circle).','','Use ◀ ▶ or the names above','to step through all 20.'].forEach((t,i)=>s+=`<text x="${px+20}" y="${96+i*23}" font-size="14">${t}</text>`)}
+ else{s+=`<text x="${px+20}" y="64" font-family="Lexend,system-ui,sans-serif" font-size="20" font-weight="700" fill="var(--pa)">${a.n}</text><text x="${px+20}" y="86" font-size="13" fill="var(--mute)">${a.ab} · one-letter code ${a.one}</text><rect x="${px+20}" y="98" width="${CAT[a.c].length*7.4+20}" height="24" rx="12" fill="${CO(a.c)}"/><text x="${px+30}" y="110" dominant-baseline="central" font-size="13" font-weight="700" fill="#15181e">${CAT[a.c]}</text>`;
+  const words=a.d.split(' ');let line='',yy=150;words.forEach(w=>{if((line+w).length>29){s+=`<text x="${px+20}" y="${yy}" font-size="14">${line}</text>`;yy+=22;line=''}line+=w+' '});s+=`<text x="${px+20}" y="${yy}" font-size="14">${line}</text>`}
+ const H=Math.max(380,ry+20);$('#asv').setAttribute('viewBox',`0 0 760 ${H}`);$('#asv').innerHTML=s;
+ $('#acap').innerHTML=a.c?`<b>${a.n}</b>: the backbone is exactly the same as every other amino acid. Only the <b>R group</b> is different.`:'The <b>amine</b>, <b>carboxyl</b> and <b>hydrogen</b> are the same in every amino acid. Only the <b>R group</b> changes.'}
+$('#aahl').addEventListener('change',ev=>{aaHL=ev.target.checked;goAA(aaK)});$('#aafade').addEventListener('change',ev=>{aaFade=ev.target.checked;goAA(aaK)});
+goAA('R');
+/* ---------- 2 peptide bonds ---------- */
+function rxPh(t,dir,en){if(t<=0)return{pos:0,grp:1,hl:0,wv:0,wq:0,bond:0,eA:-1,eR:-1,stage:'wait'};if(t>=1)return{pos:2,grp:0,hl:0,wv:1,wq:1,bond:1,eA:-1,eR:-1,stage:'done'};
+ if(dir>=0){const h0=en?.42:.25;return{pos:t<.25?e(t/.25):t<.75?1:1+e((t-.75)/.25),grp:t<.52?1:0,hl:t<.52?e((t-h0)/.08):0,wv:t<.52?0:e((t-.52)/.04),wq:e((t-.56)/.19),bond:e((t-.75)/.25),eA:en&&t>=.25&&t<.42?(t-.25)/.17:-1,eR:-1,stage:t<.25?'approach':en&&t<.42?'absorb':t<.52?'line':t<.75?'water':'bond'}}
+ const u=1-t,L0=en?.58:.4;return{wv:u<.22?1:u<.3?1-e((u-.22)/.08):0,wq:u<.22?1-e(u/.22):0,bond:u<.22?1:u<.3?1-e((u-.22)/.08):0,pos:u<.22?2:u<.32?2-e((u-.22)/.1):u<L0?1:1-e((u-L0)/(1-L0)),grp:u>=.31?1:0,hl:u>=.31?1-e((u-.4)/.1):0,eA:-1,eR:en&&u>=.4&&u<.58?(u-.4)/.18:-1,stage:u<.22?'add':u<.4?'split':en&&u<.58?'release':'leave'}}
+const rxOff=(p,far,near)=>p<=1?lerp(far,near,p):lerp(near,0,p-1);
+function enArrows(x,y,p,inward,K=1){let g='';const o=Math.sin(Math.PI*Math.min(1,Math.max(0,p)));[-125,-90,-55].forEach(a=>{const r=(inward?lerp(84,30,p):lerp(30,88,p))*K,A=a*Math.PI/180,c=Math.cos(A),s=Math.sin(A),r1=inward?r+24*K:r-24*K;const hx=x+c*r,hy=y+s*r,dir=inward?-1:1;
+  const tip=[hx+c*dir*0,hy],px=-s,py=c;g+=`<line x1="${f1(x+c*r1)}" y1="${f1(y+s*r1)}" x2="${f1(hx)}" y2="${f1(hy)}" stroke="#f5b700" stroke-width="4" stroke-linecap="round"/><path d="M${f1(hx+c*dir*9)} ${f1(hy+s*dir*9)}L${f1(hx+px*6)} ${f1(hy+py*6)}L${f1(hx-px*6)} ${f1(hy-py*6)}Z" fill="#f5b700"/>`});
+ const [lx,ly,an]=[x-8,y-118,'middle'];const bx=an=='middle'?lx-62:lx;g+=`<path d="M${f1(bx+2)} ${f1(ly-14)}l-9 16h7l-4 14l11 -18h-7l4 -12z" fill="#f5b700" stroke="#a37800" stroke-width="1"/><text x="${f1(an=='middle'?lx+6:lx+12)}" text-anchor="${an}" y="${f1(ly)}" dominant-baseline="central" font-size="13.5" font-weight="800" fill="#c98f00">${inward?'Energy absorbed':'Energy released'}</text>`;
+ return `<g opacity="${f1(Math.max(.25,o)*100)/100}">${g}</g>`}
+let pEn=true,pSimple=false;const ACOL=['#fcd34d','#86efac','#93c5fd','#f9a8d4','#c4b5fd','#fdba74','#67e8f9','#bef264','#fca5a5','#a5b4fc'];
+const PX0=40,SP=170,PY=190,SUB='₀₁₂₃₄₅₆₇₈₉',PAA=['Gly','Ala','Ser','Cys','Lys','Val','Asp','Leu','Phe','Met'];let NA=4,pp=0,pdir=1,panim=0,pvis=false,VB=[0,40,760],pDraw=true;
+const RNi=i=>'R'+String(i+1).split('').map(d=>SUB[d]).join('');const PMAX=()=>(NA-1)*1000;
+const wat=(x,y,k=1)=>{const h=[-2.2,-.95].map(q=>[x+Math.cos(q)*10*k,y+Math.sin(q)*10*k]);return h.map(q=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--ink)" stroke-width="1.2"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(4*k)}" fill="#fff" stroke="var(--ink)" stroke-width="1"/>`).join('')+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(7*k)}" fill="#e0322f" stroke="var(--ink)" stroke-width="1"/>`};
+const glow=(x,y,w,h,o)=>o>0?`<rect x="${f1(x-w/2)}" y="${f1(y-h/2)}" width="${w}" height="${h}" rx="9" fill="#ffd43b" opacity="${f1(o*.85*100)/100}"/>`:'';
+function drawP(){let s='';const st=k=>Math.max(0,Math.min(1,pp/1000-k)),NB=NA-1;
+ const PH=Array.from({length:NB},(_,k)=>rxPh(st(k),pdir,pEn));const X=[PX0];for(let i=1;i<NA;i++)X.push(X[i-1]+SP+rxOff(PH[i-1].pos,150,40));
+ const nb=PH.filter(q=>q.bond>.5).length,cur=Math.min(NB-1,Math.floor(pp/1000)),frac=pp/1000-Math.floor(pp/1000),mid=frac>1e-6&&pp<PMAX();
+ const showUpTo=Math.min(NA-1,Math.floor(pp/1000-1e-9)+1); // last amino acid drawn (the one joining or waiting next)
+ const slotX=k=>PX0+k*SP+138;
+ // tray under the chain
+ const Lc=1+Array.from({length:NB},(_,k)=>e(st(k))).reduce((a,b)=>a+b,0);
+ const tx0=slotX(0)-60,tx1=slotX(0)+Math.max(0,Lc-2)*SP+60;s+=`<rect x="${tx0}" y="338" width="${tx1-tx0}" height="44" rx="10" fill="light-dark(#dcefff,#16314a)" stroke="var(--line)"/><text x="${tx0+10}" y="331" font-size="13" font-weight="700" fill="var(--amine)">Water removed</text>`;
+ for(let i=0;i<=showUpTo;i++){const x=X[i],wait=i>0&&st(i-1)<=0,op=wait?.4:1;let g='';
+  const N=[x,PY],C=[x+50,PY],K=[x+100,PY];
+  if(pSimple){g+=`<circle cx="${x+50}" cy="${PY}" r="44" fill="${ACOL[i]}" stroke="var(--ink)" stroke-width="2"/>`+at(x+50,PY-6,PAA[i],'#15181e',19)+at(x+50,PY+16,'amino acid '+(i+1),'#15181e',11,400)}else{
+  g+=at(N[0],N[1],'N','var(--amine)')+ln(N[0]+10,PY,C[0]-10,PY)+at(C[0],C[1],'C')+ln(C[0]+10,PY,K[0]-10,PY)+at(K[0],K[1],'C');
+  g+=ln(N[0],PY-11,N[0],PY-30)+at(N[0],PY-41,'H',undefined,16);
+  g+=ln(C[0],PY-11,C[0],PY-30)+at(C[0],PY-41,'H',undefined,16)+ln(C[0],PY+11,C[0],PY+32)+at(C[0],PY+46,RNi(i),'var(--rg)',18)+at(C[0],PY+70,PAA[i],'var(--mute)',12,400);
+  g+=ln(K[0]-3,PY-11,K[0]-3,PY-30)+ln(K[0]+3,PY-11,K[0]+3,PY-30)+at(K[0],PY-41,'O','var(--carbx)');}
+  const hlL=i?PH[i-1].hl:0;
+  if(i==0||PH[i-1].grp)g+=glow(N[0]-30,PY,22,24,hlL)+ln(pSimple?x+6:N[0]-10,PY,N[0]-20,PY)+at(N[0]-30,PY,'H',undefined,16);
+  const last=i==NA-1||i==showUpTo,hlR=i<NB?PH[i].hl:0;
+  if(last||PH[i].grp)g+=glow(K[0]+39,PY,46,26,last&&i>=NB?0:hlR)+ln(pSimple?x+94:K[0]+10,PY,K[0]+20,PY)+at(K[0]+30,PY,'O','var(--carbx)')+at(K[0]+48,PY,'H',undefined,16);
+  s+=`<g opacity="${op}">${g}</g>`;
+  if(wait)s+=`<text x="${x+50}" y="${PY-70}" text-anchor="middle" font-size="12" fill="var(--mute)">amino acid ${i+1} (next)${NA-1-i>0?` · ${NA-1-i} more after this`:''}</text>`}
+ for(let k=0;k<NB;k++){const t=st(k),Q=PH[k],b=Q.bond,K0=X[k]+100;if(k>showUpTo-1)continue;
+  if(b>0){s+=`<line x1="${K0+(pSimple?-6:10)}" y1="${PY}" x2="${X[k+1]+(pSimple?6:-10)}" y2="${PY}" stroke="var(--pb)" stroke-width="${f1(2+3*b)}" opacity="${f1(b*100)/100}"/>`;if(b>.5)s+=`<text x="${f1((K0+X[k+1])/2)}" y="${PY+(pSimple?62:26)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--pb)">peptide bond</text>`}
+  if(Q.eA>=0)s+=enArrows(K0+38,PY,Q.eA,true);if(Q.eR>=0)s+=enArrows(K0+38,PY,Q.eR,false);
+  if(Q.wv>0){const M=[K0+38,PY],q=Q.wq,wx=lerp(M[0],slotX(k),q),wy=lerp(M[1],360,q);s+=`<g transform="translate(${f1(wx)} ${f1(wy)}) scale(${f1(Q.wv*100)/100})">${wat(0,0,1.1)}</g>`;if(t>0&&t<1&&q<.98)s+=`<text x="${f1(wx+14)}" y="${f1(wy-14)}" font-size="12.5" font-weight="700" fill="var(--amine)">${pdir>=0?'− H₂O':'+ H₂O'}</text>`}
+  else if(slotX(k)+9<=tx1)s+=`<circle cx="${slotX(k)}" cy="360" r="9" fill="none" stroke="var(--amine)" stroke-dasharray="3 3"/>`}
+ const right=PX0+(Lc-1)*SP+170;
+ if(nb>0){s+=`<text x="${PX0-30}" y="${PY-78}" font-size="12.5" font-weight="700" fill="var(--amine)">N-terminus</text>`;s+=`<text x="${f1(X[nb]+150)}" y="${PY-78}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--carbx)">C-terminus</text>`}
+ const nm=nb==0?'amino acids':nb==1?'dipeptide':nb==2?'tripeptide':`polypeptide (${nb+1} amino acids)`;
+ const sv=$('#psv'),cx0=PX0-48,cx1=right+6,cy0=96,cy1=392;let w=cx1-cx0,h=cy1-cy0;if(w/h<760/360)w=h*760/360;else h=w*360/760;if(w<560){w=560;h=w*360/760}
+ const tgt=[(cx0+cx1)/2-w/2,(cy0+cy1)/2-h/2,w],kk=pDraw||reduce||!VB.init?1:panim?.35:.15;VB.init=1;for(let n=0;n<3;n++)VB[n]=lerp(VB[n],tgt[n],kk);pDraw=false;
+ pMove=Math.abs(VB[0]-tgt[0])+Math.abs(VB[1]-tgt[1])+Math.abs(VB[2]-tgt[2])>.6;
+ sv.setAttribute('viewBox',`${f1(VB[0])} ${f1(VB[1])} ${f1(VB[2])} ${f1(VB[2]*360/760)}`);
+ const t1=`${nm}${nb?` + ${nb} H₂O`:''}`;if($('#ptitle').textContent!=t1)$('#ptitle').textContent=t1;
+ $('#psv').innerHTML=s;$('#psl').max=PMAX();$('#psl').value=Math.round(pp);$('#prl').textContent=nb+(nb==1?' peptide bond':' peptide bonds');
+ $('#pbadge').textContent=pdir>0?'Condensation →':'← Hydrolysis';$('#pbadge').style.background=pdir>0?'var(--pb)':'var(--amine)';
+ $('#pn').value=NA;$('#pnl').textContent=NA;$$('#ptype button').forEach(b=>b.setAttribute('aria-pressed',NA==2?b.dataset.n=='2':NA==3?b.dataset.n=='3':b.dataset.n=='6'));
+ const k=cur,t=st(k),chainNm=n=>n==2?'a dipeptide':n==3?'a tripeptide':'a polypeptide';let c;
+ if(pp<=0)c=`Each amino acid has an amine group (N) on the left and a carboxyl group on the right. Press <b>Play condensation</b> to join ${NA} amino acids into ${chainNm(NA)}.`;
+ else if(pp>=PMAX())c=`${NA} amino acids joined by ${NB} <b>peptide bond${NB>1?'s':''}</b>: ${chainNm(NA)}, with an <b>N-terminus</b> and a <b>C-terminus</b>. ${NB} water molecule${NB>1?'s were':' was'} removed. Drag back to see hydrolysis.`;
+ else{const stg=rxPh(t,pdir,pEn).stage;c={approach:`Amino acid ${k+2} moves up to the chain.`,absorb:`<b>Energy is absorbed</b> first: making a peptide bond needs an energy input (in cells, from ATP).`,line:`The <b>–OH</b> of the carboxyl group and an <b>H</b> of the next amine group line up.`,water:`<b>Then water is removed:</b> the –OH and H leave as a water molecule.`,bond:`A <b>peptide bond</b> forms between C and N. The chain is now ${chainNm(k+2)}.`,add:`<b>Hydrolysis:</b> first, <b>a water molecule is added</b> to peptide bond ${k+1}.`,split:`The water splits into –OH and –H, and the <b>peptide bond breaks</b>.`,release:`<b>Then energy is released</b> as the bond is broken.`,leave:`Amino acid ${k+2} is released.`,wait:'',done:''}[stg]}
+ if($('#pcap').dataset.c!=c){$('#pcap').dataset.c=c;$('#pcap').innerHTML=c}
+}
+const setNA=n=>{NA=n;pp=Math.min(pp,PMAX());panim=0;drawP()};
+$('#pn').addEventListener('input',ev=>setNA(+ev.target.value));
+$$('#ptype button').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.n;setNA(n==6?(NA>=4?NA:6):n)}));
+$('#psl').addEventListener('input',ev=>{const v=+ev.target.value;pdir=v>=pp?1:-1;pp=v;panim=0;drawP()});
+$('#pen').addEventListener('change',ev=>{pEn=ev.target.checked;drawP()});
+$('#psimple').addEventListener('change',ev=>{pSimple=ev.target.checked;drawP()});
+$('#pplay').addEventListener('click',()=>{if(pp>=PMAX())pp=0;pdir=1;panim=1;if(reduce){pp=PMAX();panim=0;drawP()}});
+$('#phyd').addEventListener('click',()=>{if(pp<=0)pp=PMAX();pdir=-1;panim=-1;if(reduce){pp=0;panim=0;drawP()}});
+$('#pnext').addEventListener('click',()=>{panim=0;pdir=1;pp=Math.min(PMAX(),Math.floor(pp/1000+1e-6)*1000+1000);pDraw=true;drawP()});
+$('#pprev').addEventListener('click',()=>{panim=0;pdir=-1;pp=Math.max(0,Math.ceil(pp/1000-1e-6)*1000-1000);pDraw=true;drawP()});
+let pMove=false;drawP();
+/* ---------- 3 structure ---------- */
+const NB=30,SEQ='MKVLCAGSEDHLKAFVTNGYQPRIEWCSAL'.split('');let lev=0,from=null,tw=1,sBond=true,sT=0,svis=false;
+// tertiary positions: hex snake inside circle
+const TER=(()=>{const pts=[];const sp=26,R=80;for(let r=-5;r<=5;r++){const row=[];for(let c=-6;c<=6;c++){const x=c*sp+(r%2?sp/2:0),y=r*sp*.87;if(Math.hypot(x,y)<=R)row.push([x,y])}if(r%2)row.reverse();pts.push(...row)}return pts.slice(0,NB).map(p=>[380+p[0],215+p[1]])})();
+const ctr=TER.reduce((a,p)=>[a[0]+p[0]/NB,a[1]+p[1]/NB],[0,0]);const inner=TER.map(p=>Math.hypot(p[0]-ctr[0],p[1]-ctr[1]));
+const sorted=[...inner].sort((a,b)=>a-b),cut=sorted[11];
+const PROP=TER.map((p,i)=>inner[i]<=cut?'np':'po');
+// special pairs in tertiary: disulfide between two far-apart-in-sequence but adjacent-in-space beads
+function nearPairs(){const out=[];for(let i=0;i<NB;i++)for(let j=i+4;j<NB;j++){const d=Math.hypot(TER[i][0]-TER[j][0],TER[i][1]-TER[j][1]);if(d<28)out.push([i,j])}return out}
+const NP=nearPairs();const SS=NP.find(([i,j])=>PROP[i]=='po'&&PROP[j]=='po');const ION=NP.filter(([i,j])=>PROP[i]=='po'&&PROP[j]=='po'&&(!SS||(i!=SS[0]&&j!=SS[1])))[1];
+if(SS){PROP[SS[0]]='cys';PROP[SS[1]]='cys'}if(ION){PROP[ION[0]]='pos';PROP[ION[1]]='neg'}
+const BC=p=>({np:'var(--np)',po:'var(--po)',pos:'var(--pos)',neg:'var(--neg)',cys:'#facc15'})[p];
+const PRI=Array.from({length:NB},(_,i)=>[44+i*23.6,215+Math.sin(i*.5)*6]);
+const SEC=Array.from({length:NB},(_,i)=>{if(i<15){const a=i*.75;return[80+i*22,215+Math.sin(a)*40]}const j=i-15,strand=Math.floor(j/5),q=j%5,dir=strand%2?-1:1,x=strand%2?650-q*36:506+q*36;return[x,140+strand*72+(q%2?7:-7)]});
+const QUA=TER.map(p=>[290+(p[0]-380)*.62,125+(p[1]-215)*.62]);
+const LEVP=[PRI,SEC,TER,QUA];
+let cur=PRI.map(p=>[...p]);
+function setLev(l){from=cur.map(p=>[...p]);lev=l;tw=reduce?1:0;$$('#slev button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l==l));cards();if(reduce)drawS()}
+const ELB=[['α-helix','var(--pc)'],['β-pleated sheet','var(--pc)']];
+function drawS(){let s='';const P=LEVP[lev];const k=e(tw);cur=P.map((p,i)=>from?[lerp(from[i][0],p[0],k),lerp(from[i][1],p[1],k)]:p);
+ const show=k>.95;
+ // quaternary extra subunits
+ if(lev==3){const fade=e((tw-.4)/.6);[[470,125,'var(--pc)'],[290,265,'var(--pos)'],[470,265,'var(--pos)']].forEach(([cx,cy,col],j)=>{let g='';const pts=TER.map(p=>[cx+(p[0]-380)*.62*(j%2?-1:1),cy+(p[1]-215)*.62]);g+=`<path d="M${pts.map(q=>f1(q[0])+' '+f1(q[1])).join('L')}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" opacity=".55"/>`;pts.forEach((q,i)=>g+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="7" fill="${BC(PROP[i])}" stroke="var(--ink)" stroke-width="1"/>`);s+=`<g opacity="${f1(fade*100)/100}">${g}</g>`});
+  if(show)s+=[[200,125,'α subunit','var(--pc)'],[560,125,'α subunit','var(--pc)'],[200,265,'β subunit','var(--pos)'],[560,265,'β subunit','var(--pos)']].map(([x,y,t,c])=>at(x,y,t,c,13)).join('')+`<text x="380" y="370" text-anchor="middle" font-size="13">Haemoglobin: 4 polypeptide chains (2 α + 2 β) held together</text>`}
+ // bonds
+ if(sBond&&show){if(lev==1){for(let i=0;i<11;i++)s+=ln(cur[i][0],cur[i][1],cur[i+4][0],cur[i+4][1],'var(--amine)',1.4).replace('/>',' stroke-dasharray="3 3"/>');for(let st=0;st<2;st++)for(let q=0;q<5;q++){const a=15+st*5+q,b=15+(st+1)*5+(4-q);s+=ln(cur[a][0],cur[a][1]+8,cur[b][0],cur[b][1]-8,'var(--amine)',1.4).replace('/>',' stroke-dasharray="3 3"/>')}}
+  if(lev>=2){const sc=lev==3;if(SS)s+=ln(cur[SS[0]][0],cur[SS[0]][1],cur[SS[1]][0],cur[SS[1]][1],'#d4a106',5);if(ION)s+=ln(cur[ION[0]][0],cur[ION[0]][1],cur[ION[1]][0],cur[ION[1]][1],'var(--pos)',3).replace('/>',' stroke-dasharray="6 3"/>');NP.slice(0,6).forEach(([i,j])=>{if(PROP[i]=='po'&&PROP[j]=='po')s+=ln(cur[i][0],cur[i][1],cur[j][0],cur[j][1],'var(--amine)',1.4).replace('/>',' stroke-dasharray="3 3"/>')})}}
+ // chain
+ s+=`<path d="M${cur.map(q=>f1(q[0])+' '+f1(q[1])).join('L')}" fill="none" stroke="var(--pc)" stroke-width="${lev==3?5:6}" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/>`;
+ const r=lev==3?7:lev==2?8:10;cur.forEach((q,i)=>{s+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${r}" fill="${BC(PROP[i])}" stroke="var(--ink)" stroke-width="1.2"/>`;if(lev==0)s+=`<text x="${f1(q[0])}" y="${f1(q[1])}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#15181e">${SEQ[i]}</text>`});
+ // labels
+ if(show){if(lev==0)s+=at(PRI[0][0],250,'N-terminus','var(--amine)',12)+at(PRI[NB-1][0],250,'C-terminus','var(--carbx)',12)+`<text x="380" y="300" text-anchor="middle" font-size="14">The <tspan font-weight="700">sequence</tspan> of amino acids (one-letter codes), joined by peptide bonds</text>`;
+  if(lev==1)s+=at(220,140,'α-helix','var(--pc)',15)+at(578,104,'β-pleated sheet','var(--pc)',15)+`<text x="380" y="370" text-anchor="middle" font-size="13">Dashed lines: <tspan fill="var(--amine)" font-weight="700">hydrogen bonds</tspan> between backbone C=O and N–H groups</text>`;
+  if(lev==2){if(SS)s+=`<text x="${f1(cur[SS[0]][0]+16)}" y="${f1(cur[SS[0]][1]-16)}" font-size="12.5" font-weight="700" fill="#b88a00">disulfide bridge</text>`;s+=`<g font-size="12.5" font-weight="700"><text x="560" y="130" fill="#b88a00">━ disulfide bridge (S–S)</text><text x="560" y="154" fill="var(--pos)">╍ ionic bond (+ / −)</text><text x="560" y="178" fill="var(--amine)">┄ hydrogen bond</text><text x="560" y="202" fill="var(--np)">● hydrophobic R groups</text><text x="574" y="220" font-weight="400" fill="var(--mute)">cluster in the core</text><text x="560" y="244" fill="var(--po)">● polar R groups</text><text x="574" y="262" font-weight="400" fill="var(--mute)">face the water outside</text></g>`}}
+ // key
+ s+=`<g transform="translate(24 404)" font-size="12">${[['np','non-polar'],['po','polar'],['pos','+ charged'],['neg','− charged'],['cys','cysteine (S)']].map(([p,t],i)=>`<circle cx="${i*120}" cy="0" r="6" fill="${BC(p)}" stroke="var(--ink)"/><text x="${i*120+10}" y="0" dominant-baseline="central">${t}</text>`).join('')}</g>`;
+ $('#ssv').innerHTML=s;
+ const c=['<b>Primary structure:</b> the order of amino acids in the polypeptide chain, set by the gene. Changing even one amino acid can change the whole protein.','<b>Secondary structure:</b> parts of the chain coil into an <b>α-helix</b> or fold into a <b>β-pleated sheet</b>, held by hydrogen bonds between the backbone groups.','<b>Tertiary structure:</b> the whole chain folds into a specific 3D shape, held by bonds between <b>R groups</b>: disulfide bridges, ionic bonds, hydrogen bonds and hydrophobic interactions.','<b>Quaternary structure:</b> two or more polypeptide chains join to form one protein, like the four chains of haemoglobin. Not all proteins have this level.'][lev];
+ if($('#scap').dataset.c!=c){$('#scap').dataset.c=c;$('#scap').innerHTML=c}}
+function cards(){const C=[['Primary','The sequence of amino acids. Determined by DNA. It decides every level that follows.'],['Secondary','α-helices and β-pleated sheets, held by hydrogen bonds along the backbone.'],['Tertiary','The overall 3D fold of one chain, held by R-group interactions. Its shape gives enzymes their active site.'],['Quaternary','Several chains working as one, e.g. haemoglobin (4 chains) or collagen (3 chains).']];
+ $('#scards').innerHTML=C.map((c,i)=>`<div style="${i==lev?'outline:3px solid var(--pc);outline-offset:-1px':''}"><h3>${i+1} · ${c[0]}</h3><p>${c[1]}</p></div>`).join('')}
+$$('#slev button').forEach(b=>b.addEventListener('click',()=>setLev(+b.dataset.l)));$('#sbond').addEventListener('change',ev=>{sBond=ev.target.checked;drawS()});
+cards();drawS();
+/* loops */
+new IntersectionObserver(es=>{pvis=es[0].isIntersecting}).observe($('#pb'));new IntersectionObserver(es=>{svis=es[0].isIntersecting}).observe($('#ps'));
+let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(!reduce){if(pvis&&(panim||pMove)){if(panim){pp=Math.max(0,Math.min(PMAX(),pp+panim*dt*1000/3.2));if(pp<=0||pp>=PMAX())panim=0}drawP()}if(svis&&tw<1){tw=Math.min(1,tw+dt/1.2);drawS()}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+window.__pro=()=>({pp,lev,tw});
+}
+
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const ESS=[['phe','Phenylalanine','Phe',70],['met','Methionine','Met',122],['leu','Leucine','Leu',186],['ile','Isoleucine','Ile',226],['val','Valine','Val',266],['his','Histidine','His',336],['lys','Lysine','Lys',376],['thr','Threonine','Thr',416],['trp','Tryptophan','Trp',456]];
+const NON=[['tyr','Tyrosine','Tyr',70],['cys','Cysteine','Cys',122],['glu','Glutamic acid','Glu',206],['gln','Glutamine','Gln',246],['pro','Proline','Pro',286],['arg','Arginine','Arg',326],['ser','Serine','Ser',376],['gly','Glycine','Gly',416],['ala','Alanine','Ala',456],['asp','Aspartic acid','Asp',496-0],['asn','Asparagine','Asn',536]];
+const MID=[['akg','α-ketoglutarate','Krebs cycle',156],['pg3','3-phosphoglycerate','glycolysis',376],['pyr','Pyruvate','glycolysis',456],['oaa','Oxaloacetate','Krebs cycle',496]];
+// links: [from,to,type,label]  type: c=carbon skeleton from essential, s=sulfur from essential, n=amino group from essential, m=from respiration, x=from another non-essential
+const L=[['phe','tyr','c','adds –OH'],['met','cys','s','gives its S'],['leu','glu','n','–NH₂'],['ile','glu','n','–NH₂'],['val','glu','n','–NH₂'],
+['akg','glu','m'],['pg3','ser','m'],['pyr','ala','m'],['oaa','asp','m'],['glu','gln','x'],['glu','pro','x'],['glu','arg','x'],['ser','gly','x'],['ser','cys','x'],['asp','asn','x']];
+const INFO={
+phe:['Phenylalanine','e','Used to make <b>tyrosine</b>: an enzyme (phenylalanine hydroxylase) adds an –OH group to its ring.'],
+met:['Methionine','e','Gives its <b>sulfur atom</b> to make <b>cysteine</b> (the rest of cysteine comes from serine).'],
+leu:['Leucine','e','Passes its amino group (–NH₂) on to make <b>glutamic acid</b> (transamination).'],
+ile:['Isoleucine','e','Passes its amino group (–NH₂) on to make <b>glutamic acid</b> (transamination).'],
+val:['Valine','e','Passes its amino group (–NH₂) on to make <b>glutamic acid</b> (transamination).'],
+his:['Histidine','e','Not used to make any non-essential amino acid. Used to make <b>histamine</b>.'],
+lys:['Lysine','e','Not used to make any non-essential amino acid. Often the one most lacking in cereal proteins.'],
+thr:['Threonine','e','Not used to make any of the non-essential amino acids in humans.'],
+trp:['Tryptophan','e','Not used to make any non-essential amino acid. Used to make <b>serotonin</b> and <b>melatonin</b>.'],
+tyr:['Tyrosine','n','Made from the essential amino acid <b>phenylalanine</b>. <i>Conditionally essential</i>: if the diet lacks phenylalanine, or in PKU, tyrosine must be eaten.'],
+cys:['Cysteine','n','Made from <b>serine</b> plus the sulfur of the essential amino acid <b>methionine</b>. <i>Conditionally essential</i>: it depends on enough methionine in the diet.'],
+glu:['Glutamic acid','n','Made from <b>α-ketoglutarate</b> (Krebs cycle) plus an amino group, which can come from the essential amino acids <b>leucine, isoleucine and valine</b>.'],
+gln:['Glutamine','n','Made from <b>glutamic acid</b> by adding a second –NH₂ group.'],
+pro:['Proline','n','Made from <b>glutamic acid</b>.'],
+arg:['Arginine','n','Made from <b>glutamic acid</b> (via ornithine, in the urea cycle). <i>Conditionally essential</i> in growing children.'],
+ser:['Serine','n','Made from <b>3-phosphoglycerate</b>, a molecule from glycolysis.'],
+gly:['Glycine','n','Made from <b>serine</b>.'],
+ala:['Alanine','n','Made from <b>pyruvate</b> (end of glycolysis) plus an amino group.'],
+asp:['Aspartic acid','n','Made from <b>oxaloacetate</b> (Krebs cycle) plus an amino group.'],
+asn:['Asparagine','n','Made from <b>aspartic acid</b>.'],
+akg:['α-ketoglutarate','m','A Krebs cycle molecule from respiration. Adding an amino group turns it into <b>glutamic acid</b>.'],
+pg3:['3-phosphoglycerate','m','A glycolysis molecule from glucose. It is converted into <b>serine</b>.'],
+pyr:['Pyruvate','m','The end product of glycolysis. Adding an amino group turns it into <b>alanine</b>.'],
+oaa:['Oxaloacetate','m','A Krebs cycle molecule. Adding an amino group turns it into <b>aspartic acid</b>.']};
+const P={};const XL=60,XR=545,PW=150,PH=30,XM=318,MW=150;
+ESS.forEach(a=>P[a[0]]={x:XL,y:a[3],w:PW,c:'var(--es)',k:'e',nm:a[1],ab:a[2]});
+NON.forEach(a=>P[a[0]]={x:XR,y:a[3],w:PW,c:'var(--ne)',k:'n',nm:a[1],ab:a[2]});
+MID.forEach(a=>P[a[0]]={x:XM,y:a[3],w:MW,c:'var(--mi)',k:'m',nm:a[1],ab:a[2]});
+let mode='ess',sel=null;
+const COL={c:'var(--es)',s:'#ca8a04',n:'var(--es)',m:'var(--mi)',x:'var(--ne)'};
+function draw(){const H=566;$('#esvg').setAttribute('viewBox',`0 0 760 ${H}`);
+ let s=`<defs>${Object.entries(COL).map(([k,c])=>`<marker id="ea_${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+ s+=`<text x="${XL+PW/2}" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="var(--es)">Essential (9)</text><text x="${XL+PW/2}" y="52" text-anchor="middle" font-size="12.5" fill="var(--mute)">must come from food</text>`;
+ s+=`<text x="${XR+PW/2}" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ne)">Non-essential (11)</text><text x="${XR+PW/2}" y="52" text-anchor="middle" font-size="12.5" fill="var(--mute)">made in the body</text>`;
+ 
+ s+=`<line x1="${XL}" y1="${306}" x2="${XL+PW}" y2="306" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${XL+PW/2}" y="300" text-anchor="middle" font-size="11.5" fill="var(--mute)">not used to make other amino acids</text>`;
+ const vis=l=>mode=='all'||l[2]=='c'||l[2]=='s'||l[2]=='n'||(l[2]=='x'&&l[0]=='ser'&&l[1]=='cys');
+ const on=l=>!sel||l[0]==sel||l[1]==sel;
+ const rel=new Set();if(sel){rel.add(sel);L.filter(l=>vis(l)&&on(l)).forEach(l=>{rel.add(l[0]);rel.add(l[1])})}
+ let lk='',lb='';
+ L.filter(vis).forEach(l=>{const a=P[l[0]],b=P[l[1]],t=l[2],o=on(l)?1:.12,c=COL[t],dash=t=='n'?'6 5':t=='m'?'2 4':'';let d;
+  if(t=='x'){const x=a.x+a.w,y1=a.y+(b.y<a.y?-6:6),y2=b.y+(b.y<a.y?6:-6),bulge=26+Math.abs(b.y-a.y)*.14;d=`M${x} ${y1}C${x+bulge} ${y1} ${x+bulge} ${y2} ${x+4} ${y2}`}
+  else{const x1=a.x+a.w,x2=b.x-4,y1=a.y,y2=b.y,mx=(x1+x2)/2;d=`M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
+   if(l[3]&&mode=='ess'){const lx=t=='n'?330:(x1+x2)/2,ly=t=='n'?292:(y1+y2)/2-8;if(t!='n'||l[0]=='ile')lb+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="${c}" opacity="${o}">${t=='n'?'amino group (–NH₂)':l[3]}</text>`}}
+  lk+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${t=='m'?2.4:3}" ${dash?`stroke-dasharray="${dash}"`:''} marker-end="url(#ea_${t})" opacity="${o}"/>`});
+ s+=lk+lb;
+ Object.entries(P).forEach(([k,a])=>{if(a.k=='m'&&mode!='all')return;const used=a.k!='e'||L.some(l=>l[0]==k),dim=sel&&!rel.has(k),isSel=sel==k;
+  const fill=a.k=='m'?'var(--bg)':isSel?a.c:'var(--bg)',tc=isSel&&a.k!='m'?'#fff':a.k=='m'?'var(--ink)':a.c;
+  s+=`<g class="pill" data-k="${k}" tabindex="0" role="button" aria-label="${a.nm}" opacity="${dim?.3:used?1:.75}"><rect x="${a.x}" y="${a.y-PH/2}" width="${a.w}" height="${PH}" rx="${a.k=='m'?8:15}" fill="${fill}" stroke="${a.c}" stroke-width="${isSel?3:2}" ${a.k=='m'?'stroke-dasharray="5 3"':''}/>`+
+   (a.k=='m'?`<text x="${a.x+a.w/2}" y="${a.y+1}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}">${a.nm}</text><text x="${a.x+a.w/2}" y="${a.y+13}" text-anchor="middle" font-size="10" fill="var(--mute)">${a.ab}</text>`
+   :`<text x="${a.x+14}" y="${a.y+5}" font-size="14.5" font-weight="700" fill="${tc}">${a.nm}</text><text x="${a.x+a.w-12}" y="${a.y+5}" text-anchor="end" font-size="12" fill="${isSel?'#fff':'var(--mute)'}">${a.ab}</text>`)+`</g>`});
+ if(mode=='ess')s+=`<text x="${XR+PW/2}" y="${NON[NON.length-1][3]+0}" text-anchor="middle" font-size="0"></text>`;
+ $('#esvg').innerHTML=s;
+ $('#ekey').innerHTML=(mode=='ess'?`<span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--es)" stroke-width="3"/></svg>carbon skeleton from an essential amino acid</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#ca8a04" stroke-width="3"/></svg>sulfur atom</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--es)" stroke-width="3" stroke-dasharray="6 5"/></svg>amino group (–NH₂) passed on</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--ne)" stroke-width="3"/></svg>from another non-essential amino acid</span>`
+  :`<span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--es)" stroke-width="3"/></svg>from an essential amino acid</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--mi)" stroke-width="2.4" stroke-dasharray="2 4"/></svg>from respiration of glucose</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--ne)" stroke-width="3"/></svg>from another non-essential amino acid</span>`)+`<span style="margin-left:auto">Click any amino acid to highlight its links</span>`;
+ const I=sel&&INFO[sel];
+ $('#einfo').innerHTML=I?`<h3>${I[0]}<span class="etag" style="background:${I[1]=='e'?'var(--es)':I[1]=='n'?'var(--ne)':'var(--mi)'}">${I[1]=='e'?'Essential':I[1]=='n'?'Non-essential':'From respiration'}</span></h3><p>${I[2]}</p>`
+  :mode=='ess'?`<p>Only <b>5 of the 9 essential amino acids</b> are used to make non-essential ones: phenylalanine → tyrosine, methionine → cysteine (its sulfur), and leucine, isoleucine and valine → glutamic acid (their amino group). Click an amino acid for details.</p>`
+  :`<p>Most non-essential amino acids are made from molecules produced in <b>respiration</b>, then converted into others. Only tyrosine and cysteine depend on an essential amino acid for part of their structure. Click an amino acid for details.</p>`;
+ $$('#esvg .pill').forEach(g=>{const f=()=>{sel=sel==g.dataset.k?null:g.dataset.k;draw();const n=$(`#esvg .pill[data-k="${sel}"]`);if(n)n.focus()};g.addEventListener('click',f);g.addEventListener('keydown',ev=>{if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();f()}})})}
+$$('#emode button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;$$('#emode button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(sel&&P[sel].k=='m'&&mode!='all')sel=null;draw()}));
+$('#esvg').addEventListener('click',ev=>{if(!ev.target.closest('.pill')&&sel){sel=null;draw()}});
+draw();
+}
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const LET='GAVLIMFWPSTCYNQKRHDE',CAT=c=>'GAVLIMFWP'.includes(c)?'#f59e0b':'STCYNQ'.includes(c)?'#38bdf8':'KRH'.includes(c)?'#818cf8':'#f87171';
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>String(n).split('').map(d=>SUPS[d]).join('');
+let n=3,seq=[],spin=0;const rnd=()=>LET[Math.floor(Math.random()*20)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmtBig=n=>{const v=20n**BigInt(n);return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
+const log10=n=>n*Math.log10(20);
+function sci(n){const L=log10(n),e=Math.floor(L),m=Math.pow(10,L-e);return `${m.toFixed(2)} × 10${sup(e)}`}
+function drawSlots(){const show=n<=20?n:12;let h='';
+ for(let i=0;i<show;i++){const c=seq[i]||'?';h+=`<div class="slot"><b style="background:${seq[i]?CAT(c):'var(--bg)'}">${c}</b><small>${i==0?'20 choices':'× 20'}</small></div>`;
+  if(n>20&&i==9)h+=`<div class="slot more"><b>… ${n-12} more …</b><small>× 20 each</small></div>`}
+ $('#dslots').innerHTML=h}
+function drawEqn(){const v=n<=20?fmtBig(n):'',L=log10(n);
+ const prod=n<=6?Array(n).fill('20').join(' × '):`20 × 20 × … × 20 <span class="sub">(${n} times)</span>`;
+ $('#deqn').innerHTML=`${prod} = <b>20${sup(n)}</b><span class="big">${n<=20?v:'≈ '+sci(n)}</span><span class="sub">${n==1?'possible amino acids for one position':`possible sequences${n>3&&n<=20?` (≈ ${sci(n)})`:''}: a number with <b>${Math.floor(L)+1}</b> digits`}${n>20?`, a 1 followed by about ${Math.floor(L)} zeros`:''}</span>`}
+function drawGrid(){const cv=$('#dgrid'),x=cv.getContext('2d');let note='';
+ if(n==1){cv.width=600;cv.height=130;x.clearRect(0,0,600,130);for(let i=0;i<20;i++){const cx=30+i*27.6+2,cy=50;x.fillStyle=CAT(LET[i]);x.beginPath();x.arc(cx,cy,12,0,7);x.fill();x.fillStyle='#15181e';x.font='bold 13px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(LET[i],cx,cy+1)}
+  x.fillStyle=getComputedStyle(cv).color;x.font='14px system-ui';x.fillText('20 possible amino acids for one position',300,100);note='One position: 20 possibilities. Each circle is one amino acid (one-letter code).'}
+ else if(n==2){const c=14,o=24;cv.width=o+20*c+4;cv.height=o+20*c+4;x.clearRect(0,0,cv.width,cv.height);x.font='bold 10px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle=getComputedStyle(cv).color;
+  for(let i=0;i<20;i++){x.fillText(LET[i],o+i*c+c/2,o/2);x.fillText(LET[i],o/2,o+i*c+c/2)}
+  for(let r=0;r<20;r++)for(let q=0;q<20;q++){x.fillStyle=CAT(LET[r]);x.fillRect(o+q*c,o+r*c,c/2,c-1.5);x.fillStyle=CAT(LET[q]);x.fillRect(o+q*c+c/2,o+r*c,c/2-1.5,c-1.5)}
+  note='Every square is one dipeptide: 20 rows (first amino acid) × 20 columns (second) = <b>400</b> sequences.'}
+ else if(n==3){const c=6;cv.width=20*(20*c+6);cv.height=20*c;x.clearRect(0,0,cv.width,cv.height);
+  for(let a=0;a<20;a++)for(let r=0;r<20;r++)for(let q=0;q<20;q++){x.fillStyle=CAT(LET[(a+r+q)%20]);x.fillRect(a*(20*c+6)+q*c,r*c,c-1,c-1)}
+  note='Every tiny square is one tripeptide: 20 blocks of 20 × 20 = <b>8,000</b> sequences.'}
+ else{cv.width=1;cv.height=1;note=n<=5?`${fmtBig(n)} sequences: too many to draw as dots here.`:`Far too many to draw: even at one sequence per pixel, ${n>=8?'no screen on Earth':'a wall of screens'} could show them all.`}
+ $('#dgn').innerHTML=note}
+const MARK=[[Math.log10(8.1e9),'people on Earth',1],[Math.log10(7.5e18),'grains of sand on Earth',0],[24,'stars in the universe',2],[80,'atoms in the universe',1]];
+function drawLog(){const L=log10(n),MAX=100,X0=24,X1=700,sx=v=>X0+(X1-X0)*Math.min(v,MAX)/MAX,over=L>MAX;
+ let s=`<text x="${X0}" y="16" font-size="13" font-weight="700" fill="var(--mute)">Number of possible sequences (each step is ×10)</text>`;
+ s+=`<line x1="${X0}" y1="84" x2="${X1}" y2="84" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/><line x1="${X0}" y1="84" x2="${sx(L)}" y2="84" stroke="var(--pdv)" stroke-width="6" stroke-linecap="round"/>`;
+ for(let v=0;v<=MAX;v+=10)s+=`<line x1="${sx(v)}" y1="90" x2="${sx(v)}" y2="96" stroke="var(--mute)"/><text x="${sx(v)}" y="110" text-anchor="middle" font-size="11.5" fill="var(--mute)">10${sup(v)}</text>`;
+ MARK.forEach(m=>{const xx=sx(m[0]),lv=m[2],y=lv==0?132:lv==1?58:38;s+=`<line x1="${xx}" y1="${lv==0?90:y+4}" x2="${xx}" y2="${lv==0?y-12:84}" stroke="var(--ink)" stroke-dasharray="2 2" opacity=".45"/><text x="${xx}" y="${y}" text-anchor="middle" font-size="11.5" fill="var(--ink)" opacity=".8">${m[1]}</text>`});
+ if(over)s+=`<path d="M${X1+4} 84h28m-9-8l9 8l-9 8" fill="none" stroke="var(--pdv)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="${X1+36}" y="70" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--pdv)">off the scale</text><text x="${X1+36}" y="${148}" text-anchor="end" font-size="13" font-weight="700" fill="var(--pdv)">n = ${n}: 10${sup(Math.floor(L))}, which is ${Math.floor(L)-MAX} steps past the end</text>`;
+ else s+=`<circle cx="${sx(L)}" cy="84" r="9" fill="var(--pdv)" stroke="var(--bg)" stroke-width="2"/><text x="${Math.max(X0+40,Math.min(sx(L),X1-60))}" y="${L>16&&L<30?150:150}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--pdv)">n = ${n}: 20${sup(n)}</text>`;
+ $('#dlog').innerHTML=s}
+function draw(){$('#dn').value=Math.min(n,20);$('#dnl').textContent='n = '+n;$$('#dpre button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n==n));drawSlots();drawEqn();drawGrid();drawLog()}
+$('#dn').addEventListener('input',ev=>{n=+ev.target.value;seq=[];draw()});
+$$('#dpre button').forEach(b=>b.addEventListener('click',()=>{n=+b.dataset.n;seq=[];draw()}));
+$('#drand').addEventListener('click',()=>{const target=Array.from({length:n},rnd);if(reduce){seq=target;drawSlots();return}
+ cancelAnimationFrame(spin);const t0=performance.now();const tick=now=>{const t=(now-t0)/1000;seq=target.map((c,i)=>t>.4+i*.08*(n<=20?1:12/n)?c:rnd());drawSlots();if(t<.5+Math.min(n,20)*.08+.2)spin=requestAnimationFrame(tick);else{seq=target;drawSlots()}};spin=requestAnimationFrame(tick)});
+draw();
+}
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t,f1=v=>Math.round(v*10)/10;
+// folded coordinates: 4 serpentine rows of 7, with an active-site pocket on top (beads 2-4)
+const F=[];const RY=[-78,-30,18,66];
+for(let r=0;r<4;r++)for(let c=0;c<7;c++){const col=r%2?6-c:c;let x=-96+32*col,y=RY[r];if(r==0&&col==2){y=-92;x+=4}if(r==0&&col==4){y=-92;x-=4}if(r==0&&col==3)y=-50;F.push([x+((r*7+c)*37%9-4),y+((r*7+c)*53%7-3)])}
+// unfolded: chain 0-13 a loose wave, 14-27 a loop closed by the disulfide bridge
+const U=[];for(let i=0;i<14;i++)U.push([-196+i*24,10+38*Math.sin(i*.9)+(i%3)*6]);
+for(let k=0;k<14;k++){const a=Math.PI*(.9+1.8*k/13);U.push([140+70*Math.cos(a)+ (k==0?-6:0),10+58*Math.sin(a)])}
+U[27]=[U[14][0]+6,U[14][1]+26];
+const B=[[0,13,'h',.18],[5,8,'h',.3],[9,19,'h',.42],[11,17,'h',.52],[15,26,'h',.62],[18,23,'h',.72],[1,12,'i',.15],[7,20,'i',.32],[16,25,'i',.5],[14,27,'s',9]];
+const CORE=new Set([10,11,12,15,16,17,18,9]),SITE=[2,3,4];
+const ENZ={pep:['Pepsin',2],amy:['Amylase',7],try:['Trypsin',8]};
+let mode='t',enz='amy',T=37,PH=7,dmg=0,tm=0,vis=false;
+const uT=()=>sm(42,64,T),uP=()=>sm(1.5,4.2,Math.abs(PH-ENZ[enz][1])),iP=()=>sm(.7,2.6,Math.abs(PH-ENZ[enz][1]));
+const actT=t=>t<=37?.06+.94*Math.pow(t/37,1.7):Math.max(0,1-Math.pow((t-37)/21,2)),actP=p=>Math.exp(-Math.pow((p-ENZ[enz][1])/1.25,2));
+function state(){const a=mode=='t'?uT():uP();const live=Math.max(mode=='t'?uT():0,mode=='p'?Math.max(uP(),iP()*.22):0);if(live>.75)dmg=Math.max(dmg,live);return Math.max(live,dmg)}
+function draw(){const u=state(),eu=u*u*(3-2*u),amp=mode=='t'?1+T/14:2.4,CX=215,CY=222;
+ const pos=F.map((f,i)=>{const j=reduce?0:amp*(.5+u*1.6);return[CX+lerp(f[0]*1.28,U[i][0],eu)+j*Math.sin(tm*5.1+i*1.7),CY+lerp(f[1]*1.28,U[i][1],eu)+j*Math.cos(tm*4.3+i*2.3)]});
+ let s='';
+ // bonds
+ const bHT=mode=='t'?uT():0,bP=mode=='p'?uP():0;
+ let brokeH=0,brokeI=0;
+ B.forEach(([a,b,t,th])=>{const A=pos[a],C=pos[b];let ok;
+  if(t=='s')ok=true;else if(t=='h')ok=Math.max(bHT,dmg)<th&&Math.max(bP*.8,dmg)<th;else ok=Math.max(bHT*.85,dmg)<th&&Math.max(mode=='p'?iP():0,dmg)<th;
+  if(!ok){t=='h'?brokeH++:brokeI++;return}
+  const col=t=='h'?'var(--hb)':t=='i'?'var(--ib)':'var(--ss)';
+  s+=`<line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(C[0])}" y2="${f1(C[1])}" stroke="${col}" stroke-width="${t=='s'?4:2.6}" ${t=='h'?'stroke-dasharray="4 4"':''} stroke-linecap="round"/>`;
+  if(t=='i')s+=`<text x="${f1(A[0]+(C[0]-A[0])*.18)}" y="${f1(A[1]+(C[1]-A[1])*.18)}" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="var(--ib)">+</text><text x="${f1(A[0]+(C[0]-A[0])*.82)}" y="${f1(A[1]+(C[1]-A[1])*.82)}" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="var(--ib)">−</text>`;
+  if(t=='s')s+=`<text x="${f1((A[0]+C[0])/2-14)}" y="${f1((A[1]+C[1])/2+4)}" font-size="11.5" font-weight="700" text-anchor="end" fill="var(--ss)">S–S</text>`});
+ // chain (smooth path)
+ let d=`M${f1(pos[0][0])} ${f1(pos[0][1])}`;for(let i=0;i<pos.length-1;i++){const p0=pos[Math.max(0,i-1)],p1=pos[i],p2=pos[i+1],p3=pos[Math.min(pos.length-1,i+2)];d+=`C${f1(p1[0]+(p2[0]-p0[0])/6)} ${f1(p1[1]+(p2[1]-p0[1])/6)} ${f1(p2[0]-(p3[0]-p1[0])/6)} ${f1(p2[1]-(p3[1]-p1[1])/6)} ${f1(p2[0])} ${f1(p2[1])}`}
+ s+=`<path d="${d}" fill="none" stroke="var(--mute)" stroke-width="5" stroke-linecap="round" opacity=".55"/>`;
+ // active site
+ const siteOK=u<.3,sp=SITE.map(i=>pos[i]);
+ s+=`<path d="M${f1(sp[0][0]-6)} ${f1(sp[0][1]-8)} Q${f1(sp[1][0])} ${f1(sp[1][1]+22)} ${f1(sp[2][0]+6)} ${f1(sp[2][1]-8)}" fill="none" stroke="${siteOK?'#16a34a':'var(--pdn)'}" stroke-width="12" opacity=".22" stroke-linecap="round"/>`;
+ pos.forEach((p,i)=>{const isS=SITE.includes(i),c=i==14||i==27?'var(--ss)':CORE.has(i)?'#f59e0b':'#38bdf8';s+=`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${isS?9:8}" fill="${c}" stroke="${isS?(siteOK?'#16a34a':'var(--pdn)'):'var(--bg)'}" stroke-width="${isS?3:1.5}"/>`});
+ // substrate
+ const sx0=sp[1][0],sy0=sp[1][1]-30,fit=siteOK?1-u/.3:0,bx=lerp(CX+170,sx0,fit*fit),by=lerp(70,sy0,fit*fit);
+ s+=`<g transform="translate(${f1(bx)} ${f1(by)})"><path d="M-22 -14h44l-12 26h-20z" fill="light-dark(#bbf7d0,#14532d)" stroke="#16a34a" stroke-width="2"/><text y="2" font-size="11" font-weight="700" text-anchor="middle" fill="#15803d">substrate</text></g>`;
+ s+=`<text x="${f1(sp[1][0])}" y="${f1(Math.min(sp[0][1],sp[2][1])-34-(fit>.5?16:0))}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${siteOK?'#16a34a':'var(--pdn)'}">${siteOK?'active site':'active site lost its shape'}</text>`;
+ const lbl=u<.15?'Folded (native shape)':u<.75?'Unfolding…':'Denatured';
+ s+=`<text x="${CX}" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="${u<.15?'var(--ink)':'var(--pdn)'}">${lbl}</text>`;
+ s+=`<text x="${CX}" y="392" text-anchor="middle" font-size="12.5" fill="var(--mute)">H-bonds intact: ${6-brokeH} of 6 · ionic bonds: ${3-brokeI} of 3 · disulfide bridge: 1 of 1</text>`;
+ // graph
+ const GX=480,GY=70,GW=255,GH=230,max=mode=='t'?80:14,cur=mode=='t'?T:PH,fn=mode=='t'?actT:actP,gx=v=>GX+GW*v/max,gy=a=>GY+GH-GH*a;
+ s+=`<text x="${GX+GW/2}" y="40" text-anchor="middle" font-size="15" font-weight="700">${mode=='t'?'Enzyme activity vs temperature':ENZ[enz][0]+' activity vs pH'}</text>`;
+ s+=`<line x1="${GX}" y1="${GY}" x2="${GX}" y2="${GY+GH}" stroke="var(--ink)"/><line x1="${GX}" y1="${GY+GH}" x2="${GX+GW}" y2="${GY+GH}" stroke="var(--ink)"/>`;
+ s+=`<text x="${GX-10}" y="${GY+GH/2}" font-size="12" text-anchor="middle" fill="var(--mute)" transform="rotate(-90 ${GX-10} ${GY+GH/2})">rate of reaction</text>`;
+ const ticks=mode=='t'?[0,20,40,60,80]:[0,2,4,6,8,10,12,14];ticks.forEach(v=>s+=`<text x="${gx(v)}" y="${GY+GH+17}" text-anchor="middle" font-size="11.5" fill="var(--mute)">${v}</text>`);
+ s+=`<text x="${GX+GW/2}" y="${GY+GH+36}" text-anchor="middle" font-size="12.5" fill="var(--mute)">${mode=='t'?'temperature (°C)':'pH'}</text>`;
+ let cp='';for(let k=0;k<=120;k++){const v=max*k/120;cp+=(k?'L':'M')+f1(gx(v))+' '+f1(gy(fn(v)*.92))}
+ s+=`<path d="${cp}" fill="none" stroke="var(--pdn)" stroke-width="3" opacity="${dmg>.75?.35:1}"/>`;
+ const opt=mode=='t'?37:ENZ[enz][1];s+=`<line x1="${gx(opt)}" y1="${gy(.92)}" x2="${gx(opt)}" y2="${GY+GH}" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="${gx(opt)}" y="${gy(.92)-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mute)">optimum ${opt}${mode=='t'?' °C':''}</text>`;
+ const act=fn(cur)*.92*(1-Math.max(0,dmg-.0));
+ s+=`<line x1="${gx(cur)}" y1="${GY}" x2="${gx(cur)}" y2="${GY+GH}" stroke="var(--pdn)" stroke-width="1.5" opacity=".35"/><circle cx="${f1(gx(cur))}" cy="${f1(gy(act))}" r="7" fill="var(--pdn)" stroke="var(--bg)" stroke-width="2"/>`;
+ if(dmg>.75)s+=`<text x="${GX+GW/2}" y="${GY+GH-12}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--pdn)">denatured: activity stays at zero</text>`;
+ $('#nsvg').innerHTML=s;
+ // caption
+ let c;const o=ENZ[enz];
+ if(dmg>.75&&((mode=='t'&&uT()<.75)||(mode=='p'&&uP()<.75)))c=mode=='t'?`<b>Cooled down, but still denatured.</b> The broken bonds do not re-form in the right places, so the active site stays the wrong shape. Heat denaturation is <b>permanent</b>. Press <b>New protein</b> to start again.`:`<b>pH returned to normal, but the protein stays denatured</b> after such an extreme pH. Press <b>New protein</b> to start again.`;
+ else if(mode=='t'){if(T<12)c=`<b>Cold (${T} °C):</b> the protein keeps its shape (not denatured), but molecules move slowly, so few substrates collide with the active site. Activity is low but returns on warming.`;else if(T<33)c=`<b>${T} °C:</b> as it warms, molecules move faster and collide more often, so the rate of reaction rises.`;else if(T<=41)c=`<b>Around the optimum (37 °C):</b> the shape is intact, the substrate fits the active site, and the rate is highest.`;else if(T<60)c=`<b>${T} °C:</b> strong vibrations break <b>hydrogen bonds</b> and then ionic bonds. The chain starts to unfold and the active site changes shape, so the rate falls quickly.`;else c=`<b>${T} °C: denatured.</b> Most weak bonds are broken and the active site has lost its shape. Only the strong <b>disulfide bridge</b> and the peptide bonds remain.`}
+ else{const dp=Math.abs(PH-o[1]);if(dp<.8)c=`<b>pH ${PH} is near ${o[0].toLowerCase()}'s optimum (pH ${o[1]}).</b> R-group charges are right, ionic bonds hold the shape, and the substrate fits.`;else if(dp<2)c=`<b>pH ${PH}:</b> ${PH<o[1]?'extra H⁺ ions':'extra OH⁻ ions'} change the charges on some R groups. A few <b>ionic bonds</b> break, the active site changes slightly, and activity drops. Small changes like this can be reversed.`;else c=`<b>pH ${PH}: far from the optimum.</b> Many R groups gain or lose charge, so <b>ionic and hydrogen bonds</b> break and the protein unfolds: it is denatured.`}
+ if($('#ncap').dataset.c!=c){$('#ncap').dataset.c=c;$('#ncap').innerHTML=c}}
+const key=()=>{$('#nkey').innerHTML=`<span><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="var(--hb)" stroke-width="2.6" stroke-dasharray="4 4"/></svg>hydrogen bond</span><span><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="var(--ib)" stroke-width="2.6"/></svg>ionic bond (+ −)</span><span><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="var(--ss)" stroke-width="4"/></svg>disulfide bridge (strong)</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#f59e0b"/></svg>hydrophobic R groups (core)</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#38bdf8"/></svg>polar R groups</span>`};
+function setMode(m){mode=m;$$('#nmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));$('#nenz').toggleAttribute('hidden',m!='p');const sl=$('#nsl');
+ if(m=='t'){sl.min=0;sl.max=80;sl.step=1;sl.value=T;$('#nlab').textContent='Temperature';sl.setAttribute('aria-label','Temperature')}else{sl.min=0;sl.max=14;sl.step=.5;sl.value=PH;$('#nlab').textContent='pH';sl.setAttribute('aria-label','pH')}dmg=0;upd()}
+function upd(){$('#nval').textContent=mode=='t'?T+' °C':'pH '+PH;draw()}
+$$('#nmode button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+$$('#nenz button').forEach(b=>b.addEventListener('click',()=>{enz=b.dataset.e;$$('#nenz button').forEach(x=>x.setAttribute('aria-pressed',x==b));PH=ENZ[enz][1];$('#nsl').value=PH;dmg=0;upd()}));
+$('#nsl').addEventListener('input',ev=>{const v=+ev.target.value;mode=='t'?T=v:PH=v;upd()});
+$('#nreset').addEventListener('click',()=>{dmg=0;if(mode=='t')T=37;else PH=ENZ[enz][1];$('#nsl').value=mode=='t'?T:PH;upd()});
+new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe($('#nsvg'));
+let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(vis&&!reduce){tm+=dt;draw()}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+key();upd();
+window.__den=()=>({T,PH,dmg,mode});
+}
+</script>
+</body></html>

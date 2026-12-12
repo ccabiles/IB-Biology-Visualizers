@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lipid visualizer</title>
+<meta name="claude:search" content="An interactive lipid visualizer for biology students, a companion to the carbohydrate visualizer. The first section compares how oils, fats, waxes and steroids behave in water (polar) and in a non-polar solvent, with beakers that can be shaken and zoomed-in molecular views showing hydrophobic exclusion and like-dissolves-like.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: clear, exact, friendly
+   IDEA companion to the carbohydrate visualizer: same model-kit wall chart, in amber for lipids
+   COLOUR white ground and ink, amber title band; blue water, lavender non-polar solvent, golden lipids
+   TYPE Lexend display + Atkinson Hyperlegible text */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101318);--ink:light-dark(#15181e,#e8ebf0);--mute:light-dark(#5a6170,#9ca5b4);--panel:light-dark(#f4f5f7,#181d25);--line:light-dark(#d8dbe1,#2c333e);--ox:light-dark(#cc1430,#ff6074);--band:light-dark(#92400e,#6b3006);--w:light-dark(#1370c8,#66b4ff);--water:light-dark(#dcefff,#16314a);--hex:light-dark(#efeafd,#272340);--hexs:light-dark(#7c6bb5,#b3a6ec);--stagebg:light-dark(#fbfbfc,#2a313d);--hc1:light-dark(#b45309,#fbbf24);--st:light-dark(#3d8a2c,#79cf5c);--oil:#f2c230;--fat:#f3e3b0;--wax:#e8c25a;--ster:#f4f4f4;--head:light-dark(#d9480f,#ff8a4c);--hc2:light-dark(#0f766e,#2dd4bf);--phos:#f5c518;--philic:light-dark(#1d6fd1,#5fb0ff);--phobic:light-dark(#c2410c,#fb923c);--hc3:light-dark(#7c3aed,#b794ff);--db:light-dark(#d6141f,#ff5c66);--hc4:light-dark(#be185d,#f472b6);--good:light-dark(#2f8a1f,#6fd65a);--plaque:#f4d35e;--art:light-dark(#f6c9c9,#5a2a2e);--artw:light-dark(#d98585,#a85a60);--blood:light-dark(#fbe4e4,#3a1d20);--hc5:light-dark(#0369a1,#38bdf8);--hc6:light-dark(#15803d,#4ade80);--cyto:light-dark(#fde8e1,#3b2a2a);--carb:light-dark(#a0522d,#d08a5c);--sky:light-dark(#e3f1fd,#18273a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:19px;letter-spacing:-.01em}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff;padding-bottom:28px}
+header p{max-width:64ch;margin:14px 0 0;font-size:17px;color:#fff1e0}
+header a{color:#fff;font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);align-items:center}
+nav a{flex:none;padding:13px 12px;color:var(--ink);text-decoration:none;font-weight:700}
+nav a:hover{color:var(--hc1)}
+nav a.other{margin-left:auto;color:var(--mute);font-weight:400}
+section+section{border-top:1px solid var(--line)}
+#hydro h2{color:var(--hc1)}#tri h2,#tri .cards3 h3{color:var(--hc2)}#tri .pick .seg button[aria-pressed=true]{background:var(--hc2);border-color:var(--hc2)}
+#fa h2,#fa .cards3 h3{color:var(--hc3)}#fa .seg button[aria-pressed=true]{background:var(--hc3);border-color:var(--hc3);color:#fff}#fsvg{display:block;width:100%;height:auto}
+.facard.dim{opacity:.45}.facard dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facard dt{font-weight:700;color:var(--mute)}.facard dd{margin:0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{border:1.5px solid var(--hc3);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+#ct h2,#ct .cards3 h3{color:var(--hc4)}#ct .seg button[aria-pressed=true]{background:var(--hc4);border-color:var(--hc4);color:#fff}#ct button.go{background:var(--hc4);border-color:var(--hc4)}#ct input[type=range]{accent-color:var(--hc4)}#ksvg,#vsvg{display:block;width:100%;height:auto}#ct .ctab thead th{color:var(--hc4)}
+#es h2,#es .cards3 h3{color:var(--hc5)}#es .seg button[aria-pressed=true]{background:var(--hc5);border-color:var(--hc5);color:#fff}#es button.go{background:var(--hc5);border-color:var(--hc5)}#es input[type=range]{accent-color:var(--hc5)}#asvg,#qsvg,#bsvg{display:block;width:100%;height:auto}
+#tsvg,#csvg{display:block;width:100%;height:auto}.badge{display:inline-block;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
+.ctab{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.ctab th,.ctab td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}.ctab thead th{font-family:Lexend,system-ui,sans-serif;color:var(--hc2)}.ctab tbody th{color:var(--mute);white-space:nowrap}.tscroll{overflow-x:auto}
+.lede{color:var(--mute);max-width:70ch;margin:10px 0 0}
+label.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--hc1);margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+button.go{background:var(--hc1);border-color:var(--hc1);color:#fff}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px}
+.anim{background:var(--stagebg)}
+.modebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.lbl2{font-weight:700;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg)}
+.ctl input[type=range]{flex:1;min-width:140px;accent-color:var(--hc1)}
+.rl{font-weight:700;color:var(--mute);font-size:15px}
+.cap{margin:0;padding:14px 16px;min-height:3.4em;border-top:1px solid var(--line)}
+svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+#hsvg{display:block;width:100%;height:auto}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px;margin-top:16px}
+.cards3>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.cards3 h3{margin:0 0 8px;color:var(--hc1)}.cards3 p{margin:6px 0 0}
+.cards3 svg{display:block;width:100%;max-width:320px;height:auto;margin:4px auto 6px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:18px}.pick .seg button[aria-pressed=true]{background:var(--hc1);border-color:var(--hc1);color:#fff}.subt{margin-top:12px}.subt button{min-height:40px}
+#mcards{grid-template-columns:repeat(auto-fit,minmax(14em,1fr))}.mcard h3{display:flex;align-items:center;gap:8px}.mcard ul{margin:6px 0 0;padding-left:1.2em}.mcard li{margin:2px 0}.mcard.on{outline:3px solid var(--hc1);outline-offset:-1px}
+.facts{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facts dt{font-weight:700;color:var(--mute)}.facts dd{margin:0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+#bl h2,#bl .cards3 h3{color:var(--hc6)}#bl .seg button[aria-pressed=true]{background:var(--hc6);border-color:var(--hc6);color:#fff}#bl button.go{background:var(--hc6);border-color:var(--hc6)}#bl input[type=range],#bl .ck input{accent-color:var(--hc6)}#bl svg{display:block;width:100%;height:auto}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1>Lipid visualizer</h1>
+<p>How oils, fats, waxes and steroids behave, and why. Lipids are made mostly of carbon and hydrogen, which makes them non-polar. A companion to the <a href="carbohydrates.html">Carbohydrate visualizer</a>, <a href="proteins.html">Protein visualizer</a> and <a href="water.html">Water visualizer</a>.</p>
+</div></header>
+<nav aria-label="Sections"><div class="wrap"><a href="#hydro">1 · Hydrophobic Properties</a><a href="#tri">2 · Triglycerides</a><a href="#fa">3 · Fatty Acids</a><a href="#ct">4 · Cis &amp; Trans</a><a href="#es">5 · Energy Storage</a><a href="#bl">6 · Lipid Bilayer</a><a class="other" href="carbohydrates.html">↔ Carbohydrates</a><a class="other" style="margin-left:0" href="proteins.html">↔ Proteins</a><a class="other" style="margin-left:0" href="water.html">↔ Water</a></div></nav>
+
+<section class="band" id="hydro"><div class="wrap">
+<h2>Hydrophobic properties: lipids in polar and non-polar liquids</h2>
+<div class="pick"><span class="lbl2">Investigate</span><div class="seg" id="hlip" role="group" aria-label="Lipid"><button data-l="oil" aria-pressed="true">Oils</button><button data-l="fat" aria-pressed="false">Fats</button><button data-l="wax" aria-pressed="false">Waxes</button><button data-l="ster" aria-pressed="false">Steroids</button></div></div>
+<div class="seg subt" id="hsub" role="group" aria-label="Sub-section"><button data-s="sol" aria-pressed="true">Solubility: polar vs non-polar</button><button data-s="mp" aria-pressed="false">Melting point &amp; state</button></div>
+<div id="psol"><p class="lede">Choose a lipid, then shake it with water (polar) and with hexane (a non-polar solvent) side by side. The zoomed-in circles show what the molecules are doing.</p>
+<div class="stage">
+<div class="modebar"><label class="ck"><input type="checkbox" id="hhb" checked>Show hydrogen bonds</label><label class="ck"><input type="checkbox" id="hdel">Show charges (δ+ / δ−)</label></div>
+<div class="anim"><svg id="hsvg" viewBox="0 0 760 400" role="img" aria-label="A lipid shaken with water and with hexane"></svg></div>
+<div class="ctl"><button class="go" id="hshake">Add &amp; shake</button><button id="hreset">Reset</button><input type="range" id="hsl" min="0" max="1000" value="0" aria-label="Time after shaking"><span class="rl" id="hrl">Before shaking</span></div>
+<p class="cap" id="hcap"></p>
+</div>
+<div class="cards3" id="hcards"></div>
+</div>
+<div id="pmp" hidden><p class="lede">Lipids are all hydrophobic, but they melt at very different temperatures. Slide the temperature and watch each lipid turn from solid to liquid.</p>
+<div class="stage">
+<div class="modebar"><span class="lbl2">Jump to</span><div class="seg" id="mjump"><button data-t="0">Fridge 0 °C</button><button data-t="20">Room 20 °C</button><button data-t="37">Body 37 °C</button><button data-t="100">Boiling water 100 °C</button></div></div>
+<div class="anim"><svg id="msvg" viewBox="0 0 760 440" role="img" aria-label="Melting points of oils, fats, waxes and steroids"></svg></div>
+<div class="ctl"><span class="rl">Temperature</span><input type="range" id="mt" min="-20" max="160" value="20" aria-label="Temperature in degrees Celsius"><span class="rl" id="mtl" style="min-width:5.5em">20 °C</span></div>
+<p class="cap" id="mcap"></p>
+</div>
+<div class="cards3" id="mcards"></div>
+</div>
+</div></section>
+
+<section class="band" id="tri"><div class="wrap">
+<h2>Triglycerides: built by condensation</h2>
+<p class="lede">A triglyceride is made from one glycerol and three fatty acids. Each fatty acid joins on in a condensation reaction that removes a water molecule and forms an <b>ester bond</b>.</p>
+<div class="pick"><div class="seg" id="tsub" role="group" aria-label="Sub-section"><button data-s="build" aria-pressed="true">Build a triglyceride</button><button data-s="cmp" aria-pressed="false">Triglyceride vs phospholipid</button></div></div>
+<div id="tbuild">
+<div class="stage">
+<div class="modebar"><span class="badge" id="tbadge" style="background:var(--hc2)">Condensation →</span><label class="ck" style="margin-left:auto"><input type="checkbox" id="ten" checked>Show energy</label><label class="ck"><input type="checkbox" id="tunsat">Middle fatty acid unsaturated (C=C kink)</label></div>
+<div class="anim"><svg id="tsvg" viewBox="0 0 760 440" role="img" aria-label="Glycerol and three fatty acids joining by condensation"></svg></div>
+<div class="ctl"><button class="go" id="tplay" style="background:var(--hc2);border-color:var(--hc2)">Play condensation</button><button id="thyd">Play hydrolysis</button><button id="tprev" aria-label="Previous step">◀ Step</button><button id="tnext" aria-label="Next step">Step ▶</button><input type="range" id="tsl" min="0" max="3000" value="0" aria-label="Reaction progress"><span class="rl" id="trl">0 of 3 ester bonds</span></div>
+<p class="cap" id="tcap"></p>
+</div>
+<div class="cards3"><div><h3>Glycerol</h3><p>A small molecule with 3 carbons, each carrying an –OH (hydroxyl) group. Each –OH can react with one fatty acid.</p></div><div><h3>Fatty acids</h3><p>A carboxyl group (–COOH) on the end of a long hydrocarbon chain. <b>Saturated</b> chains have only single C–C bonds and are straight; <b>unsaturated</b> chains have one or more C=C double bonds, which put kinks in them.</p></div><div><h3>Ester bonds</h3><p>The –OH of glycerol and the –OH of the carboxyl group react: an H<sub>2</sub>O is removed and an ester bond (–O–C=O) forms. Three fatty acids → 3 ester bonds and 3 water molecules. Hydrolysis (by lipase) adds the water back and breaks them.</p></div></div>
+</div>
+<div id="tcmp" hidden>
+<div class="stage">
+<div class="modebar"><label class="ck"><input type="checkbox" id="cpol" checked>Colour hydrophilic / hydrophobic parts</label><label class="ck"><input type="checkbox" id="cwat" checked>Show what happens in water</label></div>
+<div class="anim"><svg id="csvg" viewBox="0 0 760 470" role="img" aria-label="A triglyceride compared with a phospholipid"></svg></div>
+<p class="cap" id="ccap">In a phospholipid, one fatty acid is replaced by a <b>phosphate group</b>. The phosphate is charged, so that end of the molecule is attracted to water.</p>
+</div>
+<div class="tscroll"><table class="ctab"><thead><tr><th></th><th>Triglyceride</th><th>Phospholipid</th></tr></thead><tbody>
+<tr><th>Made of</th><td>Glycerol + 3 fatty acids</td><td>Glycerol + 2 fatty acids + a phosphate group</td></tr>
+<tr><th>Bonds formed</th><td>3 ester bonds (3 H<sub>2</sub>O removed)</td><td>2 ester bonds to fatty acids, plus a bond to the phosphate</td></tr>
+<tr><th>Polarity</th><td>Non-polar throughout: <b>hydrophobic</b></td><td><b>Hydrophilic</b> phosphate “head” and two <b>hydrophobic</b> fatty acid “tails”</td></tr>
+<tr><th>In water</th><td>Clumps into droplets or a separate layer</td><td>Forms a <b>bilayer</b>: heads face the water, tails hide in the middle</td></tr>
+<tr><th>Main role</th><td>Energy store (more than twice the energy per gram of carbohydrate), insulation, protection of organs, buoyancy</td><td>The main component of cell membranes</td></tr>
+<tr><th>Found in</th><td>Adipose (fat) tissue in animals; seeds and fruits in plants</td><td>The membrane around every cell and organelle</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="fa"><div class="wrap">
+<h2>Fatty acids: saturated and unsaturated</h2>
+<p class="lede">All three fatty acids below have 18 carbons. The difference is the number of carbon–carbon <b>double bonds</b> (C=C). Each double bond puts a kink in the chain, and kinked chains can’t pack closely, so they melt at lower temperatures.</p>
+<div class="stage">
+<div class="modebar"><span class="lbl2">Focus</span><div class="seg" id="ffocus" role="group" aria-label="Focus"><button data-f="all" aria-pressed="true">Compare all</button><button data-f="sat" aria-pressed="false">Saturated</button><button data-f="mono" aria-pressed="false">Monounsaturated</button><button data-f="poly" aria-pressed="false">Polyunsaturated</button></div><label class="ck" style="margin-left:auto"><input type="checkbox" id="fdb" checked>Highlight double bonds</label><label class="ck"><input type="checkbox" id="ffor" checked>Show formula</label></div>
+<div class="anim"><svg id="fsvg" viewBox="0 0 760 520" role="img" aria-label="Saturated, monounsaturated and polyunsaturated fatty acids compared"></svg></div>
+<p class="cap" id="fcap"></p>
+</div>
+<div class="cards3" id="fcards"></div>
+<h3 style="margin:26px 0 0;color:var(--hc3);font-size:22px">What fatty acids are in common foods?</h3>
+<p class="lede" style="margin-top:6px">Every fat or oil is a mixture of saturated, monounsaturated and polyunsaturated fatty acids. Pick a food to see its mix.</p>
+<div class="stage">
+<div class="modebar"><span class="lbl2">Food</span><div class="seg" id="ffood" role="group" aria-label="Food"></div></div>
+<div class="anim"><svg id="fdsvg" viewBox="0 0 760 380" role="img" aria-label="Fatty acid composition of common foods"></svg></div>
+<p class="cap" id="fdcap"></p>
+</div>
+</div></section>
+<section class="band" id="ct"><div class="wrap">
+<h2>Unsaturated fatty acids: cis and trans</h2>
+<p class="lede">A C=C double bond can’t rotate, so the hydrogen atoms on its two carbons are fixed either on the <b>same side</b> (cis) or on <b>opposite sides</b> (trans). That small difference changes the whole shape of the chain, and how it behaves in the body.</p>
+<div class="pick"><div class="seg" id="ksub" role="group" aria-label="Sub-section"><button data-s="str" aria-pressed="true">Structure: cis vs trans vs saturated</button><button data-s="ves" aria-pressed="false">Blood vessels</button></div></div>
+<div id="kstr">
+<div class="stage">
+<div class="modebar"><label class="ck"><input type="checkbox" id="kh" checked>Show hydrogen atoms</label><label class="ck"><input type="checkbox" id="kdb" checked>Highlight double bond</label></div>
+<div class="anim"><svg id="ksvg" viewBox="0 0 760 470" role="img" aria-label="Saturated, cis and trans fatty acids compared"></svg></div>
+<p class="cap" id="kcap"><b>Cis</b> double bonds bend the chain, so cis fats pack loosely and are liquid oils. <b>Trans</b> double bonds keep the chain almost straight, so trans fats pack tightly and are solid, just like saturated fats.</p>
+</div>
+</div>
+<div id="kves" hidden>
+<div class="stage">
+<div class="modebar"><span class="lbl2">Diet high in</span><div class="seg" id="kdiet" role="group" aria-label="Diet"><button data-d="cis" aria-pressed="true">Cis fats (plant oils, fish)</button><button data-d="sat" aria-pressed="false">Saturated fats</button><button data-d="trans" aria-pressed="false">Trans fats</button></div></div>
+<div class="anim"><svg id="vsvg" viewBox="0 0 760 390" role="img" aria-label="An artery narrowing as plaque builds up"></svg></div>
+<div class="ctl"><button class="go" id="vplay">Play years</button><button id="vreset">Reset</button><input type="range" id="vyr" min="0" max="40" value="0" aria-label="Years of diet"><span class="rl" id="vyl">0 years</span></div>
+<p class="cap" id="vcap"></p>
+</div>
+</div>
+<div class="tscroll"><table class="ctab"><thead><tr><th></th><th>Saturated</th><th>Cis unsaturated</th><th>Trans unsaturated</th></tr></thead><tbody>
+<tr><th>Double bonds</th><td>None</td><td>C=C with both H on the <b>same side</b></td><td>C=C with the H on <b>opposite sides</b></td></tr>
+<tr><th>Chain shape</th><td>Straight</td><td>Bent (kinked)</td><td>Almost straight</td></tr>
+<tr><th>Packing</th><td>Tight</td><td>Loose</td><td>Tight</td></tr>
+<tr><th>Room temp.</th><td>Solid</td><td>Liquid (oil)</td><td>Solid</td></tr>
+<tr><th>Where from</th><td>Natural: butter, meat, cheese, coconut oil</td><td>Natural: olive and sunflower oil, nuts, oily fish</td><td>Mostly man-made by <b>partial hydrogenation</b> of oils: older margarines, deep-fried foods, biscuits and pastries</td></tr>
+<tr><th>Blood cholesterol</th><td>Raises LDL (“bad”)</td><td>Lowers LDL; healthiest</td><td>Raises LDL <b>and</b> lowers HDL (“good”): most harmful</td></tr>
+</tbody></table></div>
+<div class="cards3"><div><h3>Why trans fats behave like saturated fats</h3><p>A trans double bond doesn’t kink the chain, so trans fatty acids are straight like saturated ones. They pack tightly, making solid fats, which is why food makers produced them: they give a long shelf life and a solid texture.</p></div><div><h3>How the body handles them</h3><p>Saturated and cis fats occur naturally in foods, and our enzymes have always processed them. Most trans fats are artificial; the body handles their unusual shape less well. They raise LDL cholesterol, which carries cholesterol into artery walls, and lower HDL, which carries it away.</p></div><div><h3>From diet to blockage</h3><p>LDL cholesterol and fats build up in the lining of arteries as <b>plaque</b> (atherosclerosis). The artery narrows, blood flow drops and blood pressure rises. If a plaque breaks open, a blood clot can block the artery: in the heart this causes a heart attack, in the brain a stroke.</p></div></div>
+</div></section>
+<section class="band" id="es"><div class="wrap">
+<h2>Energy storage: fats vs carbohydrates</h2>
+<p class="lede">Animals store most of their long-term energy as triglycerides in fat cells (adipocytes). Gram for gram, fat holds about <b>twice as much energy</b> as carbohydrate.</p>
+<div class="pick"><div class="seg" id="esub" role="group" aria-label="Sub-section"><button data-s="cell" aria-pressed="true">Fat cell (adipocyte)</button><button data-s="cmp" aria-pressed="false">Fat vs carbohydrate</button><button data-s="bird" aria-pressed="false">Why birds store fat</button></div></div>
+<div id="ecell"><div class="stage">
+<div class="modebar"><button class="go" id="astore">Store fat (after a meal)</button><button id="ause">Use fat (exercise or fasting)</button><button id="apause">Pause</button></div>
+<div class="anim"><svg id="asvg" viewBox="0 0 760 430" role="img" aria-label="An adipocyte storing and releasing triglycerides"></svg></div>
+<div class="ctl"><span class="rl">Fat stored</span><input type="range" id="afat" min="0" max="100" value="60" aria-label="Amount of fat stored"><span class="rl" id="afl" style="min-width:3.5em">60%</span></div>
+<p class="cap" id="acap"></p>
+</div></div>
+<div id="ecmp" hidden><div class="stage">
+<div class="modebar"><label class="ck"><input type="checkbox" id="qwat">Include the water stored with glycogen</label></div>
+<div class="anim"><svg id="qsvg" viewBox="0 0 760 420" role="img" aria-label="Energy per gram of fat and carbohydrate"></svg></div>
+<div class="ctl"><span class="rl">Energy to store</span><input type="range" id="qe" min="200" max="2000" step="100" value="1000" aria-label="Energy to store in kilojoules"><span class="rl" id="qel" style="min-width:5em">1000 kJ</span></div>
+<p class="cap" id="qcap"></p>
+</div>
+<h3 style="margin:22px 0 0;color:var(--hc5)">Why fat is better for long-term energy storage</h3>
+<div class="tscroll"><table class="ctab"><thead><tr><th></th><th style="color:var(--hc5)">Fat (triglycerides)</th><th style="color:var(--hc5)">Carbohydrate (glycogen, starch)</th></tr></thead><tbody>
+<tr><th>Energy per gram</th><td><b>About 37 kJ/g</b>: twice as much, so stores are lighter</td><td>About 17 kJ/g</td></tr>
+<tr><th>Water stored with it</th><td><b>None</b>: insoluble, stored dry</td><td>About 3 g of water per gram of glycogen, adding a lot of mass</td></tr>
+<tr><th>Effect on osmosis</th><td><b>None</b>: insoluble, so it doesn’t draw water into cells</td><td>Glycogen and starch are insoluble too, but the glucose they release is soluble</td></tr>
+<tr><th>How fast energy is released</th><td>Slowly: suits a steady supply over a long time</td><td><b>Quickly</b>: suits short bursts of activity</td></tr>
+<tr><th>How much can be stored</th><td><b>Large amounts</b>: adipose tissue can expand a lot</td><td>Small: liver and muscle hold only enough glycogen for about a day</td></tr>
+<tr><th>Extra roles</th><td>Insulation, protecting organs, buoyancy, more metabolic water when respired</td><td>Few</td></tr>
+<tr><th>Best for</th><td><b>Long-term storage</b></td><td><b>Short-term storage</b></td></tr>
+</tbody></table></div>
+</div>
+<div id="ebird" hidden><div class="stage">
+<div class="modebar"><label class="ck"><input type="checkbox" id="bwat">Include the water stored with glycogen</label></div>
+<div class="anim"><svg id="bsvg" viewBox="0 0 760 400" role="img" aria-label="Two migrating birds carrying the same energy as fat or as carbohydrate"></svg></div>
+<p class="cap" id="bcap"></p>
+</div></div>
+<div class="cards3"><div><h3>Why fat holds more energy</h3><p>Fatty acid chains are mostly C–H bonds, with very little oxygen. Carbohydrates already contain much more oxygen (about one O per carbon), so they are partly “used up”. Respiring fat releases about <b>37 kJ per gram</b>; carbohydrate about <b>17 kJ per gram</b>.</p></div><div><h3>Compact, dry storage</h3><p>Triglycerides are insoluble, so they don’t affect osmosis and are stored without water. Glycogen holds about 3 g of water for every gram, making carbohydrate stores even heavier. Fat also insulates and protects organs.</p></div><div><h3>Why still store carbohydrate?</h3><p>Glycogen is broken down to glucose much faster, so it is used for quick bursts of energy. Fat is the long-term store. Respiring fat also releases more <b>metabolic water</b>, useful for desert animals and migrating birds.</p></div></div>
+</div></section>
+<section class="band" id="bl"><div class="wrap">
+<h2>The lipid bilayer</h2>
+<p class="lede">Phospholipids are <b>amphipathic</b>: one end loves water and the other avoids it. In water they arrange themselves into a double layer, the bilayer that forms every cell membrane. Its oily core decides which messengers can pass straight through.</p>
+<div class="pick"><div class="seg" id="blsub" role="group" aria-label="Sub-section"><button data-s="amp" aria-pressed="true">Amphipathic phospholipids</button><button data-s="pass" aria-pressed="false">Crossing the membrane</button></div></div>
+<div id="blamp"><div class="stage">
+<div class="modebar"><label class="ck"><input type="checkbox" id="blw" checked>Show water molecules</label><label class="ck"><input type="checkbox" id="bllab" checked>Show labels</label></div>
+<div class="anim"><svg id="blsvg" viewBox="0 0 760 420" role="img" aria-label="Phospholipids assembling into a vesicle, then a zoomed view of the bilayer"></svg></div>
+<div class="ctl"><button class="go" id="blplay">Assemble in water</button><button id="blscat">Scatter</button><span class="rl">Assemble, then zoom</span><input type="range" id="bla" min="0" max="1" step="0.01" value="0" aria-label="Self-assembly progress"><span class="rl" id="blal" style="min-width:3.5em">0%</span></div>
+<p class="cap" id="blcap"></p>
+</div></div>
+<div id="blpass" hidden><div class="stage">
+<div class="modebar"><div class="seg" id="blm" role="group" aria-label="Messenger"><button data-m="st" aria-pressed="true">Steroid hormones (estrogen, testosterone)</button><button data-m="hy" aria-pressed="false">Hydrophilic messengers (insulin, adrenaline)</button><button data-m="both" aria-pressed="false">Compare both</button></div></div>
+<div class="anim"><svg id="bpsvg" viewBox="0 0 760 420" role="img" aria-label="Messengers reaching a cell membrane"></svg></div>
+<div class="ctl"><button class="go" id="bpplay">Play</button><span class="rl">Time</span><input type="range" id="bpt" min="0" max="10" step="0.05" value="0" aria-label="Animation time"><span class="rl" id="bptl" style="min-width:3em">0 s</span></div>
+<p class="cap" id="bpcap"></p>
+</div>
+<div class="tscroll"><table class="ctab"><thead><tr><th></th><th style="color:var(--hc1)">Steroid hormones</th><th style="color:var(--w)">Hydrophilic messengers</th></tr></thead><tbody>
+<tr><th>Examples</th><td>Estrogen, testosterone, cortisol</td><td>Insulin, adrenaline, glucagon</td></tr>
+<tr><th>Made from</th><td>Cholesterol (a lipid)</td><td>Proteins, peptides or amino acids</td></tr>
+<tr><th>Polarity</th><td>Non-polar, hydrophobic</td><td>Polar or charged, hydrophilic</td></tr>
+<tr><th>Crosses the bilayer?</th><td><b>Yes</b>: dissolves through the hydrophobic core</td><td><b>No</b>: repelled by the hydrophobic core</td></tr>
+<tr><th>Receptor</th><td>Inside the cell (cytoplasm or nucleus)</td><td>On the cell surface (a membrane protein)</td></tr>
+<tr><th>Effect</th><td>Hormone–receptor complex switches genes on or off: slower, longer-lasting</td><td>Second messengers relay the signal inside: fast, short-lived</td></tr>
+</tbody></table></div>
+</div>
+<div class="cards3"><div><h3>Amphipathic</h3><p>A phospholipid has a <b>hydrophilic head</b> (a charged phosphate group on glycerol) and two <b>hydrophobic tails</b> (non-polar fatty acid chains). One molecule, two opposite attitudes to water.</p></div><div><h3>Why a bilayer forms</h3><p>Heads face the water on both sides: the watery fluid outside the cell and the cytoplasm inside. Tails turn inward, away from water, creating a <b>hydrophobic core</b>. No energy is needed: it happens on its own.</p></div><div><h3>Who gets through?</h3><p>Small, non-polar molecules such as steroid hormones, O₂ and CO₂ dissolve through the core. Ions and polar or large molecules cannot, so they need protein channels, carriers or surface receptors.</p></div></div>
+</div></section>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const e=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lerp=(a,b,t)=>a+(b-a)*t,f1=n=>Math.round(n*10)/10;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+let lip='oil',u=0,anim=false,T=0,showHB=true,showD=false;
+const L={oil:{n:'Oils',one:'oil',col:'var(--oil)',ex:'olive oil, sunflower oil, fish oil'},fat:{n:'Fats',one:'fat',col:'var(--fat)',ex:'butter, lard, fat stored under the skin'},wax:{n:'Waxes',one:'wax',col:'var(--wax)',ex:'beeswax, the waxy cuticle on leaves, earwax'},ster:{n:'Steroids',one:'steroid (cholesterol)',col:'var(--ster)',ex:'cholesterol, testosterone, oestrogen'}};
+/* molecule glyphs (drawn at origin, pointing right) */
+const zig=(x0,y0,len,n,amp,kinkAt)=>{let d=`M${x0} ${y0}`,x=x0,y=y0,ang=0;const st=len/n;for(let i=1;i<=n;i++){if(kinkAt&&i==kinkAt)ang=.6;x+=Math.cos(ang)*st;y+=Math.sin(ang)*st+(i%2?amp:-amp)*Math.cos(ang);d+=`L${f1(x)} ${f1(y)}`}return d};
+function mol(type,k=1){let s='';const sw=f1(2*Math.min(1,k+.2));
+ if(type=='oil'||type=='fat'){s+=`<rect x="-4" y="-12" width="8" height="24" rx="3" fill="var(--head)"/>`;[-8,0,8].forEach((y,i)=>s+=`<path d="${zig(4,y,34,8,2,type=='oil'&&i!=1?5:0)}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linejoin="round"/>`)}
+ else if(type=='wax'){s+=`<path d="${zig(-26,0,24,6,2)}" fill="none" stroke="var(--ink)" stroke-width="${sw}"/><circle cx="0" cy="0" r="3.4" fill="var(--head)"/><path d="${zig(2,0,30,7,2)}" fill="none" stroke="var(--ink)" stroke-width="${sw}"/>`}
+ else{const hx=(cx,cy)=>{const p=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;p.push(f1(cx+6*Math.cos(a))+','+f1(cy+6*Math.sin(a)))}return p.join(' ')};
+  s+=`<g fill="none" stroke="var(--ink)" stroke-width="${sw}"><polygon points="${hx(-10,4)}"/><polygon points="${hx(0.4,-2)}"/><polygon points="${hx(10.8,4)}"/><polygon points="${f1(16)},${f1(1)} ${f1(23)},${f1(-2)} ${f1(26)},${f1(4)} ${f1(21.5)},${f1(9.5)} ${f1(16)},${f1(7)}"/><path d="M26 4l8 -3l6 3"/></g><circle cx="-16" cy="8" r="3" fill="var(--head)"/>`}
+ return `<g transform="scale(${k})">${s}</g>`}
+const water=(x,y,a,k=1)=>{const h=[a-.95,a+.95].map(q=>[x+Math.cos(q)*8*k,y+Math.sin(q)*8*k]);return h.map(q=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--ink)" stroke-width="1.1"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(3.2*k)}" fill="#fff" stroke="var(--ink)" stroke-width=".9"/>`).join('')+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(5.6*k)}" fill="#e0322f" stroke="var(--ink)" stroke-width=".9"/>`};
+const hexane=(x,y,a)=>`<path d="${zig(-14,0,28,5,2.6)}" transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a*57.3)})" fill="none" stroke="var(--hexs)" stroke-width="2" stroke-linejoin="round"/>`;
+/* fixed random layouts */
+const R1=rng(3),DROPS=Array.from({length:22},()=>[R1(),R1(),R1()]);
+const R2=rng(17),GRID=[];for(let gy=-3;gy<=3;gy++)for(let gx=-3;gx<=3;gx++){const x=gx*24+(gy%2?12:0),y=gy*22;if(Math.hypot(x,y)<70)GRID.push([x,y,R2()*6.28])}
+function beaker(ox,polar){const t=T,s=e(u/.22),q=e((u-.3)/.6),d=e((u-.12)/.7),col=L[lip].col,x0=ox+30,x1=ox+190,top=90,bot=248;let g='';
+ g+=`<rect x="${x0+2}" y="${top}" width="${x1-x0-4}" height="${bot-top}" fill="${polar?'var(--water)':'var(--hex)'}"/>`;
+ if(!polar&&lip=='oil')g+=`<rect x="${x0+2}" y="${top}" width="${x1-x0-4}" height="${bot-top}" fill="var(--oil)" opacity="${f1(.28*d*100)/100}"/>`;
+ const sh=Math.sin(t*22)*4*s*(1-e((u-.24)/.06));
+ const piece=(x,y,r,i)=>lip=='oil'?`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${col}" stroke="var(--ink)" stroke-width="1"/>`:lip=='fat'?`<rect x="${f1(x-r)}" y="${f1(y-r*.8)}" width="${f1(2*r)}" height="${f1(1.6*r)}" rx="${f1(r*.4)}" fill="${col}" stroke="var(--ink)" stroke-width="1"/>`:lip=='wax'?`<path d="M${f1(x-r*1.4)} ${f1(y)}l${f1(r*.6)} ${f1(-r*.7)}h${f1(r*1.6)}l${f1(r*.6)} ${f1(r*.7)}l${f1(-r*.6)} ${f1(r*.5)}h${f1(-r*1.6)}z" fill="${col}" stroke="var(--ink)" stroke-width="1"/>`:`<rect x="${f1(x-r*.6)}" y="${f1(y-r*.6)}" width="${f1(r*1.2)}" height="${f1(r*1.2)}" transform="rotate(${(i*37)%90} ${f1(x)} ${f1(y)})" fill="${col}" stroke="var(--ink)" stroke-width="1"/>`;
+ if(polar){const brk=s*(1-q),floats=lip!='ster';
+  if(lip=='oil')g+=`<rect x="${x0+2}" y="${top}" width="${x1-x0-4}" height="14" fill="${col}" stroke="var(--ink)" stroke-width="1" opacity="${f1((1-brk)*100)/100}"/>`;
+  DROPS.forEach(([a,b,c],i)=>{const rx=x0+14+a*(x1-x0-28),ry=top+20+b*(bot-top-34),home=floats?[x0+14+((i*29)%(x1-x0-28)),top+(lip=='oil'?7:6+(i%2)*4)]:[x0+14+((i*29)%(x1-x0-28)),bot-6-(i%3)*5];
+   const wob=[Math.sin(t*1.7+c*6)*5*brk,Math.cos(t*1.3+c*6)*4*brk],x=lerp(home[0],rx,brk)+wob[0]+sh,y=lerp(home[1],ry,brk)+wob[1];
+   const r=lip=='oil'?lerp(7,4+c*3,brk):lip=='ster'?3.5:6+c*2;if(lip=='oil'&&brk<.05)return;g+=`<g opacity="${lip=='oil'?f1(Math.min(1,brk*1.4)*100)/100:1}">${piece(x,y,r,i)}</g>`})}
+ else{DROPS.forEach(([a,b,c],i)=>{const home=lip=='ster'?[x0+14+((i*29)%(x1-x0-28)),bot-6-(i%3)*5]:[x0+14+((i*29)%(x1-x0-28)),top+6+(i%2)*4],spr=[x0+14+a*(x1-x0-28),top+20+b*(bot-top-34)],k=e(Math.min(1,s*1.2)),x=lerp(home[0],spr[0],k*.7)+sh,y=lerp(home[1],spr[1],k*.7),r=(lip=='oil'?7:lip=='ster'?3.5:6+c*2)*(1-d);
+   if(r>.4&&!(lip=='oil'&&u<.02))g+=`<g opacity="${f1((1-d*.6)*100)/100}">${piece(x,y,r,i)}</g>`});
+  if(lip=='oil'&&u<.02)g+=`<rect x="${x0+2}" y="${top}" width="${x1-x0-4}" height="14" fill="${col}" stroke="var(--ink)" stroke-width="1"/>`}
+ g+=`<path d="M${x0} 66V240Q${x0} 252 ${x0+12} 252H${x1-12}Q${x1} 252 ${x1} 240V66" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+ return g}
+function zoom(ox,polar){const t=T,C=[ox+292,150],R=80,s=e(u/.22),q=e((u-.3)/.6),d=e((u-.12)/.7),brk=s*(1-q);let g='';
+ const id='zc'+(polar?1:0);g+=`<defs><clipPath id="${id}"><circle cx="${C[0]}" cy="${C[1]}" r="${R}"/></clipPath></defs><circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="${polar?'var(--water)':'var(--hex)'}" stroke="var(--ink)" stroke-width="2.5"/><g clip-path="url(#${id})">`;
+ const NL=6,cl=polar?(i=>{const a=i*2.2,r=6+Math.sqrt(i)*9,c2=brk>.3&&i>=3?[-30,26]:[18,-14];return[c2[0]+Math.cos(a)*r*.8,c2[1]+Math.sin(a)*r*.7,a*.6+(i%2?Math.PI:0)]}):(i=>{const cc=[18+Math.cos(i*2.2)*(6+Math.sqrt(i)*9)*.8,-14+Math.sin(i*2.2)*(6+Math.sqrt(i)*9)*.7],sp=[[-44,-30],[30,-44],[44,20],[-20,40],[-52,14],[10,0]][i];return[lerp(cc[0],sp[0],d),lerp(cc[1],sp[1],d),i*1.1+t*.3*d]});
+ const LP=Array.from({length:NL},(_,i)=>cl(i));
+ const inL=(x,y)=>LP.some(p=>Math.hypot(p[0]-x,p[1]-y)<(polar?17:12));
+ const sol=[];GRID.forEach(([x,y,a],i)=>{const jx=x+Math.sin(t*1.5+i)*2.5,jy=y+Math.cos(t*1.2+i*2)*2.5;if(inL(jx,jy))return;sol.push([jx,jy,a+Math.sin(t+i)*.2])});
+ if(polar){if(showHB)sol.forEach((p,i)=>sol.forEach((r,j)=>{if(j<=i)return;const dd=Math.hypot(p[0]-r[0],p[1]-r[1]);if(dd<27&&(i+j)%2==0)g+=`<line x1="${f1(C[0]+p[0])}" y1="${f1(C[1]+p[1])}" x2="${f1(C[0]+r[0])}" y2="${f1(C[1]+r[1])}" stroke="var(--w)" stroke-width="1.4" stroke-dasharray="2 3"/>`}));
+  sol.forEach(([x,y,a],i)=>{g+=water(C[0]+x,C[1]+y,a,.95);if(showD&&i%4==0)g+=`<text x="${f1(C[0]+x)}" y="${f1(C[1]+y-8)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ox)">δ−</text>`})}
+ else sol.forEach(([x,y,a])=>g+=hexane(C[0]+x,C[1]+y,a));
+ LP.forEach(([x,y,a])=>g+=`<g transform="translate(${f1(C[0]+x)} ${f1(C[1]+y)}) rotate(${f1(a*57.3)})">${mol(lip,.62)}</g>`);
+ g+='</g>';
+ g+=`<line x1="${ox+190}" y1="${polar?110:120}" x2="${C[0]-R}" y2="${C[1]}" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+ return g}
+function draw(){let s='';const done=u>=.95,mid=u>0&&u<.95;
+ [[0,true],[380,false]].forEach(([ox,polar])=>{s+=`<text x="${ox+20}" y="30" font-size="17" font-weight="700" fill="${polar?'var(--w)':'var(--hexs)'}">${polar?'In water (polar)':'In hexane (non-polar solvent)'}</text>`+beaker(ox,polar)+zoom(ox,polar);
+  const res=polar?(lip=='oil'?['Does not dissolve.',u>=.95?'The oil floats as a separate layer.':u>0?'Shaking breaks it into droplets…':'Oil floats on top of the water.']:lip=='fat'?['Does not dissolve.','Lumps of fat float, separate from water.']:lip=='wax'?['Does not dissolve.','Wax flakes float and repel the water.']:['Does not dissolve.','Cholesterol crystals stay as solid bits.']):
+   (u>=.95?['Dissolves!',lip=='oil'?'One clear layer: oil and hexane mix.':'The solid has dissolved: one clear liquid.']:u>0?['Dissolving…','Non-polar molecules mix together.']:['Not shaken yet.',lip=='wax'?'Waxes dissolve slowly (faster if warm).':'Press Add & shake.']);
+  s+=`<text x="${ox+20}" y="282" font-size="16" font-weight="700" fill="${polar?'var(--ox)':u>=.95?'var(--st)':'var(--ink)'}">${polar?'✕ ':u>=.95?'✓ ':''}${res[0]}</text><text x="${ox+20}" y="304" font-size="14">${res[1]}</text>`;
+  s+=`<text x="${ox+212}" y="252" font-size="12" fill="var(--mute)">${polar?'lipid molecules clump together':u>.3?'lipid molecules spread out':'not mixed yet'}</text>`});
+ s+=`<line x1="380" y1="10" x2="380" y2="315" stroke="var(--line)" stroke-width="1.5"/>`;
+ s+=`<g transform="translate(24 350)"><g transform="translate(8 0)">${mol(lip,.7)}</g><text x="44" y="0" dominant-baseline="central" font-size="13">= ${L[lip].one} molecule</text>${water(250,0,-Math.PI/2,1)}<text x="262" y="0" dominant-baseline="central" font-size="13">= water</text>${hexane(366,0,0)}<text x="386" y="0" dominant-baseline="central" font-size="13">= hexane</text>${showHB?`<line x1="470" y1="0" x2="494" y2="0" stroke="var(--w)" stroke-width="1.6" stroke-dasharray="2 3"/><text x="500" y="0" dominant-baseline="central" font-size="13">= hydrogen bond</text>`:''}</g>`;
+ s+=`<rect x="24" y="372" width="10" height="10" rx="2" fill="var(--head)"/><text x="40" y="377" dominant-baseline="central" font-size="12" fill="var(--mute)">small polar part (most of the molecule is non-polar C–H)</text>`;
+ $('#hsvg').innerHTML=s;$('#hsl').value=Math.round(u*1000);$('#hrl').textContent=u<=0?'Before shaking':u<.25?'Shaking…':u<.95?'Settling…':'Settled';
+ $('#hcap').innerHTML=u<=0?`${L[lip].n} are lipids. Press <b>Add &amp; shake</b> to mix the same amount with water and with hexane.`:u<.25?'Shaking breaks the lipid into small pieces in both liquids.':u<.95?'In water, the lipid pieces are pushed back together. In hexane, the lipid molecules spread out among the solvent molecules.':`${L[lip].n} are <b>hydrophobic</b> (“water-fearing”): they don’t dissolve in polar water, but they <b>do dissolve in non-polar solvents</b>. Like dissolves like.`}
+const INFO={oil:['Triglycerides: glycerol + 3 fatty acids. Many fatty acid tails are unsaturated, with C=C double bonds that put kinks in them.','Liquid','The kinked tails can’t pack closely, so oils stay liquid.'],fat:['Triglycerides: glycerol + 3 fatty acids, mostly saturated (no C=C double bonds), so the tails are straight.','Solid','Straight tails pack tightly together, so fats are solid.'],wax:['A long-chain fatty acid joined to a long-chain alcohol, giving one very long non-polar molecule.','Solid','Very long chains make waxes solid and excellent waterproof coatings.'],ster:['Four carbon rings fused together (three rings of six carbons and one of five), with a short side chain. Cholesterol has one small –OH group.','Solid','A different shape from other lipids, but still mostly C–H, so still hydrophobic.']};
+function cards(){const I=INFO[lip];$('#hcards').innerHTML=`<div><h3>Why lipids don’t dissolve in water</h3><p>Lipids are made mostly of carbon and hydrogen. C–H bonds share electrons almost equally, so lipid molecules have no charged regions: they are <b>non-polar</b>.</p><p>Water molecules are polar and hydrogen-bond strongly to each other. They can’t form hydrogen bonds with lipids, so they squeeze the lipid molecules together and out: lipids are <b>hydrophobic</b>.</p></div>
+<div><h3>Like dissolves like</h3><p>Non-polar solvents such as hexane (or ethanol, used in the lab emulsion test) are attracted to lipid molecules about as much as to each other, so the molecules mix freely and the lipid dissolves.</p><p>Polar substances dissolve in polar water; non-polar substances dissolve in non-polar solvents.</p></div>
+<div><h3>${L[lip].n}</h3><svg viewBox="-40 -24 120 48" aria-label="${L[lip].one} molecule">${mol(lip,1.2)}</svg><dl class="facts"><dt>Structure</dt><dd>${I[0]}</dd><dt>At room temp.</dt><dd>${I[1]}: ${I[2]}</dd><dt>Examples</dt><dd>${L[lip].ex}</dd></dl></div>`}
+function setLip(k){lip=k;if(typeof mcards=='function'&&sub=='mp'){mcards();drawMP()}$$('#hlip button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==k));u=0;anim=false;cards();draw()}
+$$('#hlip button').forEach(b=>b.addEventListener('click',()=>setLip(b.dataset.l)));
+$('#hshake').addEventListener('click',()=>{if(u>=1)u=0;anim=true;if(reduce){u=1;anim=false;draw()}});
+$('#hreset').addEventListener('click',()=>{u=0;anim=false;draw()});
+$('#hsl').addEventListener('input',ev=>{anim=false;u=ev.target.value/1000;draw()});
+$('#hhb').addEventListener('change',ev=>{showHB=ev.target.checked;draw()});$('#hdel').addEventListener('change',ev=>{showD=ev.target.checked;draw()});
+let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe($('#hydro'));
+let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(vis&&!reduce){T+=dt;if(sub=='mp')drawMP();else{if(anim){u=Math.min(1,u+dt/7);if(u>=1)anim=false}draw()}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+/* ---- melting point ---- */
+let mT=20;const MX=t=>190+(t+20)/180*420;
+const MP={oil:{lo:-15,hi:5,lab:'Low m.p. (below about 5 °C)'},fat:{lo:20,hi:37,lab:'m.p. between 20 °C and 37 °C'},wax:{lo:60,hi:85,lab:'High m.p. (about 60–85 °C)'},ster:{lo:146,hi:150,lab:'Various m.p. (e.g. cholesterol 148 °C)',pts:[['progesterone',121],['cholesterol',148],['testosterone',155]]}};
+const melt=k=>{const m=MP[k];return e((mT-m.lo)/(m.hi-m.lo||1))};
+const stateOf=k=>{const f=melt(k);return f<=0?'Solid':f>=1?'Liquid':k=='fat'?'Soft / melting':'Melting'};
+function vial(x,y,k,f){const col=L[k].col;let g=`<rect x="${x}" y="${y}" width="58" height="50" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`;
+ const lvl=y+6,R=rng(k.length*7+3);for(let i=0;i<24;i++){const gx=i%6,gy=Math.floor(i/6),sx=x+9+gx*8,sy=lvl+8+gy*8,lx=x+8+R()*42,ly=lvl+5+R()*32,j=f*3;const px=lerp(sx,lx,f)+Math.sin(T*3+i)*j,py=lerp(sy,ly,f)+Math.cos(T*2.6+i*1.7)*j;g+=`<circle cx="${f1(px)}" cy="${f1(py)}" r="3.4" fill="${col}" stroke="var(--ink)" stroke-width=".8"/>`}
+ if(f>.5)g+=`<path d="M${x+3} ${lvl+2}Q${x+29} ${lvl+7} ${x+55} ${lvl+2}" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="${f1((f-.5)*2*100)/100}"/>`;
+ return g}
+function drawMP(){let s='';const ax=50;
+ s+=`<text x="${MX(-20)}" y="28" font-size="13" font-weight="700" fill="var(--mute)">Temperature (°C)</text><line x1="${MX(-20)}" y1="${ax}" x2="${MX(160)}" y2="${ax}" stroke="var(--ink)" stroke-width="2"/>`;
+ for(let t=-20;t<=160;t+=20)s+=`<line x1="${f1(MX(t))}" y1="${ax-5}" x2="${f1(MX(t))}" y2="${ax+5}" stroke="var(--ink)" stroke-width="1.5"/><text x="${f1(MX(t))}" y="${ax+20}" text-anchor="middle" font-size="12">${t}</text>`;
+ [[20,'room','var(--st)'],[37,'body','var(--ox)']].forEach(([t,l,c])=>s+=`<line x1="${f1(MX(t))}" y1="${ax+26}" x2="${f1(MX(t))}" y2="394" stroke="${c}" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${f1(MX(t)+(l=='room'?-4:4))}" y="410" text-anchor="${l=='room'?'end':'start'}" font-size="12" font-weight="700" fill="${c}">${l} ${t} °C</text>`);
+ s+=`<text x="689" text-anchor="middle" y="28" font-size="13" font-weight="700" fill="var(--mute)">At ${mT} °C</text>`;
+ ['oil','fat','wax','ster'].forEach((k,i)=>{const y=108+i*80,m=MP[k],f=melt(k),on=k==lip,st=stateOf(k);
+  if(on)s+=`<rect x="8" y="${y-28}" width="744" height="74" rx="10" fill="var(--hc1)" opacity=".12"/>`;
+  s+=`<text x="20" y="${y}" font-size="17" font-weight="700" fill="${on?'var(--hc1)':'var(--ink)'}">${L[k].n}</text><text x="20" y="${y+20}" font-size="12" fill="var(--mute)">${['Liquid at room temp.','Solid at room temp.','Solid at room temp.','Solid at room temp.'][i]}</text>`;
+  s+=`<line x1="${MX(-20)}" y1="${y+6}" x2="${MX(160)}" y2="${y+6}" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>`;
+  if(m.pts)m.pts.forEach(([n,t],j)=>s+=`<circle cx="${f1(MX(t))}" cy="${y+6}" r="7" fill="${L[k].col}" stroke="var(--ink)" stroke-width="1.4"/><text x="${f1(MX(t)+[0,-2,7][j])}" y="${y+(j==2?30:-12)}" text-anchor="${['end','start','end'][j]}" font-size="11">${n} ${t}</text>`);
+  else s+=`<rect x="${f1(MX(m.lo))}" y="${y}" width="${f1(MX(m.hi)-MX(m.lo))}" height="12" rx="6" fill="${L[k].col}" stroke="var(--ink)" stroke-width="1.4"/><text x="${f1((MX(m.lo)+MX(m.hi))/2)}" y="${y-8}" text-anchor="middle" font-size="11.5">${m.lab}</text>`;
+  s+=vial(660,y-24,k,f)+`<text x="689" y="${y+42}" text-anchor="middle" font-size="12" font-weight="700" fill="${f>=1?'var(--w)':f>0?'var(--hc1)':'var(--ink)'}">${st}</text>`});
+ s+=`<line x1="${f1(MX(mT))}" y1="${ax-12}" x2="${f1(MX(mT))}" y2="394" stroke="var(--hc1)" stroke-width="3"/><path d="M${f1(MX(mT)-7)} ${ax-20}h14l-7 9z" fill="var(--hc1)"/>`;
+ s+=`<text x="190" y="430" font-size="11.5" fill="var(--mute)">Coloured bar = temperature range where it melts</text>`;
+ $('#msvg').innerHTML=s;$('#mt').value=mT;$('#mtl').textContent=mT+' °C';$$('#mjump button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t==mT));
+ const st=stateOf(lip),why={oil:'Oils have a low melting point, so they are liquid at room temperature.',fat:'Fats melt between 20 °C and 37 °C: solid at room temperature but liquid at body temperature.',wax:'Waxes have a high melting point and only become liquid at high temperatures.',ster:'Steroids have various melting points; cholesterol melts at 148 °C.'}[lip];
+ const c=`At <b>${mT} °C</b>, ${L[lip].n.toLowerCase()} are <b>${st.toLowerCase()}</b>. ${why}`;if($('#mcap').dataset.c!=c){$('#mcap').dataset.c=c;$('#mcap').innerHTML=c}}
+function mcards(){const C={oil:['Low m.p.','Liquid at room temperature','Unsaturated fatty acid tails have kinks, so the molecules can’t pack closely.'],fat:['m.p. between 20 °C and 37 °C','Solid at room temperature','Liquid at body temperature','Saturated, straight tails pack tightly.'],wax:['High m.p.','Solid at room temperature','Liquid at high temperatures','Very long chains hold together strongly.'],ster:['Various melting points','Each steroid (cholesterol, testosterone, progesterone…) has its own m.p.','Solid at room and body temperature']};
+ $('#mcards').innerHTML=['oil','fat','wax','ster'].map(k=>`<div class="mcard${k==lip?' on':''}"><h3><svg viewBox="-40 -24 120 48" style="width:56px;margin:0">${mol(k,1)}</svg>${L[k].n}</h3><ul>${C[k].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+let sub='sol';function setSub(k){sub=k;$$('#hsub button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==k));$('#psol').hidden=k!='sol';$('#pmp').hidden=k!='mp';if(k=='mp'){mcards();drawMP()}}
+$$('#hsub button').forEach(b=>b.addEventListener('click',()=>setSub(b.dataset.s)));
+$('#mt').addEventListener('input',ev=>{mT=+ev.target.value;drawMP()});$$('#mjump button').forEach(b=>b.addEventListener('click',()=>{mT=+b.dataset.t;drawMP()}));
+/* ===== triglycerides ===== */
+function rxPh(t,dir,en){if(t<=0)return{pos:0,grp:1,hl:0,wv:0,wq:0,bond:0,eA:-1,eR:-1,stage:'wait'};if(t>=1)return{pos:2,grp:0,hl:0,wv:1,wq:1,bond:1,eA:-1,eR:-1,stage:'done'};
+ if(dir>=0){const h0=en?.42:.25;return{pos:t<.25?e(t/.25):t<.75?1:1+e((t-.75)/.25),grp:t<.52?1:0,hl:t<.52?e((t-h0)/.08):0,wv:t<.52?0:e((t-.52)/.04),wq:e((t-.56)/.19),bond:e((t-.75)/.25),eA:en&&t>=.25&&t<.42?(t-.25)/.17:-1,eR:-1,stage:t<.25?'approach':en&&t<.42?'absorb':t<.52?'line':t<.75?'water':'bond'}}
+ const u=1-t,L0=en?.58:.4;return{wv:u<.22?1:u<.3?1-e((u-.22)/.08):0,wq:u<.22?1-e(u/.22):0,bond:u<.22?1:u<.3?1-e((u-.22)/.08):0,pos:u<.22?2:u<.32?2-e((u-.22)/.1):u<L0?1:1-e((u-L0)/(1-L0)),grp:u>=.31?1:0,hl:u>=.31?1-e((u-.4)/.1):0,eA:-1,eR:en&&u>=.4&&u<.58?(u-.4)/.18:-1,stage:u<.22?'add':u<.4?'split':en&&u<.58?'release':'leave'}}
+const rxOff=(p,far,near)=>p<=1?lerp(far,near,p):lerp(near,0,p-1);
+function enArrows(x,y,p,inward,K=.62){let g='';const o=Math.sin(Math.PI*Math.min(1,Math.max(0,p)));[-125,-90,-55].forEach(a=>{const r=(inward?lerp(84,30,p):lerp(30,88,p))*K,A=a*Math.PI/180,c=Math.cos(A),s=Math.sin(A),r1=inward?r+24*K:r-24*K;const hx=x+c*r,hy=y+s*r,dir=inward?-1:1;
+  const tip=[hx+c*dir*0,hy],px=-s,py=c;g+=`<line x1="${f1(x+c*r1)}" y1="${f1(y+s*r1)}" x2="${f1(hx)}" y2="${f1(hy)}" stroke="#f5b700" stroke-width="4" stroke-linecap="round"/><path d="M${f1(hx+c*dir*9)} ${f1(hy+s*dir*9)}L${f1(hx+px*6)} ${f1(hy+py*6)}L${f1(hx-px*6)} ${f1(hy-py*6)}Z" fill="#f5b700"/>`});
+ const [lx,ly,an]=[x+94,y-30,'start'];const bx=an=='middle'?lx-62:lx;g+=`<path d="M${f1(bx+2)} ${f1(ly-14)}l-9 16h7l-4 14l11 -18h-7l4 -12z" fill="#f5b700" stroke="#a37800" stroke-width="1"/><text x="${f1(an=='middle'?lx+6:lx+12)}" text-anchor="${an}" y="${f1(ly)}" dominant-baseline="central" font-size="13.5" font-weight="800" fill="#c98f00">${inward?'Energy absorbed':'Energy released'}</text>`;
+ return `<g opacity="${f1(Math.max(.25,o)*100)/100}">${g}</g>`}
+let tEn=true;
+const GX=120,RY=[135,235,335];let tp=0,tlast=0,tdir=1,tanim=0,tUns=false,tsub='build',tvis=false;
+const tz=(x0,y0,len,n,amp,kink)=>{let x=x0,y=y0,ang=0;const pts=[[x,y]],st=len/n;for(let i=1;i<=n;i++){if(kink&&i==5)ang=kink;x+=Math.cos(ang)*st;y+=Math.sin(ang)*st;const o=i==n?0:(i%2?amp:-amp);pts.push([x-Math.sin(ang)*o,y+Math.cos(ang)*o])}return pts};
+const pth=pts=>'M'+pts.map(q=>f1(q[0])+' '+f1(q[1])).join('L');
+const at=(x,y,t,c='var(--ink)',fs=17)=>`<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="${c}">${t}</text>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2)=>`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}"/>`;
+const glow=(x,y,w,h,o)=>o>0?`<rect x="${f1(x-w/2)}" y="${f1(y-h/2)}" width="${w}" height="${h}" rx="9" fill="#ffd43b" opacity="${f1(o*.85*100)/100}"/>`:'';
+function tStage(k){return Math.max(0,Math.min(1,tp/1000-k))}
+function drawT(){let s='';const done=[0,1,2].map(k=>tStage(k));
+ s+=`<text x="380" y="34" text-anchor="middle" font-size="17" font-weight="700">glycerol + 3 fatty acids <tspan fill="var(--hc2)">→</tspan> triglyceride + 3 H₂O</text>`;
+ // glycerol backbone
+ s+=ln(GX,RY[0],GX,RY[2],'var(--ink)',2.4);
+ s+=ln(GX,RY[0],GX,RY[0]-30)+at(GX,RY[0]-40,'H',undefined,15)+ln(GX,RY[2],GX,RY[2]+30)+at(GX,RY[2]+40,'H',undefined,15);
+ const trayX=[390,440,490],trayY=410;
+ s+=`<rect x="236" y="388" width="290" height="44" rx="10" fill="var(--water)" stroke="var(--line)"/><text x="248" y="410" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--w)">Water removed</text>`;
+ RY.forEach((y,k)=>{const t=done[k],P0=rxPh(t,tdir,tEn),hl=P0.hl,b=P0.bond,off=rxOff(P0.pos,360,60),uns=k==1&&tUns;
+  // glycerol C, H, O
+  s+=`<circle cx="${GX}" cy="${y}" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`+at(GX,y,'C')+ln(GX-13,y,GX-34,y)+at(GX-44,y,'H',undefined,15);
+  s+=ln(GX+13,y,GX+37,y)+at(GX+45,y,'O','var(--ox)');
+  if(P0.grp){s+=glow(GX+70,y,22,24,hl)+ln(GX+53,y,GX+62,y)+at(GX+70,y,'H',undefined,15)}
+  // fatty acid
+  const cx=GX+100+off,op=t<=0?.45:1;let f='';
+  f+=`<circle cx="${f1(cx)}" cy="${y}" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`+at(cx,y,'C');
+  f+=ln(cx-4,y-13,cx-4,y-29)+ln(cx+4,y-13,cx+4,y-29)+at(cx,y-39,'O','var(--ox)');
+  if(P0.grp){f+=glow(cx-43,y,44,26,hl)+ln(cx-13,y,cx-24,y)+at(cx-32,y,'O','var(--ox)')+ln(cx-41,y,cx-47,y)+at(cx-55,y,'H',undefined,15)}
+  const P=tz(cx+13,y,330,14,5,uns?.28:0);f+=`<path d="${pth(P)}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  if(uns){const q1=P[4],q2=P[5],dx=q2[0]-q1[0],dy=q2[1]-q1[1],L=Math.hypot(dx,dy),nx=-dy/L*5,ny=dx/L*5;f+=ln(q1[0]+nx+dx*.15,q1[1]+ny+dy*.15,q2[0]+nx-dx*.15,q2[1]+ny-dy*.15,'var(--ink)',2.2)+`<text x="${f1(q2[0])}" y="${f1(q2[1]+22)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--hc2)">C=C kink</text>`}
+  s+=`<g opacity="${op}">${f}</g>`;
+  if(t<=0)s+=`<text x="${f1(cx+60)}" y="${y-22}" font-size="12.5" fill="var(--mute)">fatty acid ${k+1} (waiting)</text>`;
+  if(t>0&&t<1&&k==Math.floor(tp/1000)){if(P0.grp&&P0.pos<=1.05)s+=`<text x="${GX+58}" y="${y-24}" text-anchor="middle" font-size="12" fill="var(--mute)">–OH of glycerol</text><text x="${f1(cx-60)}" y="${y+34}" font-size="12" fill="var(--mute)">–COOH (carboxyl group)</text>`}
+  // ester bond
+  if(b>0){s+=`<line x1="${GX+53}" y1="${y}" x2="${f1(cx-13)}" y2="${y}" stroke="var(--hc2)" stroke-width="${f1(2+3*b)}" opacity="${f1(b*100)/100}"/>`;if(b>.5)s+=`<text x="${GX+75}" y="${y+26}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--hc2)" opacity="${f1((b-.5)*2*100)/100}">ester bond</text>`}
+  // water
+  if(P0.eA>=0)s+=enArrows(GX+88,y,P0.eA,true);if(P0.eR>=0)s+=enArrows(GX+88,y,P0.eR,false);
+  if(P0.wv>0){const M=[GX+88,y],sl=[trayX[k],trayY],q=P0.wq,wx=lerp(M[0],sl[0],q),wy=lerp(M[1],sl[1],q),sc=P0.wv;s+=`<g transform="translate(${f1(wx)} ${f1(wy)}) scale(${f1(sc*100)/100})">${water(0,0,-Math.PI/2,1.25)}</g>`;if(t>0&&t<1&&q<.98)s+=`<text x="${f1(wx+16)}" y="${f1(wy-12)}" font-size="12.5" font-weight="700" fill="var(--w)">${tdir>=0?'− H₂O':'+ H₂O'}</text>`}
+  else s+=`<circle cx="${trayX[k]}" cy="${trayY}" r="9" fill="none" stroke="var(--w)" stroke-width="1.2" stroke-dasharray="3 3"/>`});
+ s+=`<text x="${GX}" y="${RY[0]-62}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--hc2)">Glycerol</text>`;
+ if(tp>=3000)s+=`<text x="540" y="${RY[0]-62}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--hc2)">3 fatty acid tails (hydrocarbon chains)</text><text x="640" y="410" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--hc2)">= a triglyceride</text>`;
+ $('#tsvg').innerHTML=s;
+ const n=done.filter(t=>rxPh(t,tdir,tEn).bond>.5).length;$('#tsl').value=Math.round(tp);$('#trl').textContent=`${n} of 3 ester bonds`;
+ $('#tbadge').textContent=tdir>0?'Condensation →':'← Hydrolysis';$('#tbadge').style.background=tdir>0?'var(--hc2)':'var(--w)';
+ const k=Math.min(2,Math.floor(tp/1000)),t=done[k];let c;
+ if(tp<=0)c='Glycerol has three –OH groups. Each one can join to the –COOH group of a fatty acid. Press <b>Play condensation</b> or drag the slider.';
+ else if(tp>=3000)c='All three fatty acids are joined by <b>ester bonds</b>: this is a <b>triglyceride</b>. Three condensation reactions removed <b>3 water molecules</b>. Drag back to see hydrolysis.';
+ else{const st=rxPh(t,tdir,tEn).stage;c={approach:`Fatty acid ${k+1} moves up to glycerol’s carbon ${k+1}.`,absorb:`<b>Energy is absorbed</b> first: making a bond needs an energy input (in cells, from ATP).`,line:`The <b>–OH</b> of glycerol and the <b>–OH</b> of the fatty acid’s carboxyl group line up.`,water:`<b>Then water is removed:</b> they leave together as a water molecule (H₂O).`,bond:`An <b>ester bond</b> forms between glycerol and fatty acid ${k+1}.`,add:`<b>Hydrolysis:</b> first, <b>a water molecule is added</b> to ester bond ${k+1}.`,split:`The water splits into –H and –OH, and <b>ester bond ${k+1} breaks</b>.`,release:`<b>Then energy is released</b> as the bond is broken.`,leave:`Fatty acid ${k+1} moves away: glycerol has its –OH back and the fatty acid its –COOH.`,wait:'',done:''}[st]}
+ if($('#tcap').dataset.c!=c){$('#tcap').dataset.c=c;$('#tcap').innerHTML=c}}
+$('#tsl').addEventListener('input',ev=>{const v=+ev.target.value;tdir=v>=tp?1:-1;tp=v;tanim=0;drawT()});
+$('#tplay').addEventListener('click',()=>{if(tp>=3000)tp=0;tdir=1;tanim=1;if(reduce){tp=3000;tanim=0;drawT()}});
+$('#thyd').addEventListener('click',()=>{if(tp<=0)tp=3000;tdir=-1;tanim=-1;if(reduce){tp=0;tanim=0;drawT()}});
+$('#tnext').addEventListener('click',()=>{tanim=0;tdir=1;tp=Math.min(3000,Math.floor(tp/1000+1e-6)*1000+1000);drawT()});
+$('#tprev').addEventListener('click',()=>{tanim=0;tdir=-1;tp=Math.max(0,Math.ceil(tp/1000-1e-6)*1000-1000);drawT()});
+$('#ten').addEventListener('change',ev=>{tEn=ev.target.checked;drawT()});
+$('#tunsat').addEventListener('change',ev=>{tUns=ev.target.checked;drawT()});
+/* comparison */
+let cPol=true,cWat=true;
+function cmpMol(x,y,type,k=1,ang=0){// glycerol vertical at x,y; type 'tg'|'pl'
+ const pc=cPol?'var(--philic)':'var(--ink)',bc=cPol?'var(--phobic)':'var(--ink)';let g='';
+ g+=`<rect x="-9" y="-28" width="18" height="56" rx="5" fill="var(--head)" opacity=".9"/>`;
+ const rows=type=='tg'?[-19,0,19]:[0,19];
+ rows.forEach((ry,i)=>{const kink=type=='pl'&&i==0;g+=`<path d="${pth(tz(9,ry,120,10,4,kink?-.4:0))}" fill="none" stroke="${bc}" stroke-width="2.4" stroke-linejoin="round"/>`});
+ if(type=='pl')g+=`<line x1="0" y1="-28" x2="0" y2="-46" stroke="${pc}" stroke-width="2.4"/><circle cx="0" cy="-58" r="13" fill="var(--phos)" stroke="${pc}" stroke-width="2.4"/><text x="0" y="-58" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#15181e">P</text>`;
+ return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${ang}) scale(${k})">${g}</g>`}
+const tgIcon=(x,y,a,k)=>{const bc=cPol?'var(--phobic)':'var(--ink)';return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${k})"><rect x="-3" y="-8" width="6" height="16" rx="2" fill="var(--head)"/>${[-6,0,6].map(yy=>`<path d="M3 ${yy}l5 -2l5 2l5 -2l5 2l5 -2" fill="none" stroke="${bc}" stroke-width="1.6"/>`).join('')}</g>`};
+const plIcon=(x,y,a)=>{const pc=cPol?'var(--philic)':'var(--ink)',bc=cPol?'var(--phobic)':'var(--ink)';return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})"><circle cx="0" cy="0" r="6.5" fill="var(--phos)" stroke="${pc}" stroke-width="1.6"/><path d="M-2.5 6v4l2 4l-2 4l2 4l-2 4" fill="none" stroke="${bc}" stroke-width="1.6"/><path d="M2.5 6v4l-2 4l2 4l-2 4l2 4" fill="none" stroke="${bc}" stroke-width="1.6"/></g>`};
+function drawC(){let s='';const pc=cPol?'var(--philic)':'var(--ink)',bc=cPol?'var(--phobic)':'var(--ink)';
+ [[0,'Triglyceride','tg'],[380,'Phospholipid','pl']].forEach(([ox,nm,ty])=>{
+  s+=`<text x="${ox+190}" y="30" text-anchor="middle" font-family="Lexend,system-ui,sans-serif" font-size="20" font-weight="700" fill="var(--hc2)">${nm}</text>`;
+  s+=cmpMol(ox+90,130,ty,1.25);
+  s+=`<text x="${ox+76}" y="${130}" text-anchor="end" dominant-baseline="central" font-size="13">glycerol</text>`;
+  if(ty=='tg'){s+=`<text x="${ox+330}" y="92" text-anchor="end" font-size="13">3 fatty acids</text>`;if(cPol)s+=`<text x="${ox+190}" y="190" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--phobic)">whole molecule non-polar: hydrophobic</text>`}
+  else{s+=`<text x="${ox+112}" y="58" dominant-baseline="central" font-size="13">phosphate group</text><text x="${ox+330}" y="118" text-anchor="end" font-size="13">2 fatty acids</text>`;
+   if(cPol)s+=`<text x="${ox+112}" y="76" dominant-baseline="central" font-size="12.5" font-weight="700" fill="var(--philic)">charged “head”: hydrophilic</text><text x="${ox+190}" y="190" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--phobic)">“tails”: hydrophobic</text>`}});
+ s+=`<line x1="380" y1="14" x2="380" y2="${cWat?455:205}" stroke="var(--line)" stroke-width="1.5"/>`;
+ if(cWat){const t=T;
+  s+=`<rect x="20" y="222" width="340" height="200" rx="12" fill="var(--water)"/><rect x="400" y="222" width="340" height="200" rx="12" fill="var(--water)"/><text x="34" y="242" font-size="13" font-weight="700" fill="var(--w)">in water</text><text x="414" y="242" font-size="13" font-weight="700" fill="var(--w)">in water</text>`;
+  // droplet
+  s+=`<circle cx="190" cy="322" r="70" fill="var(--oil)" opacity=".35" stroke="var(--ink)" stroke-width="1.5"/>`;const R=rng(11);for(let i=0;i<26;i++){const a=R()*6.28,r=Math.sqrt(R())*52,x=190+Math.cos(a)*r+Math.sin(t+i)*1.5,y=322+Math.sin(a)*r+Math.cos(t*1.2+i)*1.5;s+=tgIcon(x,y,R()*360,.85)}
+  s+=`<text x="190" y="440" text-anchor="middle" font-size="13.5">Triglycerides clump into an oil droplet</text>`;
+  // bilayer
+  for(let i=0;i<10;i++){const x=424+i*22,j=Math.sin(t*1.4+i)*1.2;s+=plIcon(x,280+j,0)+plIcon(x,366-j,180)}
+  s+=`<text x="740" y="268" text-anchor="end" font-size="11.5" fill="var(--mute)"></text>`;
+  s+=`<text x="570" y="440" text-anchor="middle" font-size="13.5">Phospholipids form a bilayer (a cell membrane)</text>`;
+  if(cPol)s+=[[280,'var(--philic)','heads face water'],[323,'var(--phobic)','tails hidden inside'],[366,'var(--philic)','heads face water']].map(([y,c,t])=>`<text x="732" y="${y}" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="700" fill="${c}">${t}</text>`).join('');
+  $('#csvg').setAttribute('viewBox','0 0 760 460')}
+ else $('#csvg').setAttribute('viewBox','0 0 760 210');
+ $('#csvg').innerHTML=s}
+$('#cpol').addEventListener('change',ev=>{cPol=ev.target.checked;drawC()});$('#cwat').addEventListener('change',ev=>{cWat=ev.target.checked;drawC()});
+function setTSub(k){tsub=k;$$('#tsub button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==k));$('#tbuild').hidden=k!='build';$('#tcmp').hidden=k!='cmp';k=='build'?drawT():drawC()}
+$$('#tsub button').forEach(b=>b.addEventListener('click',()=>setTSub(b.dataset.s)));
+new IntersectionObserver(es=>{tvis=es[0].isIntersecting}).observe($('#tri'));
+let tl=performance.now();const tloop=now=>{const dt=Math.min(.1,(now-tl)/1000);tl=now;if(tvis&&!reduce){if(tsub=='build'){if(tanim){tp=Math.max(0,Math.min(3000,tp+tanim*dt*1000/3.2));if(tp<=0||tp>=3000)tanim=0}drawT()}else if(cWat)drawC()}requestAnimationFrame(tloop)};requestAnimationFrame(tloop);
+drawT();
+window.__tri=()=>({tp});
+/* ===== fatty acids ===== */
+const FA=[{k:'sat',n:'Saturated',acid:'Stearic acid',code:'18 carbons, 0 C=C',dbs:[],f:'CH₃(CH₂)₁₆COOH',h:36,mp:69,st:'Solid',shape:'Straight chain',pack:'Pack closely together',ex:['Butter','Lard','Coconut oil','Cheese','Palm oil'],dbt:'None: every C–C bond is single, so the chain holds the most hydrogen it can (“saturated” with hydrogen).'},
+ {k:'mono',n:'Monounsaturated',acid:'Oleic acid',code:'18 carbons, 1 C=C',dbs:[9],f:'CH₃(CH₂)₇CH=CH(CH₂)₇COOH',h:34,mp:13,st:'Liquid',shape:'One kink',pack:'Can’t pack closely',ex:['Olive oil','Avocado','Peanuts','Almonds','Rapeseed (canola) oil'],dbt:'One C=C double bond (“mono” = one), so 2 fewer hydrogen atoms.'},
+ {k:'poly',n:'Polyunsaturated',acid:'Linoleic acid',code:'18 carbons, 2 C=C',dbs:[9,12],f:'CH₃(CH₂)₄CH=CHCH₂CH=CH(CH₂)₇COOH',h:32,mp:-5,st:'Liquid',shape:'Two or more kinks: strongly bent',pack:'Pack very loosely',ex:['Sunflower oil','Corn oil','Walnuts','Flaxseed','Oily fish (omega-3)'],dbt:'Two or more C=C double bonds (“poly” = many), so even fewer hydrogen atoms.'}];
+let ffoc='all',fDB=true,fFor=true,fT=0,fvis=false;
+const D2R=Math.PI/180;
+function faPts(dbs){let base=0,x=0,y=0;const p=[[0,0]];for(let i=1;i<=17;i++){if(dbs.includes(i))base-=11*D2R;const a=base+(i%2?-30:30)*D2R;x+=24*Math.cos(a);y+=24*Math.sin(a);p.push([x,y]);if(dbs.includes(i))base-=11*D2R}return p}
+const FAP=FA.map(d=>faPts(d.dbs));
+function faChain(d,pts,ox,oy,k,showDB,sw){let g=`<path d="M${pts.map(q=>f1(ox+q[0]*k)+' '+f1(oy+q[1]*k)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ d.dbs.forEach(i=>{const a=pts[i-1],b=pts[i],c=pts[Math.min(17,i+1)],pv=pts[i-2],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,inx=((pv[0]+c[0])/2-mx),iny=((pv[1]+c[1])/2-my),L=Math.hypot(inx,iny)||1,nx=inx/L*6,ny=iny/L*6,dx=b[0]-a[0],dy=b[1]-a[1];
+  const col=showDB?'var(--db)':'var(--ink)';g+=`<line x1="${f1(ox+a[0]*k)}" y1="${f1(oy+a[1]*k)}" x2="${f1(ox+b[0]*k)}" y2="${f1(oy+b[1]*k)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/><line x1="${f1(ox+(a[0]+dx*.18)*k+nx*k)}" y1="${f1(oy+(a[1]+dy*.18)*k+ny*k)}" x2="${f1(ox+(b[0]-dx*.18)*k+nx*k)}" y2="${f1(oy+(b[1]-dy*.18)*k+ny*k)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`});
+ return g}
+function drawF(){let s='';const RH=168;
+ FA.forEach((d,r)=>{const y0=12+r*RH,on=ffoc=='all'||ffoc==d.k,pts=FAP[r];
+  let g='';if(ffoc==d.k)g+=`<rect x="6" y="${y0}" width="748" height="${RH-10}" rx="12" fill="var(--hc3)" opacity=".1"/>`;
+  g+=`<text x="20" y="${y0+24}" font-family="Lexend,system-ui,sans-serif" font-size="18" font-weight="700" fill="var(--hc3)">${d.n}</text><text x="20" y="${y0+44}" font-size="13" fill="var(--mute)">${d.acid} · ${d.code}</text>`;
+  // fit chain vertically
+  const ys=pts.map(q=>q[1]),mn=Math.min(-34,...ys),mx=Math.max(26,...ys),top=y0+56,bot=y0+RH-(fFor?48:12),K=Math.min(1,(bot-top)/(mx-mn)),ox=78,oy=top+(bot-top-(mx-mn)*K)/2-mn*K;
+  // carboxyl head
+  g+=`<line x1="${ox}" y1="${oy}" x2="${ox-16}" y2="${oy-20}" stroke="var(--ink)" stroke-width="2.4"/><line x1="${ox+5}" y1="${oy-3}" x2="${ox-11}" y2="${oy-23}" stroke="var(--ink)" stroke-width="2.4"/><text x="${ox-21}" y="${oy-30}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ox)">O</text><line x1="${ox}" y1="${oy}" x2="${ox-20}" y2="${oy+14}" stroke="var(--ink)" stroke-width="2.4"/><text x="${ox-34}" y="${oy+22}" text-anchor="middle" font-size="15" font-weight="700"><tspan fill="var(--ink)">H</tspan><tspan fill="var(--ox)">O</tspan></text>`;
+  g+=faChain(d,pts,ox,oy,K,fDB,2.6);
+  if(fDB)d.dbs.forEach((i,j)=>{const a=pts[i-1],b=pts[i];g+=`<text x="${f1(ox+(a[0]+b[0])/2*K+(j?16:-8))}" y="${f1(oy+(a[1]+b[1])/2*K+20)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--db)">C=C</text>`});
+  if(!d.dbs.length)g+=`<text x="${ox+200}" y="${f1(oy+26)}" text-anchor="middle" font-size="12" fill="var(--mute)">straight chain: all single bonds</text>`;
+  else g+=`<text x="${f1(ox+pts[17][0]*K+8)}" y="${f1(oy+pts[17][1]*K)}" font-size="12" fill="var(--mute)" dominant-baseline="central">${d.dbs.length==1?'kinked':'strongly bent'}</text>`;
+  if(fFor)g+=`<text x="20" y="${y0+RH-20}" font-size="13.5"><tspan font-weight="700">${d.f.replace(/CH=CH/g,'<tspan fill="var(--db)">CH=CH</tspan>')}</tspan><tspan fill="var(--mute)">  ·  ${d.h} H atoms</tspan></text>`;
+  // packing panel
+  const px=516,py=y0+14,pw=228,ph=112;g+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10" fill="var(--bg)" stroke="var(--line)"/>`;
+  g+=`<defs><clipPath id="fpc${r}"><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10"/></clipPath></defs><g clip-path="url(#fpc${r})">`;
+  const kk=.27,L=pts[17][0]*kk;
+  if(!d.dbs.length){for(let i=0;i<8;i++){const jx=Math.sin(fT*2+i)*.8,jy=Math.cos(fT*2.4+i*1.3)*.6;g+=faChain(d,pts,px+(pw-L)/2+jx,py+18+i*11+jy,kk,fDB,1.6)}}
+  else{const R=rng(5+r*9);for(let i=0;i<6;i++){const cx=px+40+(i%3)*72+R()*14,cy=py+26+Math.floor(i/3)*54+R()*10,a=R()*360+Math.sin(fT*(.6+R()*.5)+i)*28,dx=Math.sin(fT*.8+i*2)*6,dy=Math.cos(fT*.7+i)*5;
+   g+=`<g transform="translate(${f1(cx+dx)} ${f1(cy+dy)}) rotate(${f1(a)})">${faChain(d,pts,-L/2,0,kk,fDB,1.6)}</g>`}}
+  g+=`</g><text x="${px+pw/2}" y="${py+ph+18}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${d.st=='Solid'?'var(--ink)':'var(--w)'}">${d.st} at room temp. <tspan font-weight="400" fill="var(--mute)">(m.p. ${d.mp} °C)</tspan></text>`;
+  s+=`<g opacity="${on?1:.3}">${g}</g>`;if(r<2)s+=`<line x1="12" y1="${y0+RH-2}" x2="748" y2="${y0+RH-2}" stroke="var(--line)"/>`});
+ s+=`<text x="630" y="${12+0}" text-anchor="middle" font-size="0"></text>`;
+ $('#fsvg').innerHTML=s;
+ const c=ffoc=='all'?'<b>Saturated</b> chains are straight and pack tightly, so saturated fats are <b>solid</b> at room temperature. Each C=C double bond adds a kink: <b>monounsaturated</b> and <b>polyunsaturated</b> chains can’t pack closely, so they form <b>liquid oils</b>.':{sat:'Saturated: no C=C double bonds, a straight chain, close packing: solid at room temperature (butter, lard).',mono:'Monounsaturated: one C=C double bond makes one kink, so the chains pack loosely: liquid at room temperature (olive oil).',poly:'Polyunsaturated: two or more C=C double bonds make the chain strongly bent, packing very loosely: liquid even in the fridge (sunflower oil, fish oil).'}[ffoc];
+ if($('#fcap').dataset.c!=c){$('#fcap').dataset.c=c;$('#fcap').innerHTML=c}}
+function fCards(){$('#fcards').innerHTML=FA.map(d=>`<div class="facard${ffoc!='all'&&ffoc!=d.k?' dim':''}"><h3>${d.n}</h3><dl><dt>Double bonds</dt><dd>${d.dbt}</dd><dt>Chain shape</dt><dd>${d.shape}; molecules ${d.pack.toLowerCase()}.</dd><dt>Room temp.</dt><dd><b>${d.st}</b> (${d.acid.toLowerCase()} melts at ${d.mp} °C)</dd></dl><div class="chips">${d.ex.map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('')+`<div style="grid-column:1/-1"><p style="margin:0"><b>Real foods are mixtures.</b> Butter contains some unsaturated fatty acids and olive oil some saturated ones; a food is named for the type it contains most of. Diets high in saturated fat are linked to higher blood cholesterol, while unsaturated fats (especially omega-3 polyunsaturates in oily fish) are considered healthier.</p></div>`}
+$$('#ffocus button').forEach(b=>b.addEventListener('click',()=>{ffoc=b.dataset.f;$$('#ffocus button').forEach(x=>x.setAttribute('aria-pressed',x==b));fCards();drawF()}));
+$('#fdb').addEventListener('change',ev=>{fDB=ev.target.checked;drawF()});$('#ffor').addEventListener('change',ev=>{fFor=ev.target.checked;drawF()});
+new IntersectionObserver(es=>{fvis=es[0].isIntersecting}).observe($('#fa'));
+let fl=performance.now();const floop=now=>{const dt=Math.min(.1,(now-fl)/1000);fl=now;if(fvis&&!reduce){fT+=dt;drawF()}requestAnimationFrame(floop)};requestAnimationFrame(floop);
+fCards();drawF();
+const FOOD=[['Butter',68,28,4,'Solid'],['Lard',41,47,12,'Solid'],['Coconut oil',91,7,2,'Solid'],['Olive oil',15,75,10,'Liquid'],['Rapeseed oil',7,63,30,'Liquid'],['Sunflower oil',11,20,69,'Liquid'],['Walnuts',10,23,67,'—'],['Oily fish (salmon)',24,41,35,'—']];
+const FCOL=['var(--hc1)','var(--good)','var(--w)'],FNM=['Saturated','Monounsaturated','Polyunsaturated'];let food=0;
+$('#ffood').innerHTML=FOOD.map((f,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${f[0]}</button>`).join('');
+function fIcon(x,y,t,col){const pts=t==0?[[0,0],[6,-3],[12,0],[18,-3],[24,0],[30,-3],[36,0]]:t==1?[[0,0],[6,-3],[12,0],[18,-3],[22,-9],[26,-12],[29,-18],[32,-21]]:[[0,0],[6,-3],[12,0],[15,-6],[19,-10],[24,-10],[27,-15],[32,-17]];return `<g transform="translate(${f1(x)} ${f1(y)})"><path d="M${pts.map(q=>q.join(' ')).join('L')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="0" r="2.6" fill="var(--head)"/></g>`}
+function drawFood(){let s='';
+ s+=`<text x="20" y="28" font-size="13" font-weight="700" fill="var(--mute)">% of fatty acids (approximate)</text>`;
+ FOOD.forEach((f,i)=>{const y=44+i*38,on=i==food;let x=160;s+=`<g opacity="${on?1:.55}"><text x="150" y="${y+13}" text-anchor="end" font-size="14" font-weight="${on?700:400}">${f[0]}</text>`;
+  [1,2,3].forEach(j=>{const w=f[j]/100*300;s+=`<rect x="${f1(x)}" y="${y}" width="${f1(w)}" height="26" fill="${FCOL[j-1]}" stroke="var(--bg)" stroke-width="1.5"/>`;if(w>28)s+=`<text x="${f1(x+w/2)}" y="${y+13}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#15181e">${f[j]}%</text>`;x+=w});
+  if(on)s+=`<rect x="158" y="${y-2}" width="304" height="30" fill="none" stroke="var(--hc3)" stroke-width="2.5" rx="4"/>`;s+='</g>'});
+ s+=`<g transform="translate(160 362)" font-size="12.5">${FNM.map((n,j)=>`<rect x="${j*150}" y="-7" width="12" height="12" rx="2" fill="${FCOL[j]}"/><text x="${j*150+17}" y="0" dominant-baseline="central">${n}</text>`).join('')}</g>`;
+ // sample of 20 molecules
+ const f=FOOD[food],n=[Math.round(f[1]/5),Math.round(f[2]/5)];n.push(20-n[0]-n[1]);const types=[];n.forEach((c,j)=>{for(let q=0;q<c;q++)types.push(j)});
+ const px=490,py=40;s+=`<rect x="${px}" y="${py}" width="250" height="270" rx="14" fill="var(--bg)" stroke="var(--line)"/><text x="${px+125}" y="${py+24}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--hc3)">${f[0]}: 20 fatty acids</text>`;
+ types.forEach((t,i)=>{const cx=px+28+(i%4)*56,cy=py+66+Math.floor(i/4)*44;s+=fIcon(cx,cy,t,FCOL[t])});
+ s+=`<text x="${px+125}" y="${py+258}" text-anchor="middle" font-size="13">${f[4]=='—'?'A food, not a pure fat':`${f[4]} at room temperature`}</text>`;
+ $('#fdsvg').innerHTML=s;const main=[1,2,3].reduce((a,j)=>f[j]>f[a]?j:a,1);
+ $('#fdcap').innerHTML=`<b>${f[0]}</b> is mostly <b>${FNM[main-1].toLowerCase()}</b> fatty acids (${f[main]}%). ${main==1?'The straight chains pack tightly, so it is solid at room temperature.':'The kinked chains pack loosely, so the fat is liquid at room temperature.'} Out of every 20 fatty acids, about ${n[0]} are saturated, ${n[1]} monounsaturated and ${n[2]} polyunsaturated.`}
+$$('#ffood button').forEach(b=>b.addEventListener('click',()=>{food=+b.dataset.i;$$('#ffood button').forEach(x=>x.setAttribute('aria-pressed',x==b));drawFood()}));drawFood();
+/* ===== cis / trans ===== */
+let kH=true,kDB=true,kT=0,kvis=false,ksub='str',diet='cis',yr=0,yanim=false;
+function kPts(kink){let base=0,x=0,y=0;const p=[[0,0]];for(let i=1;i<=17;i++){if(kink&&i==9)base+=kink/2*D2R;const a=base+(i%2?-30:30)*D2R;x+=24*Math.cos(a);y+=24*Math.sin(a);p.push([x,y]);if(kink&&i==9)base+=kink/2*D2R}return p}
+const KT=[{k:'sat',n:'Saturated',col:'var(--hc1)',pts:kPts(0),dbs:[],st:'Solid',mp:69,acid:'stearic acid'},{k:'cis',n:'Cis unsaturated',col:'var(--good)',pts:kPts(-55),dbs:[9],st:'Liquid',mp:13,acid:'oleic acid'},{k:'trans',n:'Trans unsaturated',col:'var(--db)',pts:kPts(0),dbs:[9],st:'Solid',mp:45,acid:'elaidic acid'}];
+function bondZoom(cx,cy,k){let g='';const C1=[cx-26,cy],C2=[cx+26,cy],dbc=kDB?'var(--db)':'var(--ink)';
+ const atom=(p,t,c='var(--ink)',r=12)=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="var(--bg)" stroke="${c}" stroke-width="1.6"/><text x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="middle" dominant-baseline="central" font-size="${r>10?14:12}" font-weight="700" fill="${c}">${t}</text>`;
+ const R=(from,dir)=>{let x=from[0],y=from[1],d='M'+f1(x)+' '+f1(y);const segs=[[dir[0]*26,dir[1]*26]];for(let i=0;i<2;i++){const a=Math.atan2(dir[1],dir[0])+(i%2?.5:-.5);x+=Math.cos(a)*24;y+=Math.sin(a)*24;if(i==0){x=from[0]+dir[0]*30;y=from[1]+dir[1]*30}d+='L'+f1(x)+' '+f1(y)}return `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`};
+ const n=Math.SQRT1_2;
+ if(k=='sat'){g+=R(C1,[-1,0])+R(C2,[1,0]);g+=`<line x1="${C1[0]+12}" y1="${cy}" x2="${C2[0]-12}" y2="${cy}" stroke="var(--ink)" stroke-width="3"/>`;if(kH)[[C1,-1],[C1,1],[C2,-1],[C2,1]].forEach(([c,sgn])=>{const h=[c[0],c[1]+sgn*40];g+=`<line x1="${c[0]}" y1="${c[1]+sgn*12}" x2="${h[0]}" y2="${h[1]-sgn*10}" stroke="var(--ink)" stroke-width="2"/>`+atom(h,'H','var(--ink)',9)})}
+ else{const cis=k=='cis',d1=cis?[-n,n]:[-n,n],d2=cis?[n,n]:[n,-n];g+=R(C1,d1)+R(C2,d2);
+  g+=`<line x1="${C1[0]+12}" y1="${cy-4}" x2="${C2[0]-12}" y2="${cy-4}" stroke="${dbc}" stroke-width="3"/><line x1="${C1[0]+12}" y1="${cy+4}" x2="${C2[0]-12}" y2="${cy+4}" stroke="${dbc}" stroke-width="3"/>`;
+  if(kH){const h1=[C1[0]-26,cy-32],h2=cis?[C2[0]+26,cy-32]:[C2[0]+26,cy+32];[[C1,h1],[C2,h2]].forEach(([c,h])=>{g+=`<line x1="${c[0]}" y1="${c[1]}" x2="${h[0]}" y2="${h[1]}" stroke="var(--ink)" stroke-width="2"/>`+atom(h,'H',cis?'var(--good)':'var(--db)',9)});
+   g+=`<text x="${cx}" y="${cy-58}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${cis?'var(--good)':'var(--db)'}">${cis?'H atoms on the same side':'H atoms on opposite sides'}</text>`}}
+ g+=atom(C1,'C')+atom(C2,'C');return g}
+function drawK(){let s='';
+ KT.forEach((d,i)=>{const ox=i*253,cx=ox+126;
+  s+=`<text x="${cx}" y="28" text-anchor="middle" font-family="Lexend,system-ui,sans-serif" font-size="18" font-weight="700" fill="${d.col}">${d.n}</text><text x="${cx}" y="48" text-anchor="middle" font-size="12.5" fill="var(--mute)">${d.k=='sat'?'C–C single bond':'C=C double bond'} (zoomed in)</text>`;
+  s+=bondZoom(cx,128,d.k);
+  // full chain
+  const p=d.pts,xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),K=Math.min(210/w,60/Math.max(h,1)),x0=cx-(Math.min(...xs)+w/2)*K,y0=240-(Math.min(...ys)+h/2)*K;
+  s+=`<text x="${cx}" y="188" text-anchor="middle" font-size="12.5" fill="var(--mute)">whole chain (${d.acid})</text>`+faChain({dbs:d.dbs},p,x0,y0,K,kDB,2.2);
+  s+=`<text x="${cx}" y="284" text-anchor="middle" font-size="13.5" font-weight="700" fill="${d.col}">${d.k=='cis'?'Bent chain':d.k=='trans'?'Almost straight chain':'Straight chain'}</text>`;
+  // packing
+  const px=ox+18,py=300,pw=217,ph=110;s+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10" fill="var(--bg)" stroke="var(--line)"/><defs><clipPath id="kpc${i}"><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10"/></clipPath></defs><g clip-path="url(#kpc${i})">`;
+  const kk=.42*K;
+  if(d.k!='cis'){const L=(Math.max(...xs)-Math.min(...xs))*kk;for(let j=0;j<8;j++){const jx=Math.sin(kT*2+j)*.7,jy=Math.cos(kT*2.3+j)*.5;s+=faChain({dbs:d.dbs},p,px+(pw-L)/2+jx,py+17+j*11+jy,kk,kDB,1.5)}}
+  else{const R=rng(41);for(let j=0;j<6;j++){const cx2=px+38+(j%3)*70+R()*10,cy2=py+30+Math.floor(j/3)*50+R()*8,a=R()*360+Math.sin(kT*.7+j)*26;s+=`<g transform="translate(${f1(cx2+Math.sin(kT*.8+j)*5)} ${f1(cy2+Math.cos(kT*.7+j*2)*4)}) rotate(${f1(a)})">${faChain({dbs:d.dbs},p,-w*kk/2,0,kk,kDB,1.5)}</g>`}}
+  s+=`</g><text x="${cx}" y="430" text-anchor="middle" font-size="13.5" font-weight="700" fill="${d.st=='Solid'?'var(--ink)':'var(--w)'}">${d.k=='cis'?'Packs loosely':'Packs tightly'}: ${d.st.toLowerCase()} <tspan font-weight="400" fill="var(--mute)">(m.p. ${d.mp} °C)</tspan></text>`;
+  s+=`<text x="${cx}" y="454" text-anchor="middle" font-size="12.5" font-weight="700" fill="${d.col}">${d.k=='cis'?'✓ Healthiest':d.k=='sat'?'Limit: raises LDL':'✕ Most harmful'}</text>`;
+  if(i<2)s+=`<line x1="${ox+253}" y1="10" x2="${ox+253}" y2="460" stroke="var(--line)"/>`});
+ $('#ksvg').innerHTML=s}
+const DIET={cis:{n:'cis fats',rate:.12,ldl:.3,hdl:.7},sat:{n:'saturated fats',rate:.5,ldl:.65,hdl:.55},trans:{n:'trans fats',rate:.85,ldl:.9,hdl:.25}};
+const RBC=Array.from({length:34},(_,i)=>{const R=rng(i*7919+101);R();R();return[R(),R()*2-1,R()]});
+function drawV(){let s='';const D=DIET[diet],nar=Math.min(.92,D.rate*yr/40*1.1),cy=170,half=80,x0=30,x1=730;
+ const pl=x=>{const t=(x-210)/320;return t<=0||t>=1?0:Math.pow(Math.sin(Math.PI*t),1.6)*half*nar};
+ // wall
+ s+=`<rect x="${x0}" y="${cy-half-34}" width="${x1-x0}" height="${2*half+68}" rx="18" fill="var(--artw)"/><rect x="${x0}" y="${cy-half}" width="${x1-x0}" height="${2*half}" fill="var(--blood)"/>`;
+ let top=`M${x0} ${cy-half}`,bot=`M${x0} ${cy+half}`;for(let x=x0;x<=x1;x+=6){top+=`L${x} ${f1(cy-half+pl(x))}`;bot+=`L${x} ${f1(cy+half-pl(x))}`}
+ s+=`<path d="${top}L${x1} ${cy-half}Z" fill="var(--plaque)" stroke="#b8962a" stroke-width="1.2"/><path d="${bot}L${x1} ${cy+half}Z" fill="var(--plaque)" stroke="#b8962a" stroke-width="1.2"/>`;
+ // dots in plaque
+ if(nar>.05){const R=rng(3);for(let i=0;i<Math.round(nar*40);i++){const x=230+R()*280,sgn=R()<.5?-1:1,h=pl(x)*R()*.85;s+=`<circle cx="${f1(x)}" cy="${f1(cy+sgn*(half-h-1))}" r="2.6" fill="#e0a800" stroke="#8a6a00" stroke-width=".6"/>`}}
+ // blood cells
+ const speed=1-.75*nar;RBC.forEach(([a,b,c],i)=>{const x=x0+((a*700+kT*90*speed*(0.8+c*.4))%(x1-x0)),gap=half-pl(x)-8,y=cy+b*Math.max(4,gap);s+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="8" ry="5" fill="#d33" stroke="#8a1a1a" stroke-width="1"/>`;if(i%5==0){const x2=x0+((a*500+kT*90*speed+200)%(x1-x0)),y2=cy+c*(2*Math.max(4,half-pl(x2)-6))-Math.max(4,half-pl(x2)-6);s+=`<circle cx="${f1(x2)}" cy="${f1(y2)}" r="3.6" fill="var(--plaque)" stroke="#8a6a00" stroke-width=".8"/>`}});
+ s+=`<text x="${x0+8}" y="${cy-half-14}" font-size="13" font-weight="700" fill="#fff">artery wall</text><text x="${x1-8}" y="${cy-half-14}" text-anchor="end" font-size="13" fill="#fff">blood flow →</text>`;
+ if(nar>.3)s+=`<text x="370" y="${cy-half+16}" text-anchor="middle" font-size="12.5" font-weight="700">plaque (cholesterol + fat)</text>`;
+ // legend
+ s+=`<g transform="translate(40 316)"><ellipse cx="0" cy="0" rx="8" ry="5" fill="#d33" stroke="#8a1a1a"/><text x="14" y="0" dominant-baseline="central" font-size="12.5">red blood cell</text><circle cx="130" cy="0" r="3.6" fill="var(--plaque)" stroke="#8a6a00"/><text x="140" y="0" dominant-baseline="central" font-size="12.5">LDL carrying cholesterol</text></g>`;
+ // meters
+ const bar=(x,y,lab,v,col,txt)=>`<text x="${x}" y="${y}" font-size="12.5" font-weight="700">${lab}</text><rect x="${x}" y="${y+8}" width="160" height="12" rx="6" fill="var(--line)"/><rect x="${x}" y="${y+8}" width="${f1(160*v)}" height="12" rx="6" fill="${col}"/><text x="${x+166}" y="${y+14}" dominant-baseline="central" font-size="12" fill="var(--mute)">${txt}</text>`;
+ const ldl=lerp(.3,D.ldl,Math.min(1,yr/10)),hdl=lerp(.7,D.hdl,Math.min(1,yr/10));
+ s+=bar(40,350,'Artery narrowed',nar,nar>.7?'var(--db)':nar>.4?'var(--hc1)':'var(--good)',Math.round(nar*100)+'%')+bar(300,350,'LDL (“bad”) cholesterol',ldl,ldl>.6?'var(--db)':'var(--hc1)',ldl>.6?'high':ldl>.4?'raised':'low')+bar(540,350,'HDL (“good”) cholesterol',hdl,'var(--good)',hdl<.4?'low':'normal');
+ if(nar>.7)s+=`<text x="380" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="var(--db)">⚠ Nearly blocked</text>`;
+ $('#vsvg').innerHTML=s;$('#vyr').value=Math.round(yr);$('#vyl').textContent=Math.round(yr)+' years';
+ const c=yr<1?`Choose a diet, then press <b>Play years</b> to see the artery over time.`:nar>.7?`After ${Math.round(yr)} years of a diet high in ${D.n}, plaque has narrowed the artery by ${Math.round(nar*100)}%. Blood flow is badly reduced, and a clot could <b>block it completely</b>, causing a heart attack or stroke.`:nar>.35?`High LDL from ${D.n} is building <b>plaque</b> in the artery wall. The artery is ${Math.round(nar*100)}% narrower, so blood flows more slowly and blood pressure rises.`:`With a diet high in ${D.n}, LDL stays ${diet=='cis'?'low':'moderate'} and little plaque forms: the artery stays open (${Math.round(nar*100)}% narrowed).`;
+ if($('#vcap').dataset.c!=c){$('#vcap').dataset.c=c;$('#vcap').innerHTML=c}}
+$('#kh').addEventListener('change',ev=>{kH=ev.target.checked;drawK()});$('#kdb').addEventListener('change',ev=>{kDB=ev.target.checked;drawK()});
+$$('#ksub button').forEach(b=>b.addEventListener('click',()=>{ksub=b.dataset.s;$$('#ksub button').forEach(x=>x.setAttribute('aria-pressed',x==b));$('#kstr').hidden=ksub!='str';$('#kves').hidden=ksub!='ves';ksub=='str'?drawK():drawV()}));
+$$('#kdiet button').forEach(b=>b.addEventListener('click',()=>{diet=b.dataset.d;$$('#kdiet button').forEach(x=>x.setAttribute('aria-pressed',x==b));drawV()}));
+$('#vyr').addEventListener('input',ev=>{yanim=false;yr=+ev.target.value;drawV()});$('#vplay').addEventListener('click',()=>{if(yr>=40)yr=0;yanim=true;if(reduce){yr=40;yanim=false;drawV()}});$('#vreset').addEventListener('click',()=>{yr=0;yanim=false;drawV()});
+new IntersectionObserver(es=>{kvis=es[0].isIntersecting}).observe($('#ct'));
+let kl=performance.now();const kloop=now=>{const dt=Math.min(.1,(now-kl)/1000);kl=now;if(kvis&&!reduce){kT+=dt;if(ksub=='str')drawK();else{if(yanim){yr=Math.min(40,yr+dt*4);if(yr>=40)yanim=false}drawV()}}requestAnimationFrame(kloop)};requestAnimationFrame(kloop);
+drawK();drawV();
+/* ===== energy storage ===== */
+let esub='cell',afat=.6,adir=0,aT=0,evis=false,lastDir=1,qE=1000,qW=false,bW=false;
+function faIcon(x,y,a,k,col='var(--ink)'){return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${k})"><path d="M0 0l5 -3l5 3l5 -3l5 3l5 -3l5 3" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="0" r="2.6" fill="var(--head)"/></g>`}
+function drawA(){let s='';const C=[300,175],R=150,rD=lerp(30,128,afat);
+ // capillary
+ s+=`<rect x="10" y="372" width="740" height="40" rx="20" fill="var(--blood)" stroke="var(--artw)" stroke-width="3"/><text x="24" y="364" font-size="12.5" font-weight="700" fill="var(--artw)">blood capillary</text>`;
+ for(let i=0;i<16;i++){const x=10+((i*47+aT*60)%740);s+=`<ellipse cx="${f1(x)}" cy="${392+(i%3-1)*8}" rx="7" ry="4.5" fill="#d33" stroke="#8a1a1a" stroke-width=".8"/>`}
+ // cell
+ s+=`<circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="var(--cyto)" stroke="var(--ink)" stroke-width="2.5"/>`;
+ const nry=lerp(30,11,afat),nx=C[0]-R*.62,ny=C[1]-R*.62,na=45,nrx=lerp(30,40,afat);
+ s+=`<ellipse cx="${f1(C[0]+Math.cos(-2.36)*(R-nry-6))}" cy="${f1(C[1]+Math.sin(-2.36)*(R-nry-6))}" rx="${f1(nrx)}" ry="${f1(nry)}" transform="rotate(${na} ${f1(C[0]+Math.cos(-2.36)*(R-nry-6))} ${f1(C[1]+Math.sin(-2.36)*(R-nry-6))})" fill="light-dark(#c7b8f0,#5b4a9a)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ const dc=[C[0]+8,C[1]+8];s+=`<circle cx="${dc[0]}" cy="${dc[1]}" r="${f1(rD)}" fill="var(--oil)" stroke="#b8962a" stroke-width="2"/>`;
+ const Rn=rng(19),n=Math.round(6+afat*40);for(let i=0;i<n;i++){const a=Rn()*6.28,r=Math.sqrt(Rn())*(rD-12),x=dc[0]+Math.cos(a)*r,y=dc[1]+Math.sin(a)*r;s+=tgIcon(x+Math.sin(aT+i)*1.2,y+Math.cos(aT*1.1+i)*1.2,Rn()*360,.7)}
+ // labels
+ s+=`<text x="${C[0]}" y="16" text-anchor="middle" font-family="Lexend,system-ui,sans-serif" font-size="16" font-weight="700" fill="var(--hc5)">Adipocyte (fat cell)</text>`;
+ s+=`<text x="${f1(dc[0])}" y="${f1(dc[1]+rD-14)}" text-anchor="middle" font-size="12.5" font-weight="700">lipid droplet (triglycerides)</text>`;
+ s+=`<text x="${C[0]-R-6}" y="${C[1]+40}" text-anchor="end" font-size="12">cell membrane</text><line x1="${C[0]-R-4}" y1="${C[1]+36}" x2="${C[0]-R+4}" y2="${C[1]+30}" stroke="var(--mute)"/>`;
+ s+=`<text x="${f1(C[0]-R*.72-36)}" y="${f1(C[1]-R*.72-20)}" text-anchor="end" font-size="12">nucleus</text><text x="${C[0]+R*.7+10}" y="${C[1]-R*.7-6}" font-size="12">thin layer of cytoplasm</text>`;
+ // muscle cell
+ const mx=560,my=40;s+=`<rect x="${mx}" y="${my}" width="186" height="190" rx="18" fill="light-dark(#fbd5d5,#4a2626)" stroke="var(--ink)" stroke-width="2"/><text x="${mx+93}" y="${my+22}" text-anchor="middle" font-size="13.5" font-weight="700">Muscle cell</text><ellipse cx="${mx+93}" cy="${my+110}" rx="60" ry="32" fill="light-dark(#ffcf9e,#7a4a1e)" stroke="var(--ink)" stroke-width="1.5"/><path d="M${mx+45} ${my+110}q12 -22 24 0t24 0t24 0" fill="none" stroke="var(--ink)" stroke-width="1.3"/><text x="${mx+93}" y="${my+158}" text-anchor="middle" font-size="12">mitochondrion</text>`;
+ s+=`<line x1="${mx+93}" y1="${my+190}" x2="${mx+93}" y2="372" stroke="var(--artw)" stroke-width="3" stroke-dasharray="6 5"/>`;
+ // particles
+ const active=adir!=0&&!(adir>0&&afat>=1)&&!(adir<0&&afat<=0);
+ if(active){const N=14;for(let i=0;i<N;i++){const ph=(aT*.32+i/N)%1,gly=i%4==0;let x,y;
+   if(adir>0){if(ph<.55){x=lerp(20,dc[0],ph/.55);y=392}else{const q=(ph-.55)/.45;x=dc[0]+Math.sin(i)*20*(1-q);y=lerp(370,dc[1]+rD-4,q)}}
+   else{if(ph<.35){const q=ph/.35;x=dc[0]+Math.sin(i)*20*q;y=lerp(dc[1]+rD-4,380,q)}else if(ph<.7){x=lerp(dc[0],mx+93,(ph-.35)/.35);y=392}else{x=mx+93;y=lerp(372,my+120,(ph-.7)/.3)}}
+   s+=gly?`<rect x="${f1(x-4)}" y="${f1(y-7)}" width="8" height="14" rx="2.5" fill="var(--head)" stroke="var(--ink)" stroke-width=".8"/>`:faIcon(x-14,y,0,.85)}
+  if(adir<0)for(let j=0;j<3;j++){const ph=(aT*.8+j/3)%1;s+=`<text x="${mx+60+j*33}" y="${f1(my+86-ph*40)}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--hc5)" opacity="${f1((1-ph)*100)/100}">ATP</text>`}
+  s+=`<text x="326" y="352" font-size="12.5" font-weight="700" fill="var(--hc5)">${adir>0?'condensation: 3 fatty acids + glycerol → triglyceride':'lipase (hydrolysis): triglyceride → glycerol + 3 fatty acids'}</text>`}
+ s+=`<g transform="translate(24 342)"><rect x="0" y="-7" width="8" height="14" rx="2.5" fill="var(--head)" stroke="var(--ink)" stroke-width=".8"/><text x="14" y="0" dominant-baseline="central" font-size="12">glycerol</text>${faIcon(82,0,0,.85)}<text x="118" y="0" dominant-baseline="central" font-size="12">fatty acid</text></g>`;
+ $('#asvg').innerHTML=s;$('#afat').value=Math.round(afat*100);$('#afl').textContent=Math.round(afat*100)+'%';
+ const c=adir>0?(afat>=1?'The lipid droplet is full: the adipocyte is packed with triglyceride, squeezing the nucleus and cytoplasm to the edge.':'<b>After a meal</b> (more energy eaten than needed), fatty acids and glycerol from the blood enter the adipocyte and are joined by condensation into triglycerides. The lipid droplet grows.'):adir<0?(afat<=0?'The fat store is almost empty: the adipocyte has shrunk.':'<b>When energy is needed</b> (exercise or fasting), lipase hydrolyses the stored triglycerides. Glycerol and fatty acids travel in the blood to cells such as muscle, where they are respired to make <b>ATP</b>. The lipid droplet shrinks.'):'An adipocyte is almost entirely one big <b>lipid droplet</b> of triglycerides. Press <b>Store fat</b> or <b>Use fat</b>, or drag the slider.';
+ if($('#acap').dataset.c!=c){$('#acap').dataset.c=c;$('#acap').innerHTML=c}}
+function drawQ(){let s='';const fat=qE/37,carb=qE/17,wet=carb*4,cm=qW?wet:carb;
+ s+=`<text x="20" y="30" font-family="Lexend,system-ui,sans-serif" font-size="16" font-weight="700" fill="var(--hc5)">Energy released per gram</text>`;
+ const bar=(y,lab,v,col,txt)=>`<text x="20" y="${y+12}" font-size="14" font-weight="700">${lab}</text><rect x="150" y="${y}" width="${f1(v/37*480)}" height="24" rx="6" fill="${col}"/><text x="${f1(160+v/37*480)}" y="${y+12}" dominant-baseline="central" font-size="14" font-weight="700">${txt}</text>`;
+ s+=bar(46,'Fat',37,'var(--oil)','37 kJ/g')+bar(80,'Carbohydrate',17,'var(--carb)','17 kJ/g');
+ s+=`<text x="20" y="136" font-size="13" fill="var(--mute)">Fat stores about 2× the energy per gram (37 ÷ 17 ≈ 2.2).</text>`;
+ s+=`<text x="20" y="176" font-family="Lexend,system-ui,sans-serif" font-size="16" font-weight="700" fill="var(--hc5)">Mass needed to store ${qE} kJ</text>`;
+ // cubes: each = 5 g
+ const cube=(x,y,col)=>`<rect x="${f1(x)}" y="${f1(y)}" width="15" height="15" rx="3" fill="${col}" stroke="var(--ink)" stroke-width=".8"/>`;
+ const blocks=(x,y,g,col,cols)=>{let o='';const n=Math.ceil(g/5);for(let i=0;i<n;i++){const frac=i==n-1?((g/5)-Math.floor(g/5))||1:1;o+=`<g opacity="${frac<1?.5:1}">${cube(x+(i%cols)*18,y-Math.floor(i/cols)*18,col)}</g>`}return o};
+ s+=`<text x="20" y="390" font-size="14" font-weight="700">Fat</text><text x="20" y="408" font-size="13">${fat.toFixed(0)} g</text>`+blocks(20,352,fat,'var(--oil)',5);
+ s+=`<text x="300" y="390" font-size="14" font-weight="700">${qW?'Glycogen + its water':'Carbohydrate (glycogen)'}</text><text x="300" y="408" font-size="13">${cm.toFixed(0)} g${qW?` (${carb.toFixed(0)} g glycogen + ${(wet-carb).toFixed(0)} g water)`:''}</text>`;
+ const nC=Math.ceil(carb/5);s+=blocks(300,352,carb,'var(--carb)',20);if(qW){let o='';const nW=Math.ceil((wet-carb)/5);for(let i=0;i<nW;i++){const j=i+nC;o+=cube(300+(j%20)*18,352-Math.floor(j/20)*18,'var(--w)')}s+=o}
+ s+=`<text x="20" y="222" font-size="12.5" fill="var(--mute)">each block = 5 g</text>`;
+ s+=`<text x="20" y="${200}" font-size="13">${qW?`Glycogen is stored with about 3 g of water per gram, so a carbohydrate store is about <tspan font-weight="700">${(wet/fat).toFixed(0)}×</tspan> heavier than a fat store.`:`Storing the same energy as carbohydrate takes <tspan font-weight="700">${(carb/fat).toFixed(1)}×</tspan> the mass.`}</text>`;
+ $('#qsvg').innerHTML=s;$('#qe').value=qE;$('#qel').textContent=qE+' kJ';
+ $('#qcap').innerHTML=`To store ${qE} kJ you need <b>${fat.toFixed(0)} g of fat</b> but <b>${carb.toFixed(0)} g of carbohydrate</b>${qW?` (${wet.toFixed(0)} g once its water is included)`:''}. That is why animals use fat for long-term storage.`}
+const BD={body:20,E:200};
+function bird(x,y,flap,fuelG,fuelCol,k){const wy=lerp(-26,12,(Math.sin(flap)+1)/2),fr=3+Math.sqrt(fuelG)*2.4;return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})"><ellipse cx="2" cy="${f1(fr*.55+6)}" rx="${f1(fr*1.25)}" ry="${f1(fr*.8)}" fill="${fuelCol}" stroke="var(--ink)" stroke-width="1.2" opacity=".95"/><ellipse cx="0" cy="0" rx="22" ry="10" fill="light-dark(#8b6f4e,#c9a37a)" stroke="var(--ink)" stroke-width="1.4"/><circle cx="22" cy="-6" r="8" fill="light-dark(#8b6f4e,#c9a37a)" stroke="var(--ink)" stroke-width="1.4"/><path d="M29 -7l9 2l-9 3z" fill="#f2a516" stroke="var(--ink)" stroke-width=".8"/><circle cx="24" cy="-8" r="1.6" fill="var(--ink)"/><path d="M-20 -2l-14 -6l2 10z" fill="light-dark(#6f563b,#a88560)" stroke="var(--ink)" stroke-width="1"/><path d="M-8 -4Q2 ${f1(wy*1.1)} 6 ${f1(wy)}Q8 -2 10 -4z" fill="light-dark(#6f563b,#a88560)" stroke="var(--ink)" stroke-width="1.2"/></g>`}
+function drawB(){let s='';const fat=BD.E/37,carb=BD.E/17,cm=bW?carb*4:carb,tf=BD.body+fat,tc=BD.body+cm;
+ s+=`<rect x="0" y="0" width="760" height="300" fill="var(--sky)"/><path d="M0 300Q190 270 380 290T760 284V400H0z" fill="light-dark(#cfe8c4,#21361f)"/>`;
+ const lane=(y0,lab,tot,fuelG,col,i)=>{const ratio=tot/(BD.body+fat),can=tot<BD.body*2.2,spd=1/ratio,x=40+((aT*70*spd+i*180)%720),y=y0+(ratio-1)*16+Math.sin(aT*2+i)*3,fl=aT*(8+ratio*5);
+  return `<text x="16" y="${y0-34}" font-size="14" font-weight="700" fill="var(--hc5)">${lab}</text><text x="16" y="${y0-16}" font-size="12.5">${BD.body} g bird + ${fuelG.toFixed(0)} g fuel = <tspan font-weight="700">${tot.toFixed(0)} g</tspan>${!can?' <tspan fill="var(--db)" font-weight="700">: too heavy to fly far</tspan>':''}</text>`+bird(x,y+30,fl,fuelG,col,1.15)};
+ s+=lane(70,'Energy stored as fat',tf,fat,'var(--oil)',0)+lane(200,bW?'Energy stored as glycogen (with its water)':'Energy stored as carbohydrate (glycogen)',tc,cm,bW?'var(--w)':'var(--carb)',1);
+ const bar=(x,y,lab,v,max,col)=>`<text x="${x}" y="${y}" font-size="12.5" font-weight="700">${lab}</text><rect x="${x}" y="${y+6}" width="300" height="14" rx="7" fill="var(--line)"/><rect x="${x}" y="${y+6}" width="${f1(300*v/max)}" height="14" rx="7" fill="${col}"/><text x="${x+306}" y="${y+13}" dominant-baseline="central" font-size="12">${v.toFixed(0)} g</text>`;
+ s+=bar(30,322,'Total mass carried (fat store)',tf,BD.body+carb*4,'var(--oil)')+bar(30,360,'Total mass carried (carbohydrate store)',tc,BD.body+carb*4,bW?'var(--w)':'var(--carb)');
+ s+=`<text x="420" y="334" font-size="12.5">Both birds carry the same ${BD.E} kJ for migration.</text><text x="420" y="354" font-size="12.5">Heavier birds flap harder and use more</text><text x="420" y="372" font-size="12.5">energy just to stay in the air.</text>`;
+ $('#bsvg').innerHTML=s;
+ const c=`A migrating songbird (about ${BD.body} g) needs about ${BD.E} kJ for a long flight. As fat that is only <b>${fat.toFixed(0)} g</b>; as carbohydrate it would be <b>${carb.toFixed(0)} g</b>${bW?`, or about <b>${(carb*4).toFixed(0)} g</b> with glycogen’s water: more than twice the bird’s own mass`:''}. Storing fat keeps birds <b>light enough to fly</b> long distances.`;
+ if($('#bcap').dataset.c!=c){$('#bcap').dataset.c=c;$('#bcap').innerHTML=c}}
+const setA=d=>{adir=d;if(d)lastDir=d;$('#apause').textContent=d?'Pause':'Resume';drawA()};
+$('#astore').addEventListener('click',()=>setA(1));$('#ause').addEventListener('click',()=>setA(-1));$('#apause').addEventListener('click',()=>setA(adir?0:lastDir));
+$('#afat').addEventListener('input',ev=>{afat=ev.target.value/100;adir=0;$('#apause').textContent='Resume';drawA()});
+$('#qe').addEventListener('input',ev=>{qE=+ev.target.value;drawQ()});$('#qwat').addEventListener('change',ev=>{qW=ev.target.checked;drawQ()});$('#bwat').addEventListener('change',ev=>{bW=ev.target.checked;drawB()});
+$$('#esub button').forEach(b=>b.addEventListener('click',()=>{esub=b.dataset.s;$$('#esub button').forEach(x=>x.setAttribute('aria-pressed',x==b));['cell','cmp','bird'].forEach(k=>$('#e'+k).hidden=k!=esub);esub=='cell'?drawA():esub=='cmp'?drawQ():drawB()}));
+new IntersectionObserver(es=>{evis=es[0].isIntersecting}).observe($('#es'));
+let al=performance.now();const aloop=now=>{const dt=Math.min(.1,(now-al)/1000);al=now;if(evis&&!reduce){aT+=dt;if(esub=='cell'){if(adir){afat=Math.max(0,Math.min(1,afat+adir*dt/12))}drawA()}else if(esub=='bird')drawB()}requestAnimationFrame(aloop)};requestAnimationFrame(aloop);
+drawA();drawQ();drawB();
+window.__lip=()=>({u,lip});
+setLip('oil');
+}
+</script>
+<script>
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],f1=v=>Math.round(v*10)/10,lerp=(a,b,t)=>a+(b-a)*t,cl=v=>Math.max(0,Math.min(1,v)),ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HEAD='light-dark(#60a5fa,#3b82f6)',TAIL='light-dark(#f59e0b,#fbbf24)';
+const pl=(x,y,a,k=1,lab)=>{const dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;let g='';[-1,1].forEach(sd=>{let d=`M${f1(x+dx*7*k+px*3.6*k*sd)} ${f1(y+dy*7*k+py*3.6*k*sd)}`;for(let q=1;q<=8;q++){const l=7*k+q*5.4*k,w=(q%2?2.2:-2.2)*k;d+=`L${f1(x+dx*l+px*(3.6*k*sd+w))} ${f1(y+dy*l+py*(3.6*k*sd+w))}`}g+=`<path d="${d}" fill="none" stroke="${TAIL}" stroke-width="${f1(2.4*k)}" stroke-linejoin="round" stroke-linecap="round"/>`});
+ return g+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(8*k)}" fill="${HEAD}" stroke="light-dark(#1d4ed8,#93c5fd)" stroke-width="${f1(1.4*k)}"/>`+(lab?`<text x="${f1(x)}" y="${f1(y+4*k)}" text-anchor="middle" font-size="${f1(9*k)}" font-weight="700" fill="#fff">P</text>`:'')};
+let tm=0,bA=0,bPlay=0,bW=true,bL=true,bsub='amp',bvis=false;
+const rnd=i=>{const v=Math.sin(i*91.7+3.3)*43758.5453;return v-Math.floor(v)};
+const N=13,LIP=[];for(let r=0;r<2;r++)for(let i=0;i<N;i++){const k=r*N+i;LIP.push({sx:260+rnd(k)*470,sy:60+rnd(k+50)*320,sa:rnd(k+90)*6.28,tx:268+i*37,ty:r?292:168,ta:r?-Math.PI/2:Math.PI/2})}
+const WAT=[];for(let i=0;i<70;i++){const x=250+rnd(i+200)*500,y=50+rnd(i+300)*340;let ty=y;if(y>150&&y<310)ty=y<230?150-rnd(i+400)*95:310+rnd(i+400)*80;WAT.push([x,y,ty])}
+const VC=[500,222],VES=[];{let n=0;[[140,54,Math.PI],[70,27,0]].forEach(([R,c,off])=>{for(let q=0;q<c;q++){const th=q/c*2*Math.PI+(off?0:.06);VES.push({sx:262+rnd(n+600)*476,sy:46+rnd(n+700)*350,sa:rnd(n+800)*6.28,tx:VC[0]+R*Math.cos(th),ty:VC[1]+R*Math.sin(th),ta:th+off});n++}})}
+const WV=[];for(let i=0;i<80;i++){const x=252+rnd(i+900)*496,y=40+rnd(i+1000)*360,d=Math.hypot(x-VC[0],y-VC[1]),an=Math.atan2(y-VC[1],x-VC[0]);let r=d;if(d>58&&d<152)r=d<105?20+rnd(i+1100)*36:156+rnd(i+1100)*40;WV.push([x,y,VC[0]+r*Math.cos(an),VC[1]+r*Math.sin(an)])}
+const MAP={};for(let i=0;i<13;i++){MAP[34+i]=i;MAP[54+14+i]=13+i}
+function drawAmp(){let s='';const a1=ez(cl(bA/.5)),z=ez(cl((bA-.62)/.38)),FX=VC[0],FY=VC[1]-105;
+ s+=`<rect x="0" y="0" width="226" height="420" rx="12" fill="var(--panel)"/><text x="113" y="28" text-anchor="middle" font-size="14" font-weight="700">One phospholipid</text>`;
+ s+=`<rect x="58" y="52" width="110" height="64" rx="12" fill="none" stroke="var(--w)" stroke-width="2" stroke-dasharray="5 4"/>`+pl(113,84,Math.PI/2,2.6,1)+`<rect x="70" y="122" width="86" height="148" rx="12" fill="none" stroke="var(--hc1)" stroke-width="2" stroke-dasharray="5 4"/>`;
+ s+=`<text x="113" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="var(--w)">Hydrophilic head</text><text x="113" y="308" text-anchor="middle" font-size="11.5" fill="var(--ink)">phosphate + glycerol: polar,</text><text x="113" y="322" text-anchor="middle" font-size="11.5" fill="var(--ink)">attracted to water</text>`;
+ s+=`<text x="113" y="350" text-anchor="middle" font-size="13" font-weight="700" fill="var(--hc1)">Hydrophobic tails</text><text x="113" y="366" text-anchor="middle" font-size="11.5" fill="var(--ink)">2 fatty acids: non-polar,</text><text x="113" y="380" text-anchor="middle" font-size="11.5" fill="var(--ink)">repelled by water</text><text x="113" y="406" text-anchor="middle" font-size="12" font-weight="700" fill="var(--hc6)">= amphipathic</text>`;
+ let v='';const vo=1-cl(z/.7);
+ {if(bW&&vo>0)WV.forEach(([x,y,tx,ty],i)=>{v+=`<circle cx="${f1(lerp(x,tx,a1)+Math.cos(tm*1.7+i)*2)}" cy="${f1(lerp(y,ty,a1)+Math.sin(tm*2+i)*2)}" r="3" fill="var(--w)" opacity=".45"/>`});
+  const S=1+z*1.6,TX=lerp(FX,500,z),TY=lerp(FY,230,z);let mp='';
+  VES.forEach((L,i)=>{const j=(1-a1)*3+.4,x=lerp(L.sx,L.tx,a1)+Math.sin(tm*1.3+i)*j,y=lerp(L.sy,L.ty,a1)+Math.cos(tm*1.1+i*2)*j;let da=L.ta-L.sa;da=Math.atan2(Math.sin(da),Math.cos(da));const an=L.sa+da*a1+Math.sin(tm+i)*.05*(1-a1);
+   if(i in MAP&&z>0){const T=LIP[MAP[i]],X0=TX+(x-FX)*S,Y0=TY+(y-FY)*S;let d2=T.ta-an;d2=Math.atan2(Math.sin(d2),Math.cos(d2));mp+=pl(lerp(X0,T.tx,z),lerp(Y0,T.ty,z),an+d2*z,lerp(.66*S,1,z))}else v+=pl(x,y,an,.66)});s+=`<defs><clipPath id="blclip"><rect x="236" y="0" width="524" height="420"/></clipPath></defs><g clip-path="url(#blclip)"><g opacity="${f1(vo)}" transform="translate(${f1(TX)} ${f1(TY)}) scale(${f1(S*100)/100}) translate(${-FX} ${-FY})">${v}</g></g>`+mp;
+  if(bL&&a1>.95&&z<.02){s+=`<text x="${VC[0]}" y="${VC[1]+4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--w)">water inside</text><text x="752" y="40" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--w)">water outside</text><text x="262" y="404" font-size="13" font-weight="700" fill="var(--hc6)">A vesicle: a hollow sphere of bilayer (cross-section)</text>`;
+   if(bA>.54)s+=`<rect x="${FX-46}" y="${FY-40}" width="92" height="80" rx="8" fill="none" stroke="var(--hc6)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${FX+54}" y="${FY-26}" font-size="12.5" font-weight="700" fill="var(--hc6)">zoom in</text>`}}
+ const lo=cl((z-.5)/.5);
+ if(lo>0){let g='';if(bW)WAT.forEach(([x,y,ty],i)=>{g+=`<circle cx="${f1(x+Math.cos(tm*1.7+i)*2)}" cy="${f1(ty+Math.sin(tm*2+i)*2)}" r="3.4" fill="var(--w)" opacity=".45"/>`});
+  g+=`<rect x="250" y="154" width="500" height="152" rx="6" fill="none" stroke="var(--hc6)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  s=s.replace('<g clip-path','<g opacity="'+f1(lo)+'">'+g+'</g><g clip-path');
+  if(bL&&lo>.95)s+=`<text x="500" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="var(--w)">water outside the cell</text><text x="500" y="400" text-anchor="middle" font-size="13" font-weight="700" fill="var(--w)">water inside the cell (cytoplasm)</text><text x="500" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="var(--hc1)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">hydrophobic core: tails face each other</text><text x="756" y="146" text-anchor="end" font-size="11.5" fill="var(--ink)">heads face water ↓</text><text x="756" y="324" text-anchor="end" font-size="11.5" fill="var(--ink)">heads face water ↑</text><text x="262" y="30" font-size="12" font-weight="700" fill="var(--hc6)">Zoomed in: a small piece of the membrane</text>`}
+ if(bL&&bA<.05)s+=`<text x="500" y="410" text-anchor="middle" font-size="12.5" fill="var(--mute)">Phospholipids scattered in water</text>`;
+ $('#blsvg').innerHTML=s;$('#bla').value=bA;$('#blal').textContent=Math.round(bA*100)+'%';
+ const c=bA<.05?'Phospholipids scattered in water. Each head is attracted to water, but the tails are not.':bA<.48?'The phospholipids move so that their <b>hydrophobic tails</b> cluster together away from water, while their <b>hydrophilic heads</b> stay in contact with it.':bA<.62?'They close up into a <b>vesicle</b>: a hollow sphere of bilayer with water inside and outside. Closing into a sphere means no tails are left exposed at the edges. Cells and their organelles are wrapped in membranes like this.':bA<.97?'Zooming in on a small piece of the vesicle’s membrane…':'Up close, the membrane is a <b>phospholipid bilayer</b>. The heads face the water on both sides, and the tails meet in the middle, forming a <b>hydrophobic core</b> that water and ions cannot easily cross.';
+ if($('#blcap').dataset.c!=c){$('#blcap').dataset.c=c;$('#blcap').innerHTML=c}}
+let pT=0,pPlay=0,pm='st';
+const steroid=(x,y,k=1)=>{const hx=(cx,cy,r)=>{let d='';for(let q=0;q<6;q++){const an=Math.PI/6+q*Math.PI/3;d+=(q?'L':'M')+f1(cx+r*Math.cos(an))+' '+f1(cy+r*Math.sin(an))}return d+'Z'};const r=7*k,w=r*Math.sqrt(3);let d=hx(x-w,y+r*.5,r)+hx(x,y+r*.5,r)+hx(x+w/2,y-r,r);let pd='';for(let q=0;q<5;q++){const an=-Math.PI/2+q*2*Math.PI/5+.3;pd+=(q?'L':'M')+f1(x+w*1.38+r*.85*Math.cos(an))+' '+f1(y-r*1.1+r*.85*Math.sin(an))}
+ return `<path d="${d}${pd}Z" fill="light-dark(#fde68a,#78350f)" stroke="var(--hc1)" stroke-width="${f1(1.8*k)}" stroke-linejoin="round"/>`};
+const hydro=(x,y,k=1)=>{let g='';for(let q=0;q<5;q++)g+=`<circle cx="${f1(x-16*k+q*8*k)}" cy="${f1(y+Math.sin(q*1.3)*4*k)}" r="${f1(5*k)}" fill="var(--w)" stroke="light-dark(#1e3a8a,#bfdbfe)" stroke-width="1.2"/>`;return g+`<text x="${f1(x-16*k)}" y="${f1(y-9*k)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--w)">+</text><text x="${f1(x+16*k)}" y="${f1(y-8*k)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--w)">−</text>`};
+const path=(t,P)=>{for(let i=0;i<P.length-1;i++){const [t0,x0,y0]=P[i],[t1,x1,y1]=P[i+1];if(t<=t1){const u=ez(cl((t-t0)/(t1-t0)));return [lerp(x0,x1,u),lerp(y0,y1,u)]}}const L=P[P.length-1];return [L[1],L[2]]};
+function drawPass(){let s='';const t=pT,RX=590,showS=pm!='hy',showH=pm!='st';
+ s+=`<rect x="0" y="0" width="760" height="160" fill="light-dark(#e0f2fe,#0c2a3d)" opacity=".6"/><rect x="0" y="260" width="760" height="160" fill="light-dark(#fef3c7,#2a2010)" opacity=".5"/>`;
+ s+=`<text x="12" y="22" font-size="13" font-weight="700" fill="var(--w)">Outside the cell (blood / tissue fluid)</text><text x="12" y="288" font-size="13" font-weight="700" fill="var(--hc1)">Inside the cell (cytoplasm)</text>`;
+ s+=`<ellipse cx="250" cy="440" rx="140" ry="62" fill="light-dark(#ddd6fe,#3b2a63)" stroke="var(--hc3)" stroke-width="2"/><text x="250" y="408" text-anchor="middle" font-size="12" font-weight="700" fill="var(--hc3)">nucleus (DNA)</text>`;
+ for(let r=0;r<2;r++)for(let i=0;i<36;i++){const x=6+i*21.6;if(Math.abs(x-RX)<30)continue;s+=pl(x+Math.sin(tm*1.4+i+r)*.8,(r?250:170)+Math.cos(tm*1.2+i*2)*.8,r?-Math.PI/2:Math.PI/2,.72)}
+ s+=`<text x="752" y="213" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--hc1)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">hydrophobic core</text>`;
+ const bound=showH&&t>5;s+=`<path d="M${RX-22} ${bound?152:146}q22 ${bound?-4:-14} 44 0v114q-22 10 -44 0z" fill="light-dark(#c4b5fd,#5b21b6)" stroke="var(--hc3)" stroke-width="2"/><text x="${RX+30}" y="128" font-size="11" fill="var(--hc3)" font-weight="700">surface receptor</text><text x="${RX+30}" y="141" font-size="11" fill="var(--hc3)" font-weight="700">(protein)</text>`;
+ const IRx=230,IRy=322;
+ if(showS){const P=[[0,140,60],[2,150,150],[4,160,270],[5.6,IRx-6,IRy-12],[6.4,IRx-6,IRy-12],[8.6,IRx,370],[10,IRx,370]];const [x,y]=path(t,P),bd=t>6;
+  if(!bd||t<6.4)s+=`<path d="M${IRx-18} ${IRy+6}q0 -18 18 -18t18 18q0 14 -18 14t-18 -14z" fill="light-dark(#c4b5fd,#5b21b6)" stroke="var(--hc3)" stroke-width="2"/>`;
+  if(bd){const ry=t<6.4?IRy:y+12;s+=`<path d="M${f1(x-18)} ${f1(ry+6)}q0 -18 18 -18t18 18q0 14 -18 14t-18 -14z" fill="light-dark(#c4b5fd,#5b21b6)" stroke="var(--hc3)" stroke-width="2"/>`}
+  s+=steroid(x,y,1.3);
+  const lab=t<1.8?'steroid hormone (non-polar)':t<4?'✓ dissolves through the hydrophobic core':t<6?'diffuses into the cytoplasm':t<8?'binds a receptor inside the cell':'complex enters the nucleus: genes switched on/off';
+  s+=`<text x="${f1(Math.max(110,Math.min(420,x+34)))}" y="${f1(y+4)}" font-size="12.5" font-weight="700" fill="var(--hc1)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${t>=4&&t<4.1?'':lab}</text>`;
+  if(t<6)s+=`<text x="${IRx}" y="${IRy+34}" text-anchor="middle" font-size="11" fill="var(--hc3)">receptor in cytoplasm</text>`;
+}
+ if(showH){const P=[[0,450,50],[2,452,128],[2.9,486,86],[3.2,486,86],[5,RX,124],[10,RX,124]];const [x,y]=path(t,P);s+=hydro(x,y,1.05);
+  if(t>1.8&&t<3.6)s+=`<text x="452" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#dc2626">✕</text><text x="380" y="104" text-anchor="end" font-size="12.5" font-weight="700" fill="#dc2626" paint-order="stroke" stroke="var(--bg)" stroke-width="4">repelled by the hydrophobic core</text>`;
+  const lab=t<1.8?'hydrophilic messenger (polar, charged)':t<3.6?'':t<5.2?'binds a receptor on the surface':'signal relayed inside by second messengers';
+  if(lab)s+=`<text x="${t<5.2?Math.min(x+30,500):RX-30}" y="${t<5.2?y-14:116}" ${t<5.2?'':'text-anchor="end"'} font-size="12.5" font-weight="700" fill="var(--w)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${lab}</text>`;
+  if(t>5.5)for(let i=0;i<8;i++){const ph=((t-5.5)*.5+i/8)%1,an=-.5+i*.38;if(t-5.5<i*.3)continue;const r=20+ph*110;s+=`<circle cx="${f1(RX+Math.sin(an)*r)}" cy="${f1(270+Math.cos(an)*r*.8)}" r="4.5" fill="#facc15" stroke="#a16207" stroke-width="1" opacity="${f1(1-ph*.7)}"/>`}
+  if(t>5.5)s+=`<text x="${RX}" y="398" text-anchor="middle" font-size="11.5" fill="#a16207" font-weight="700">second messengers (e.g. cAMP)</text>`}
+ $('#bpsvg').innerHTML=s;$('#bpt').value=t;$('#bptl').textContent=t.toFixed(1)+' s';
+ const c=pm=='st'?(t<2?'Estrogen and testosterone are <b>steroid hormones</b>, made from cholesterol. They are small and <b>non-polar</b>.':t<4.2?'Because it is non-polar, the steroid <b>dissolves in the hydrophobic core</b> and diffuses straight through the bilayer. No channel or carrier is needed.':t<8?'Inside the cell it binds to a <b>receptor protein in the cytoplasm</b>.':'The hormone–receptor complex moves into the nucleus and switches particular genes on or off. Effects are slower but longer-lasting.'):
+  pm=='hy'?(t<2?'Insulin (a protein) and adrenaline are <b>hydrophilic</b>: polar or charged.':t<3.6?'They are <b>repelled by the hydrophobic core</b>, so they cannot pass through the bilayer.':t<5.5?'Instead they bind to a <b>receptor protein on the cell surface</b>, which changes shape.':'The receptor triggers <b>second messengers</b> inside the cell that relay the signal. The hormone itself never enters. Effects are fast.'):
+  'Same membrane, different messengers: the <b>non-polar steroid</b> passes through the hydrophobic core and acts inside the cell; the <b>hydrophilic messenger</b> is blocked and must signal through a surface receptor.';
+ if($('#bpcap').dataset.c!=c){$('#bpcap').dataset.c=c;$('#bpcap').innerHTML=c}}
+$('#blplay').addEventListener('click',()=>{if(bA>=1)bA=0;bPlay=1});$('#blscat').addEventListener('click',()=>{bPlay=-1});
+$('#bla').addEventListener('input',e=>{bA=+e.target.value;bPlay=0;drawAmp()});$('#blw').addEventListener('change',e=>{bW=e.target.checked;drawAmp()});$('#bllab').addEventListener('change',e=>{bL=e.target.checked;drawAmp()});
+$('#bpplay').addEventListener('click',()=>{if(pT>=10)pT=0;pPlay=1});$('#bpt').addEventListener('input',e=>{pT=+e.target.value;pPlay=0;drawPass()});
+$$('#blm button').forEach(b=>b.addEventListener('click',()=>{$$('#blm button').forEach(x=>x.setAttribute('aria-pressed',x==b));pm=b.dataset.m;pT=0;pPlay=1;drawPass()}));
+$$('#blsub button').forEach(b=>b.addEventListener('click',()=>{$$('#blsub button').forEach(x=>x.setAttribute('aria-pressed',x==b));bsub=b.dataset.s;$('#blamp').hidden=bsub!='amp';$('#blpass').hidden=bsub!='pass';bsub=='amp'?drawAmp():drawPass()}));
+new IntersectionObserver(es=>{bvis=es[0].isIntersecting}).observe($('#bl'));
+let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(bvis){if(!reduce)tm+=dt;if(bsub=='amp'){if(bPlay){bA=cl(bA+bPlay*dt/10);if(bA<=0||bA>=1)bPlay=0}drawAmp()}else{if(pPlay){pT=Math.min(10,pT+dt);if(pT>=10)pPlay=0}drawPass()}}requestAnimationFrame(loop)};
+drawAmp();drawPass();requestAnimationFrame(loop);
+}
+</script>
+</body></html>

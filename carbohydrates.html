@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carbohydrate visualizer</title>
+<meta name="claude:search" content="An interactive carbohydrate visualizer for biology students. It opens with a slider that joins generic circle monomers into a polymer by condensation and splits them by hydrolysis, then shows Haworth ring structures of alpha-glucose, beta-glucose, fructose, galactose, ribose and deoxyribose, slider-driven condensation animations forming maltose, sucrose and lactose, and a step-by-step builder for amylose, amylopectin, glycogen and cellulose showing water removal, alpha and beta glucose, glycosidic linkages and the plant or animal cell where each is found. It looks like a molecular model-kit chart with red oxygen atoms on a white page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: clear, exact, friendly
+   IDEA a molecular model-kit wall chart: CPK red oxygen, black bonds, Haworth rings
+   PICTURE live Haworth rings: six monomers, a slider-driven condensation, a polymer chain growing unit by unit
+   COLOUR white ground and ink, oxygen-red title band; amber for alpha, violet for beta, blue for water
+   TYPE Lexend display + Atkinson Hyperlegible text
+   LAYOUT red band with title and section links; card grid; reaction stage over its controls; chain full width, then cell beside facts; one column under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101318);--ink:light-dark(#15181e,#e8ebf0);--mute:light-dark(#5a6170,#9ca5b4);--panel:light-dark(#f4f5f7,#181d25);--line:light-dark(#d8dbe1,#2c333e);--ox:light-dark(#cc1430,#ff6074);--a:light-dark(#b45a00,#ffab52);--at:light-dark(#ffefd9,#3b2a13);--b:light-dark(#6a32b0,#c39bff);--bt:light-dark(#efe6fb,#2b2142);--w:light-dark(#1370c8,#66b4ff);--num:light-dark(#1d5fb8,#8abaff);--hl:light-dark(#ffe15a,#6e5c00);--band:light-dark(#c8102e,#7c0c1f);--wall:light-dark(#6c963c,#8cba5a);--cyto:light-dark(#eef5e2,#1c2617);--vac:light-dark(#dcebf7,#1b2a37);--nuc:light-dark(#ddcdee,#3a2d4b);--chl:light-dark(#4a9a38,#5fb34a);--amy:light-dark(#f2e1bf,#4b3c22);--acell:light-dark(#fde9e4,#2e1d1c);--gly:light-dark(#5b3a1e,#d9a877);--stagebg:light-dark(#fbfbfc,#2a313d);--hc1:light-dark(#e0451b,#ff8a5c);--hc2:light-dark(#0b6fd6,#5fb0ff);--hc3:light-dark(#8a2be2,#c79bff);--hc4:light-dark(#2e8a14,#7fd650);--na:light-dark(#0d7f86,#3fd0c9);--phos:light-dark(#f4c542,#a8861c);--base:light-dark(#d6e6ff,#22365a);--gal:light-dark(#0d7f86,#3fd0c9);--galt:light-dark(#dcf3f2,#123232);--fru:light-dark(#c42d6f,#ff7fb3);--frut:light-dark(#ffe1ee,#3b1a2a);--en:light-dark(#e09a00,#ffc83d);--mon:light-dark(#ffe2d4,#3b241b);--mons:light-dark(#cf5f33,#ff9a6e);--hc0:light-dark(#0e7490,#5fd4e8);--hc7:light-dark(#4338ca,#a5b4fc);--lip:light-dark(#cfe3f5,#2a4058);--prot:light-dark(#b9a3e3,#5b4690);--antiA:light-dark(#d97706,#fbbf24);--antiB:light-dark(#2563eb,#7cb3ff);--wbc:light-dark(#e9e0ff,#3a3160);--neon:#39ff14;--hc6:light-dark(#be185d,#f472b6);--plasma:light-dark(#fff1d6,#3a2d14);--water:light-dark(#dcefff,#16314a);--rbc:light-dark(#d43a3a,#ff7070);--hc5:light-dark(#a8650a,#ffc24d);--st:light-dark(#3d8a2c,#79cf5c);--gy:light-dark(#8a4b1c,#e3a46c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,54px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:19px;letter-spacing:-.01em}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff;padding-bottom:28px}
+header p{max-width:64ch;margin:14px 0 0;font-size:17px;color:#ffe8eb}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid #fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px)}
+nav a{flex:none;padding:13px 12px;color:var(--ink);text-decoration:none;font-weight:700}
+nav a:hover{color:var(--ox)}
+@media(min-width:1250px){nav .wrap{flex-wrap:wrap;column-gap:0;padding-inline:16px}nav a{padding:11px 7px;font-size:14px}}
+section+section{border-top:1px solid var(--line)}
+.lede{color:var(--mute);max-width:70ch;margin:10px 0 0}
+.toggles{display:flex;flex-wrap:wrap;gap:0 22px;margin:14px 0 10px}
+label.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--ox);margin:0}
+.grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.picker{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.picker .lbl{font-weight:700;font-size:15px;color:var(--mute)}
+.seg,.chips{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button{border-radius:99px;padding:0 14px}
+.chips button[aria-pressed=true]{background:var(--hc2);border-color:var(--hc2);color:#fff}
+.chips button[aria-pressed=false]{color:var(--mute);border-style:dashed}
+.kd{color:var(--hc3);font-weight:700}
+.en{color:light-dark(#a86a00,#ffc83d)}
+#basics.noen .enx{display:none}
+.kp{color:var(--hc4);font-weight:700}
+.na{margin:8px 0 4px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--na);background:color-mix(in srgb,var(--na) 9%,transparent)}
+.nachip{display:inline-block;background:var(--na);color:#fff;font-weight:700;font-size:14px;padding:3px 11px;border-radius:99px}
+.na span.t{font-size:14px;margin-left:8px}
+.nuc{width:100%;max-width:330px;display:block;margin:6px auto 0;height:auto}
+.dtools{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin:18px 0 14px}
+.lbl{margin:0 0 8px;font-weight:700;font-size:15px;color:var(--mute)}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;height:auto;border-radius:12px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.tile svg{width:100%;max-width:110px;height:auto;pointer-events:none}
+.tile span{font-size:14px;pointer-events:none}
+.tile.ghost{position:fixed;z-index:50;width:120px;transform:translate(-50%,-50%) rotate(-4deg);pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.2);background:var(--bg);opacity:.95}
+.pairs{display:grid;gap:8px}
+.pairs button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;text-align:left;padding:8px 12px;font-weight:400}
+.pairs button[aria-pressed=true]{border-color:var(--hc3);box-shadow:inset 0 0 0 1.5px var(--hc3)}
+.pairs b{color:var(--hc3)}
+.cm{font-size:12px;font-weight:700;color:#fff;background:#2e8a14;border-radius:99px;padding:2px 8px}
+.pt{color:var(--mute);font-size:15px}
+.work.over{outline:3px dashed var(--hc3);outline-offset:3px}
+.work[data-side=l] .anim{background:linear-gradient(90deg,color-mix(in srgb,var(--hc3) 14%,var(--stagebg)) 50%,var(--stagebg) 50%)}
+.work[data-side=r] .anim{background:linear-gradient(90deg,var(--stagebg) 50%,color-mix(in srgb,var(--hc3) 14%,var(--stagebg)) 50%)}
+.wbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.slots{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slot{display:flex;align-items:center;gap:6px;min-height:56px;min-width:150px;padding:4px 6px 4px 8px;border:1.5px dashed var(--line);border-radius:12px}
+.slot.full{border-style:solid;background:var(--panel)}
+.slot svg{width:84px;height:auto}
+.slot .ph{font-size:14px;color:var(--mute);padding:0 6px}
+.slot .x{min-height:36px;min-width:36px;padding:0;border-radius:50%;font-size:20px;line-height:1}
+.plus{font-size:22px;font-weight:700;color:var(--mute)}
+.wbtn{display:flex;gap:8px}
+.res{font-size:15px;padding:6px 12px;border-radius:99px}
+.res:empty{display:none}
+.res.yes{background:light-dark(#e3f5dc,#1d3315);color:light-dark(#1f6b0c,#9be27a)}
+.res.less{background:light-dark(#fff1d6,#3a2c10);color:light-dark(#8a5300,#ffc46b)}
+.res.no{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.vseg{margin-left:auto}
+@media(max-width:800px){.dtools{grid-template-columns:minmax(0,1fr)}.vseg{margin-left:0}}
+@media(max-width:480px){.pal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pbox{position:relative}
+.inset{position:absolute;top:10px;right:10px;width:250px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08);z-index:2}
+.inset svg{display:block;width:100%;height:auto}
+.grip{position:absolute;left:0;bottom:0;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:0 0 0 12px;background:linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 6px,var(--mute) 6px 8px,transparent 8px 12px,var(--mute) 12px 14px,transparent 14px);background:none;cursor:nesw-resize;touch-action:none}
+.grip::before{content:"";position:absolute;left:5px;bottom:5px;width:12px;height:12px;border-left:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);border-bottom-left-radius:3px}
+.grip:hover::before{border-color:var(--ink)}
+@media(max-width:700px){.grip{display:none}}
+@media(max-width:700px){.inset{position:static;width:min(320px,calc(100% - 20px));margin:10px auto}}
+.inset{cursor:zoom-in}
+.inset:hover{border-color:var(--hc4)}
+.inset:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+.modal{position:fixed;inset:0;background:rgba(8,10,14,.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);color:var(--ink);border-radius:16px;width:min(980px,100%);max-height:calc(100% - 16px);overflow:auto;padding:16px 18px;border:1px solid var(--line)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.mhead h3{color:var(--hc4);font-size:22px}
+#pmsvg{display:block;width:100%;min-width:520px;height:auto;background:var(--stagebg);border-radius:12px}
+#pmcap{margin:12px 0 0;max-width:75ch}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;display:flex;flex-direction:column}
+.card svg{width:100%;height:auto;display:block;margin:4px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.tag{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.card p{margin:4px 0 0;font-size:15px}
+svg{fill:var(--ink)}
+svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.anim{background:var(--stagebg)}
+#basics h2,.eqs3 .c1{color:var(--hc1)}
+#mono h2,#mono .card h3{color:var(--hc2)}
+#di h2{color:var(--hc3)}
+#poly h2,#ptitle{color:var(--hc4)}
+#energy h2{color:var(--hc5)}
+#carbon h2,#carbon .cards3 h3{color:var(--hc0)}
+#gprop h2,#gprop .cards3 h3{color:var(--hc6)}
+#glyco h2,#glyco .cards3 h3{color:var(--hc7)}
+#glyco svg.gp{display:block;width:100%;height:auto}
+#gprop svg.gp{display:block;width:100%;height:auto}
+.cwork{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch}
+.apal{display:flex;flex-direction:column;gap:8px;padding:12px 10px;border-right:1px solid var(--line);background:var(--bg)}
+.apal .abtn{justify-content:flex-start;width:100%}
+#csvgw{display:block}
+@media(max-width:700px){#csvgw #cbsvg{aspect-ratio:auto;height:min(62vh,540px)}.apal{padding:8px 6px;gap:6px}.apal .abtn{flex-direction:column;gap:2px;padding:4px;min-height:0;border-radius:14px;font-size:12px}.apal .abtn .nm{display:none}.apal .lbl2{font-size:12px;text-align:center}}
+.abtn{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.abtn .ad,.aghost{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;border:1.5px solid var(--ink)}
+.abtn small{font-weight:400;color:var(--mute)}
+.aghost.c{border:3px solid var(--neon)}
+.aghost{position:fixed;z-index:60;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.ctl .lbl2{font-weight:700;color:var(--mute)}
+.zoomr{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);min-height:44px}.zoomr input{width:min(200px,40vw)}.zoomr b{color:var(--ink);min-width:3.2em}
+#csvgw{touch-action:none}
+#cbsvg{display:block;width:100%;height:auto;aspect-ratio:760/420;touch-action:none;user-select:none;-webkit-user-select:none}
+#cbsvg .atom{cursor:grab}#cbsvg .bh{cursor:pointer}
+.cstat{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg);align-items:baseline}
+.cstat b.f{font:700 22px/1 Lexend,system-ui,sans-serif}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:16px;margin-top:16px}
+.cards3 .stage{padding:16px 18px}.cards3 h3{margin:0 0 8px}.cards3 p{margin:6px 0 0}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.cmp>div{background:var(--stagebg)}
+.cmp svg,#echart{display:block;width:100%;height:auto}
+.chartbox{background:var(--stagebg);border-top:1px solid var(--line);padding:4px 8px}
+.ecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:16px}
+.ecards .stage{padding:16px 18px}.ecards h3{margin:0 0 6px}.ecards p{margin:6px 0 0}
+.ecards .k1{color:var(--en)}.ecards .k2{color:var(--gy)}.ecards .k3{color:var(--st)}
+.etab{width:100%;border-collapse:collapse;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.etab th,.etab td{text-align:left;padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+.etab thead th{border-top:0;background:var(--bg)}
+.etab .cs{color:var(--st)}.etab .cg{color:var(--gy)}
+@media (max-width:700px){.cmp{grid-template-columns:1fr}}
+.eqs3 .c2{color:var(--w)}
+.eqs3 .c3{color:var(--hc3)}
+.eqs3 dt{color:var(--hc3)}
+.mini{display:block;width:100%;max-width:340px;height:auto;margin:6px auto 4px}
+svg .o{fill:var(--ox);font-weight:700}
+svg .hh{fill:var(--mute)}
+svg .bd{stroke:var(--ink);stroke-linecap:round;fill:none}
+svg .cn{fill:var(--num);font-size:12px;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--ox);border-color:var(--ox);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.scroll{overflow-x:auto}
+#dsvg{display:block;width:100%;min-width:560px;height:auto}
+#psvg{display:block;margin:0 auto}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg)}
+input[type=range]{flex:1 1 220px;accent-color:var(--ox);height:44px;margin:0}
+.rl{font-weight:700;white-space:nowrap}
+.cap{margin:0;padding:14px 16px;min-height:3.4em;border-top:1px solid var(--line)}
+.eqs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.eq{font-size:18px;font-weight:700;margin:0}
+.eq small{display:block;font-size:15px;font-weight:400;color:var(--mute);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.stats div{background:var(--bg);padding:10px 16px}
+.stats b{display:block;font:700 clamp(24px,3vw,30px)/1.1 Lexend,system-ui,sans-serif}
+.stats span{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.cellbox{padding:16px}
+.badge{display:inline-block;font-weight:700;padding:4px 12px;border-radius:99px;color:#fff;background:var(--wall)}
+.badge.an{background:var(--ox)}
+#csvg{width:100%;height:auto;display:block;margin-top:10px}
+.facts{margin:0;padding:16px 18px;display:grid;gap:10px}
+.facts dt{font-weight:700}
+.facts dd{margin:0;color:var(--ink)}
+.al{color:var(--a);font-weight:700}.be{color:var(--b);font-weight:700}.wa{color:var(--w);font-weight:700}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+@keyframes pulse{50%{opacity:.25}}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:900px){.grid6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.modebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.chip{font:700 18px/1 Lexend,system-ui,sans-serif;padding:9px 14px;border-radius:99px;background:var(--ink);color:var(--bg);white-space:nowrap}
+.chip.hy{background:var(--w);color:#fff}
+#bsvg{display:block;width:100%;min-width:560px;height:auto}
+.eqs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.eqs3 .stage{padding:16px 18px}
+.eqs3 h3{margin-bottom:8px}
+.eqs3 p{margin:6px 0 0}
+.eqs3 .eq{font-size:17px}
+.eqs3 dl{margin:0;display:grid;gap:8px}.eqs3 dt{font-weight:700}.eqs3 dd{margin:0}
+@media(max-width:900px){.eqs3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.eqs3 .terms{grid-column:1/-1}}
+@media(max-width:600px){.eqs3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid6,.two,.eqs{grid-template-columns:minmax(0,1fr)}}
+.grid6[data-n="1"]{grid-template-columns:minmax(0,1fr);max-width:760px;margin-inline:auto}
+.grid6[data-n="2"],.grid6[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid6[data-n="1"] .card p,.grid6[data-n="2"] .card p{font-size:17px}
+.grid6[data-n="1"] h3,.grid6[data-n="2"] h3{font-size:24px}
+@media(max-width:600px){.grid6[data-n]{grid-template-columns:minmax(0,1fr)}}
+.xlink{margin:10px 0 0!important}.xlink a{display:inline-block;color:#fff;font-weight:700;border:1.5px solid rgba(255,255,255,.7);border-radius:10px;padding:8px 14px;text-decoration:none}.xlink a:hover{background:rgba(255,255,255,.15)}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1>Carbohydrate visualizer</h1>
+<p>How condensation and hydrolysis make and break bonds, the ring structures of the key sugars, the condensation reactions that join them, and the polysaccharides cells build from glucose. Drag the sliders to run each reaction forwards or backwards.</p>
+<p class="xlink"><span style="font-weight:700;margin-right:4px">Companion pages:</span><a href="lipids.html">Lipid visualizer →</a> <a href="proteins.html">Protein visualizer →</a><a href="water.html">Water visualizer →</a></p>
+<div class="legend"><span><i style="background:#ff4d63"></i>Oxygen</span><span><i style="background:#ffab52"></i>α-glucose / α link</span><span><i style="background:#c39bff"></i>β-glucose / β link</span><span><i style="background:#66b4ff"></i>Water (H₂O)</span></div>
+</div></header>
+<nav aria-label="Sections"><div class="wrap"><a href="#carbon">1 · Carbon Bonding</a><a href="#gprop">2 · Glucose Properties</a><a href="#basics">3 · Condensation &amp; Hydrolysis</a><a href="#mono">4 · Monosaccharides</a><a href="#di">5 · Disaccharides</a><a href="#poly">6 · Polysaccharides</a><a href="#energy">7 · Energy Release</a><a href="#glyco">8 · Glycoproteins</a></div></nav>
+
+<section class="band" id="carbon"><div class="wrap">
+<h2>Carbon bonding: building organic molecules</h2>
+<p class="lede">Carbon has <b>4 valence electrons</b>, so each carbon atom can form <b>4 covalent bonds</b>. That lets carbon join to other carbons in chains, branches and rings, and to hydrogen, oxygen, nitrogen, phosphorus and sulfur. The small dots around each atom show how many more bonds it can still make.</p>
+<div class="stage">
+
+<div class="modebar"><span class="lbl2">Bond type</span><div class="seg" id="cbond" role="group" aria-label="Bond type"><button data-o="1" aria-pressed="true">Single —</button><button data-o="2" aria-pressed="false">Double =</button><button data-o="3" aria-pressed="false">Triple ≡</button><button data-o="0" aria-pressed="false">Erase bond</button></div><span class="lbl2">Drag an atom to</span><div class="seg" id="cam" role="group" aria-label="What dragging an atom does"><button data-m="move" aria-pressed="true">Move its molecule</button><button data-m="bend" aria-pressed="false">Bend it</button><button data-m="pull" aria-pressed="false">Pull it off</button></div><label class="ck" style="margin-left:auto"><input type="checkbox" id="cdots" checked>Show bonding dots</label></div>
+<div class="modebar"><label class="zoomr">Zoom <input type="range" id="czoom" min="35" max="250" step="1" value="100" aria-label="Zoom level"><b id="czlab">100%</b></label><button id="czfit">Fit all</button><button id="csall">Select all</button><button id="cdel">Delete selected</button><button id="cclear">Clear</button></div>
+<div class="cwork"><div class="apal" id="apal" role="group" aria-label="Atoms: drag into the work area, or click to add"></div><div class="anim" id="csvgw"><svg id="cbsvg" viewBox="0 0 760 420" role="img" aria-label="Molecule work area"></svg></div></div>
+<div class="cstat" id="cstat"></div>
+<div class="ctl"><span class="lbl2">Build</span><label class="ck">Chain of <select id="clen" aria-label="Chain length"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select> C</label><button id="cchain">Add chain</button><button id="cring6">Ring: 6 C</button><button id="cringO">Ring: 5 C + O (like glucose)</button><button id="cfill">Fill with H</button></div>
+<div class="ctl"><span class="lbl2">Examples</span><button data-ex="methane">Methane CH₄</button><button data-ex="ethene">Ethene (C=C)</button><button data-ex="co2">Carbon dioxide</button><button data-ex="ethanol">Ethanol</button><button data-ex="glycine">Glycine (amino acid)</button></div>
+<p class="cap" id="ccap"></p>
+</div>
+<div class="cards3">
+
+<div class="stage"><h3>Why carbon?</h3><p>With 4 bonds, carbon can link to up to four other atoms at once. Carbon atoms join to each other to make long <b>chains</b>, <b>branched</b> chains and <b>rings</b>, and can share two electron pairs to make a <b>double bond</b>.</p><p>This makes carbon the backbone of all the big molecules of life: carbohydrates, lipids, proteins and nucleic acids.</p></div>
+
+</div>
+</div></section>
+
+<section class="band" id="gprop"><div class="wrap">
+<h2>Glucose properties: soluble, transportable, stable</h2>
+<p class="lede">Glucose is the main fuel for respiration. Three properties make it ideal for carrying energy around a living thing, and one of them explains why cells don’t store it as free glucose.</p>
+<div class="tabs" id="gtabs" role="group" aria-label="Property"><button data-g="sol" aria-pressed="true">1 · Solubility</button><button data-g="tr" aria-pressed="false">2 · Transport</button><button data-g="st" aria-pressed="false">3 · Stability &amp; storage</button></div>
+<div class="stage">
+<div class="modebar" id="gbar"></div>
+<div class="anim"><svg class="gp" id="gsvg" viewBox="0 0 760 380" role="img" aria-label="Glucose property animation"></svg></div>
+<div class="ctl" id="gctl"></div>
+<p class="cap" id="gcap"></p>
+</div>
+<div class="cards3" id="gcards"></div>
+</div></section>
+
+<section class="band" id="basics"><div class="wrap">
+<h2>Condensation and hydrolysis: making and breaking bonds</h2>
+<p class="lede">Large carbohydrates are built from small repeating units. Each circle below is a generic monomer with an –OH on one side and an H on the other. Drag the slider right to join six monomers into a polymer; drag it left to split them apart again.</p>
+<div class="stage">
+<div class="modebar"><span class="chip" id="bmode">Condensation</span><span id="bmodetxt"></span><label class="ck" style="margin-left:auto"><input type="checkbox" id="tEn" checked>Show energy</label></div>
+<div class="scroll anim"><svg id="bsvg" viewBox="0 0 760 300" role="img" aria-label="Monomers joining into a polymer"></svg></div>
+<div class="ctl"><button class="go" id="bplayf">Play condensation</button><button id="bplayb">Play hydrolysis</button><button id="bback" aria-label="Previous bond">◀ Step</button><button id="bfwd" aria-label="Next bond">Step ▶</button><input type="range" id="bslider" min="0" max="5000" value="0" aria-label="Bonds formed"><span class="rl" id="bpct">0 of 5 bonds</span></div>
+<p class="cap" id="bcap"></p>
+</div>
+<div class="eqs3">
+<div class="stage"><h3 class="c1">Condensation</h3><svg class="mini" id="miniC" viewBox="0 0 300 166" role="img" aria-label="Two monomers join and release a water molecule"></svg><p class="eq">monomer + monomer → polymer + water</p><p><b>Makes</b> a covalent bond and <span class="wa">removes one water molecule</span> per bond: the –OH from one monomer and the H from the other leave together as H₂O.</p><p class="enx"><b class="en">Energy is absorbed</b>: building bonds needs an energy input, supplied in cells by ATP.</p><p class="note">Builds disaccharides and polysaccharides (sections 3 and 4).</p></div>
+<div class="stage"><h3 class="c2">Hydrolysis</h3><svg class="mini" id="miniH" viewBox="0 0 300 166" role="img" aria-label="A water molecule splits a bond, freeing two monomers"></svg><p class="eq">polymer + water → monomers</p><p><b>Breaks</b> a covalent bond by <span class="wa">adding one water molecule</span> per bond: the water splits, giving H to one monomer and –OH to the other.</p><p class="enx"><b class="en">Energy is released</b> when the bond breaks.</p><p class="note">Happens in digestion, for example when amylase breaks down starch.</p></div>
+<div class="stage terms"><h3 class="c3">Key terms</h3><dl><div><dt>Monomer</dt><dd>A small single unit that can join to others, such as glucose.</dd></div><div><dt>Polymer</dt><dd>A large molecule made of many monomers joined in a chain, such as starch.</dd></div><div><dt>Covalent bond</dt><dd>A strong bond in which atoms share electrons. Between sugars it is called a glycosidic bond.</dd></div></dl></div>
+</div>
+</div></section>
+
+<section class="band" id="mono"><div class="wrap">
+<h2>Monosaccharides: single sugar units</h2>
+<p class="lede">Haworth projections: the thick edge of each ring faces you, and groups point above or below the ring. Carbon numbers are in blue; the highlighted group is what sets each sugar apart.</p>
+<div class="toggles">
+<label class="ck"><input type="checkbox" id="tNum" checked>Carbon numbers</label>
+<label class="ck"><input type="checkbox" id="tH" checked>Hydrogen atoms</label>
+<label class="ck"><input type="checkbox" id="tOH" checked>Hydroxyl (–OH) groups</label>
+<label class="ck"><input type="checkbox" id="tHl" checked>Highlight key difference</label>
+</div>
+<div class="picker"><span class="lbl">Show</span><div class="seg" id="mseg" role="group" aria-label="Show a group of sugars"><button data-g="all">All six</button><button data-g="hex">Hexoses (6 carbons)</button><button data-g="pent">Pentoses (5 carbons)</button></div><span class="lbl">Sugars</span><div class="chips" id="mchips" role="group" aria-label="Turn individual sugars on or off"></div></div>
+<div class="grid6" id="monos"></div>
+</div></section>
+
+<section class="band" id="di"><div class="wrap">
+<h2>Disaccharides: two units joined by condensation</h2>
+<p class="lede">An –OH from one sugar and an H from the other leave as a water molecule, and the oxygen left behind bridges the rings as a glycosidic bond. Pick any two monosaccharides to see them join; drag the slider back to see hydrolysis.</p>
+<div class="dtools">
+<div><p class="lbl">Monosaccharides: click or drag into the work area</p><div class="pal" id="dpal"></div></div>
+<div><p class="lbl">Common pairs in living things</p><div class="pairs" id="dpairs" role="group" aria-label="Common disaccharides"></div></div>
+</div>
+<div class="stage work" id="dwork">
+<div class="wbar"><div class="slots" id="dslots"></div><div class="wbtn"><button id="dswap">Swap order</button><button id="dclear">Clear</button></div><span class="res" id="dresult" aria-live="polite"></span>
+<div class="seg vseg" id="dview" role="group" aria-label="Drawing style"><button data-v="mol" aria-pressed="true">Molecular diagram</button><button data-v="simple" aria-pressed="false">Simple shapes</button></div></div>
+<div class="scroll anim"><svg id="dsvg" viewBox="0 0 720 352" role="img" aria-label="Condensation reaction animation"></svg></div>
+<div class="ctl"><button class="go" id="dplay">Play</button><button id="dback" aria-label="Previous step">◀ Step</button><button id="dfwd" aria-label="Next step">Step ▶</button><input type="range" id="dslider" min="0" max="1000" value="0" aria-label="Reaction progress"><span class="rl" id="dpct">0%</span></div>
+<p class="cap" id="dcap"></p>
+</div>
+<div class="eqs"><p class="eq" id="deq"></p><p id="dnote"></p></div>
+</div></section>
+
+<section class="band" id="poly"><div class="wrap">
+<h2>Polysaccharides: glucose chains built one unit at a time</h2>
+<p class="lede">Each glucose added forms one glycosidic bond and releases one water molecule. Real molecules hold hundreds to thousands of units; these short pieces show the pattern, with branches drawn closer together than in life.</p>
+<div class="tabs" id="ptabs" role="group" aria-label="Polysaccharide"></div>
+<div class="stage">
+<div class="pbox" id="pbox"><div class="scroll anim" id="pwrap"><svg id="psvg" role="img" aria-label="Polysaccharide chain"></svg></div><div class="inset" id="pinbox" role="button" tabindex="0" aria-label="Open the larger full structure" title="Click to see the larger structure"><button class="grip" id="pgrip" aria-label="Resize larger-structure window (drag, or use arrow keys)" title="Drag to resize"></button><svg id="pinset" viewBox="0 0 240 192" role="img" aria-label="Larger structure being built"></svg></div></div>
+<div class="ctl"><button class="go" id="padd">Add glucose</button><button id="prem">Hydrolyse one</button><button id="pauto">Auto-build</button><button id="preset">Reset</button><input type="range" id="pslider" min="1" max="12" value="1" aria-label="Glucose units"><span class="rl" id="pcount">1</span></div>
+<div class="stats" id="pstats"></div>
+<p class="cap" id="plog"></p>
+</div>
+<div class="modal" id="pmodal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="pmt"><div class="mhead"><h3 id="pmt"></h3><button id="pmclose">Close</button></div><div class="scroll"><svg id="pmsvg" viewBox="0 0 800 480" role="img" aria-label="Larger full structure"></svg></div><p id="pmcap"></p></div></div>
+<div class="two">
+<div class="stage cellbox"><span class="badge" id="cbadge">Plant cell</span><svg id="csvg" viewBox="0 0 560 300" role="img" aria-label="Cell where this polysaccharide is found"></svg><p class="note" id="cwhere"></p></div>
+<div class="stage"><h3 style="padding:16px 18px 0" id="ptitle"></h3><dl class="facts" id="pfacts"></dl></div>
+</div>
+</div></section>
+
+<section class="band" id="energy"><div class="wrap">
+<h2>Energy release: starch vs glycogen</h2>
+<p class="lede">Both molecules below hold about the same number of α-glucose units. Enzymes can only remove glucose from the <b>ends</b> of chains, one unit at a time, by hydrolysis. Press Play (or drag the slider) to see which one releases its glucose faster.</p>
+<div class="stage">
+<div class="cmp"><div><svg id="esS" viewBox="0 0 400 330" role="img" aria-label="Starch (amylopectin) being broken down from its chain ends"></svg></div><div><svg id="esG" viewBox="0 0 400 330" role="img" aria-label="Glycogen being broken down from its chain ends"></svg></div></div>
+<div class="ctl"><button class="go" id="eplay">Play</button><button id="eback" aria-label="Previous step">◀ Step</button><button id="efwd" aria-label="Next step">Step ▶</button><button id="ereset">Reset</button><input type="range" id="eslider" min="0" max="1000" value="0" aria-label="Time"><span class="rl" id="etime">Time 0</span></div>
+<div class="chartbox"><svg id="echart" viewBox="0 0 760 270" role="img" aria-label="Graph of glucose released over time for starch and glycogen"></svg></div>
+<p class="cap" id="ecap"></p>
+</div>
+<div class="ecards">
+<div class="stage"><h3 class="k1">More ends = faster release</h3><p>Each branch adds another chain end. Enzymes work at every end at the same time, so a molecule with more ends releases more glucose per second.</p></div>
+<div class="stage"><h3 class="k2">Glycogen: animals</h3><p>Branches every 8–12 glucose give glycogen many ends, so glucose can be released very quickly. Animals move and are more active, so liver and muscle cells need glucose that is readily available for respiration, for example during exercise.</p></div>
+<div class="stage"><h3 class="k3">Starch: plants</h3><p>Amylopectin branches only every 24–30 glucose, and amylose is not branched at all (one end). With fewer ends, glucose is released more slowly. Plants do not move around, so a steady release is enough, for example overnight or in a germinating seed.</p></div>
+</div>
+<table class="etab"><thead><tr><th scope="col"></th><th scope="col" class="cs">Starch (amylopectin)</th><th scope="col" class="cg">Glycogen</th></tr></thead><tbody>
+<tr><th scope="row">Found in</th><td>Plant cells</td><td>Animal cells (liver, muscle)</td></tr>
+<tr><th scope="row">Branching</th><td>Less: every 24–30 glucose</td><td>More: every 8–12 glucose</td></tr>
+<tr><th scope="row">Chain ends</th><td>Fewer</td><td>Many more</td></tr>
+<tr><th scope="row">Glucose release</th><td>Slower, steady</td><td>Fast, readily available</td></tr>
+<tr><th scope="row">Suits</th><td>A plant that stays in one place</td><td>An active animal that moves</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="glyco"><div class="wrap">
+<h2>Glycoproteins: cell-to-cell recognition</h2>
+<p class="lede">A glycoprotein is a protein in the cell membrane with a short carbohydrate chain attached. The chains stick out from the cell surface and act like ID tags, letting cells recognise each other. They decide your ABO blood group and let your immune system tell your own cells (self) from foreign ones (non-self).</p>
+<div class="tabs" id="ytabs" role="group" aria-label="Topic"><button data-y="what" aria-pressed="true">1 · What is a glycoprotein?</button><button data-y="abo" aria-pressed="false">2 · ABO blood groups</button><button data-y="self" aria-pressed="false">3 · Self vs non-self</button></div>
+<div class="stage">
+<div class="modebar" id="ybar"></div>
+<div class="anim"><svg class="gp" id="ysvg" viewBox="0 0 760 380" role="img" aria-label="Glycoprotein animation"></svg></div>
+<div class="ctl" id="yctl"></div>
+<p class="cap" id="ycap"></p>
+</div>
+<div class="cards3" id="ycards"></div>
+</div></section>
+
+
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const e=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const L2=(p,q,t)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)];
+const f1=n=>Math.round(n*10)/10;
+const toward=(p,q,dist)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1;return[p[0]+dx/l*dist,p[1]+dy/l*dist]};
+const ln=(a,b,w,cls='bd',extra='')=>`<line class="${cls}" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke-width="${w}" ${extra}/>`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Haworth drawing ---------- */
+const POS={p:{O:[30,-22],r:[62,0],fr:[34,24],fl:[-34,24],l:[-62,0],bl:[-30,-22]},f:{O:[0,-26],r:[54,-4],fr:[32,24],fl:[-32,24],l:[-54,-4]}};
+const ORD={p:['O','r','fr','fl','l','bl'],f:['O','r','fr','fl','l']};
+const M={
+aglc:{ring:'p',c:{r:1,fr:2,fl:3,l:4,bl:5},s:{r:['H','OH'],fr:['H','OH'],fl:['OH','H'],l:['H','OH'],bl:['CH2OH6',null]}},
+bglc:{ring:'p',c:{r:1,fr:2,fl:3,l:4,bl:5},s:{r:['OH','H'],fr:['H','OH'],fl:['OH','H'],l:['H','OH'],bl:['CH2OH6',null]}},
+fru:{ring:'f',c:{r:2,fr:3,fl:4,l:5},s:{r:['OH','CH2OH1'],fr:['OH','H'],fl:['H','OH'],l:['CH2OH6',null]}},
+gal:{ring:'p',c:{r:1,fr:2,fl:3,l:4,bl:5},s:{r:['OH','H'],fr:['H','OH'],fl:['OH','H'],l:['OH','H'],bl:['CH2OH6',null]}},
+rib:{ring:'f',c:{r:1,fr:2,fl:3,l:4},s:{r:['OH','H'],fr:['H','OH'],fl:['H','OH'],l:['CH2OH5',null]}},
+dri:{ring:'f',c:{r:1,fr:2,fl:3,l:4},s:{r:['OH','H'],fr:['H','H'],fl:['H','OH'],l:['CH2OH5',null]}}
+};
+function geo(m,t){const P={},S={};for(const k of ORD[m.ring]){let[x,y]=POS[m.ring][k];if(t!='n')y=-y;if(t=='r'||t=='h')x=-x;P[k]=[x,y];if(m.s[k]){const[u,d]=m.s[k];S[k]=(t=='v'||t=='r')?[d,u]:[u,d]}}return{P,S}}
+const subLen=(y,dir)=>Math.abs(y)<8?24:((y>0)==(dir<0)?14:24);
+function lab(txt,x,pl){
+ if(pl)return txt=='OH'?(x<0?'HO':'OH'):txt=='H'?'H':(x<-40?'HOCH₂':'CH₂OH');
+ if(txt=='OH')return x<0?'H<tspan class="o">O</tspan>':'<tspan class="o">O</tspan>H';
+ if(txt=='H')return 'H';
+ return x<-40?'H<tspan class="o">O</tspan>CH₂':'CH₂<tspan class="o">O</tspan>H';
+}
+function hw(m,o){
+ const t=o.t||'n',{P,S}=geo(m,t),ord=ORD[m.ring],sk=o.skip||[],hl=o.hl||'';let s='';
+ if(hl=='ring')s+=`<polygon points="${ord.map(k=>P[k].join(',')).join(' ')}" fill="var(--hl)"/>`;
+ ord.forEach((k,i)=>{const k2=ord[(i+1)%ord.length];let a=P[k],b=P[k2];const dep=e(((a[1]+b[1])/2+26)/52);
+  const a2=k=='O'?toward(a,b,10):a,b2=k2=='O'?toward(b,a,10):b;s+=ln(a2,b2,f1(1.6+5.4*dep))});
+ s+=`<text class="o" x="${P.O[0]}" y="${P.O[1]}" text-anchor="middle" dominant-baseline="central" font-size="17">O</text>`;
+ for(const k in S){const[x,y]=P[k];S[k].forEach((txt,j)=>{
+  if(!txt)return;const dir=j?1:-1,key=k+(j?'d':'u');if(sk.includes(key))return;
+  if(txt=='H'&&!o.h&&hl!=key)return;
+  if(txt=='OH'&&o.noOH)return;
+  const sg=x>0?1:-1,dg=m.ring=='f'&&Math.abs(x)>40&&txt.startsWith('CH2OH')&&((S[k][0]&&S[k][1])||y>0),L=subLen(y,dir)*(dg&&o.dl?o.dl:1),ly=y+dir*(L+9),lx=dg?x+sg*32:x;
+  if(hl==key)s+=`<circle cx="${lx}" cy="${ly}" r="15" fill="var(--hl)"/>`;
+  s+=ln([x,y],[dg?x+sg*10:x,y+dir*L],1.6);
+  s+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="${txt=='H'?13:15}" ${txt=='H'?'class="hh"':''}>${lab(txt,dg?sg:x,o.plain)}</text>`;
+  if(o.nums&&txt.startsWith('CH2OH')&&!(dg&&o.ndn))s+=`<text class="cn" x="${dg?lx:x-30}" y="${dg?ly+dir*16:ly}" text-anchor="middle" dominant-baseline="central">${txt.slice(5)}</text>`;
+ })}
+ if(o.nums)for(const k in m.c){const[x,y]=P[k];s+=`<text class="cn" x="${x+(x>0?11:-11)}" y="${y+(y>8?14:y<-8?-8:16)}" text-anchor="middle" dominant-baseline="central">${m.c[k]}</text>`}
+ return s;
+}
+const opt=()=>({nums:$('#tNum').checked,h:$('#tH').checked});
+
+/* ---------- 1. Monosaccharides ---------- */
+const MONO=[
+{m:'aglc',g:'hex',n:'α-glucose',tags:['C₆H₁₂O₆','6-membered ring'],hl:'rd',p:'The –OH on <b>C1 points below</b> the ring. Monomer of starch (amylose and amylopectin) and glycogen; the main respiratory substrate.'},
+{m:'bglc',g:'hex',n:'β-glucose',tags:['C₆H₁₂O₆','6-membered ring'],hl:'ru',p:'The –OH on <b>C1 points above</b> the ring: the only difference from α-glucose. Monomer of cellulose.'},
+{m:'fru',g:'hex',n:'Fructose',tags:['C₆H₁₂O₆','5-membered ring'],hl:'ring',p:'Same formula as glucose but a <b>5-membered ring</b>, with C2 as the ring-closing carbon. Shown as β-fructose, the form found in sucrose. Fruit sugar.'},
+{m:'gal',g:'hex',n:'Galactose',tags:['C₆H₁₂O₆','6-membered ring'],hl:'lu',p:'Differs from glucose only at <b>C4, where the –OH points up</b>. Shown as β-galactose, the form found in lactose.'},
+{m:'rib',g:'pent',na:'RNA',n:'Ribose',tags:['C₅H₁₀O₅','5-membered ring'],hl:'frd',p:'Five-carbon sugar with an <b>–OH on C2</b>. Part of RNA nucleotides and of ATP.'},
+{m:'dri',g:'pent',na:'DNA',n:'Deoxyribose',tags:['C₅H₁₀O₄','5-membered ring'],hl:'frd',p:'"Deoxy" means one oxygen fewer: <b>C2 carries H instead of –OH</b>. Part of DNA nucleotides.'}
+];
+let mvis=new Set(MONO.map(q=>q.m));
+try{const v=JSON.parse(localStorage.getItem('carb-mvis'));if(Array.isArray(v))mvis=new Set(v.filter(k=>MONO.some(q=>q.m==k)))}catch(_){}
+$('#mchips').innerHTML=MONO.map(q=>`<button data-m="${q.m}">${q.n}</button>`).join('');
+const GROUPS={all:MONO.map(q=>q.m),hex:MONO.filter(q=>q.g=='hex').map(q=>q.m),pent:MONO.filter(q=>q.g=='pent').map(q=>q.m)};
+$('#mseg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;mvis=new Set(GROUPS[b.dataset.g]);drawMono()});
+$('#mchips').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.m;mvis.has(k)?mvis.delete(k):mvis.add(k);drawMono()});
+function drawMono(){const o=opt(),showHl=$('#tHl').checked,list=MONO.filter(q=>mvis.has(q.m));
+ try{localStorage.setItem('carb-mvis',JSON.stringify([...mvis]))}catch(_){}
+ $('#mchips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',mvis.has(b.dataset.m)));
+ $('#mseg').querySelectorAll('button').forEach(b=>{const g=GROUPS[b.dataset.g];b.setAttribute('aria-pressed',g.length==mvis.size&&g.every(k=>mvis.has(k)))});
+ const box=$('#monos');box.dataset.n=list.length;
+ if(!list.length){box.innerHTML='<p class="empty" style="grid-column:1/-1">No sugars selected. Pick one or more above.</p>';return}
+ box.innerHTML=list.map(q=>`<article class="card"><h3>${q.n}</h3><div class="tags">${q.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div><svg viewBox="-118 -74 236 150" role="img" aria-label="Haworth structure of ${q.n}">${hw(M[q.m],{...o,plain:true,noOH:!$('#tOH').checked,hl:showHl?q.hl:''})}</svg>${q.na?nucBox(q):''}<p>${q.p}</p></article>`).join('');
+}
+
+/* ---------- 2. Disaccharides ---------- */
+const posOf=(m,c)=>Object.keys(m.c).find(k=>m.c[k]==c);
+const SUG={
+aglc:{n:'α-glucose',sh:'α-Glc',an:'α',c:'a'},
+bglc:{n:'β-glucose',sh:'β-Glc',an:'β',c:'b'},
+gal:{n:'β-galactose',sh:'β-Gal',an:'β',c:'gal'},
+fru:{n:'β-fructose',sh:'β-Fru',an:'β',c:'fru'}};
+const isG=k=>k=='aglc'||k=='bglc';
+const COMMON={
+Maltose:{st:'yes',eq:'α-glucose + glucose → maltose + H₂O',note:'Malt sugar. Made when amylase digests starch, and found in germinating seeds. C1 of the α-glucose bonds to C4 of the second glucose, which can be α or β because its own C1 stays free.'},
+Sucrose:{st:'yes',eq:'α-glucose + β-fructose → sucrose + H₂O',note:'Table sugar, and the form in which plants carry carbohydrate in the phloem. C1 of glucose bonds to C2 of fructose; the fructose is drawn turned around so its C2 –OH faces the glucose.'},
+Lactose:{st:'yes',eq:'β-galactose + glucose → lactose + H₂O',note:'Milk sugar, digested by the enzyme lactase. Galactose\'s C1 –OH points up (β), so the glucose is drawn flipped over to bring its C4 –OH up to meet it.'},
+Cellobiose:{st:'less',eq:'β-glucose + β-glucose → cellobiose + H₂O',note:'Less common: it is not used as a food store, but it is made when cellulose is partly broken down. The β(1→4) bond is the same as in cellulose, which is why the second glucose is drawn flipped over.'}};
+function plan(x,y){
+ let A=x,B=y,name=null;
+ if(x=='aglc'&&isG(y))name='Maltose';else if(y=='aglc'&&isG(x)){A='aglc';B=x;name='Maltose'}
+ else if((x=='aglc'&&y=='fru')||(y=='aglc'&&x=='fru')){A='aglc';B='fru';name='Sucrose'}
+ else if(x=='gal'&&isG(y))name='Lactose';else if(y=='gal'&&isG(x)){A='gal';B=x;name='Lactose'}
+ else if(x=='bglc'&&y=='bglc')name='Cellobiose';
+ else if(A=='fru'&&B!='fru'){A=y;B=x}
+ const mir=x!==y&&A===y,At=mir?'r':'n';
+ const ma=M[A],mb=M[B],ac=A=='fru'?2:1,bc=B=='fru'?2:4,pa=posOf(ma,ac),pb=posOf(mb,bc),d=geo(ma,At).S[pa][0]=='OH'?-1:1;
+ const cand=mir?(B=='fru'?['n','v']:['r']):(B=='fru'?['r','h']:['n','v']);
+ const Bt=cand.find(t=>geo(mb,t).S[pb][d<0?0:1]=='OH')||cand[0],dB=geo(mb,Bt).S[pb][0]=='OH'?-1:1;
+ const tn=t=>t=='v'?' (flipped over)':t=='n'?'':' (turned around)';
+ const link=`${SUG[A].an}(${ac}→${bc})`,C=name?COMMON[name]:null;
+ return{A,B,At,Bt,mir,dB,ac,bc,d,name:name||`${SUG[A].n} + ${SUG[B].n} disaccharide`,st:C?C.st:'no',link:link+' glycosidic bond',col:SUG[A].an=='α'?'a':'b',
+  an:SUG[A].n+tn(At),bn:SUG[B].n+tn(Bt),
+  eq:C?C.eq:`${SUG[A].n} + ${SUG[B].n} → disaccharide + H₂O`,
+  note:C?C.note:`These two can be joined chemically by an ${link} bond, but cells do not commonly make or use this disaccharide. The common pairs are maltose, sucrose and lactose.`}
+}
+let slots=['aglc','aglc'],D=plan('aglc','aglc'),dp=0,dplay=null,dview='mol';
+const water=(x,y,k,op,up)=>`<g opacity="${f1(op*100)/100}" transform="translate(${f1(x)},${f1(y)}) scale(${k})"><circle cx="-13" cy="8" r="7" fill="#fff" stroke="#15181e" stroke-width="1.3"/><circle cx="13" cy="8" r="7" fill="#fff" stroke="#15181e" stroke-width="1.3"/><circle r="11" fill="var(--ox)"/><text y="${up?-22:32}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--w)">H₂O</text></g>`;
+const STOPS=[0,.3,.45,.72,1];
+function shape(key,t,nums){const m=M[key],{P}=geo(m,t),ord=ORD[m.ring],c=SUG[key].c;
+ let s=`<polygon points="${ord.map(k=>P[k].join(',')).join(' ')}" fill="var(--${c}t)" stroke="var(--${c})" stroke-width="3.5" stroke-linejoin="round"/><text x="0" y="2" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700">${SUG[key].sh}</text>`;
+ for(const k of (nums||[])){const[x,y]=P[k];s+=`<text class="cn" x="${x+(x>0?11:-11)}" y="${y+(y>8?14:y<-8?-8:16)}" text-anchor="middle" dominant-baseline="central">${m.c[k]}</text>`}
+ return s}
+function drawDi(){
+ const sv=$('#dsvg'),ready=slots[0]&&slots[1];
+ ['#dplay','#dback','#dfwd','#dslider'].forEach(id=>$(id).disabled=!ready);
+ if(!ready){const one=slots[0]||slots[1];let s0='';
+  if(one){const i=slots[0]?0:1,x=i?500:210,ox=i?210:500,o=opt(),k=1.3,cy=165;
+   s0=`<text x="${x}" y="58" text-anchor="middle" font-size="16" font-weight="700">${SUG[one].n}</text><g transform="translate(${x},${cy}) scale(${k})">${dview=='simple'?shape(one,'n'):hw(M[one],{...o,plain:true,t:'n'})}</g>`+
+    `<rect x="${ox-105}" y="${cy-80}" width="210" height="160" rx="16" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="7 6"/><text x="${ox}" y="${cy-8}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--mute)">Add a second</text><text x="${ox}" y="${cy+16}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--mute)">monosaccharide</text>`;
+  }else s0=`<text x="360" y="160" text-anchor="middle" font-size="20" font-weight="700" fill="var(--mute)">Add two monosaccharides to the work area</text><text x="360" y="192" text-anchor="middle" font-size="15" fill="var(--mute)">Click a sugar above, or drag it to the left or right side.</text>`;
+  sv.innerHTML=s0;
+  $('#dcap').textContent='The reaction plays as soon as two sugars are in the work area.';$('#dpct').textContent='';return}
+ const A=M[D.A],B=M[D.B],k=1.3,d=D.d,dB=D.dB,zz=d!=dB,cy=zz?165:d>0?118:208,p=dp,o=opt(),simple=dview=='simple',mir=D.mir;
+ const seg=(a,b)=>e((p-a)/(b-a));
+ const t1=seg(0,.3),t3=seg(.45,.72),t4=seg(.72,1);
+ const Lx=lerp(150,250,t1),Rx=lerp(600,495,t1),Ax=mir?Rx:Lx,Bx=mir?Lx:Rx,sA=mir?-1:1;
+ const pa=posOf(A,D.ac),pb=posOf(B,D.bc),ga=geo(A,D.At),gb=geo(B,D.Bt);
+ const av=[Ax+ga.P[pa][0]*k,cy+ga.P[pa][1]*k],bv=[Bx+gb.P[pb][0]*k,cy+gb.P[pb][1]*k];
+ const Ls=24*k,aEnd=[av[0],av[1]+d*Ls],aLab=[av[0],av[1]+d*(Ls+9*k)],bLab=[bv[0],bv[1]+dB*(Ls+9*k)];
+ const mx=((mir?495:250)+ga.P[pa][0]*k+(mir?250:495)+gb.P[pb][0]*k)/2,Mo=[mx,zz?cy:cy+d*44],W=[mx,cy+d*100],W2=[mx+90,cy+d*128];
+ const dA=simple?shape(D.A,D.At,[pa]):hw(A,{...o,plain:true,t:D.At,skip:[pa+(d>0?'d':'u')],dl:D.A=='fru'&&D.B=='fru'?2.1:1}),dBs=simple?shape(D.B,D.Bt,[pb]):hw(B,{...o,plain:true,t:D.Bt,skip:[pb+(dB>0?'d':'u')],ndn:D.A=='fru'&&D.B=='fru'});
+ let s=`<g transform="translate(${f1(Ax)},${cy}) scale(${k})">${dA}</g><g transform="translate(${f1(Bx)},${cy}) scale(${k})">${dBs}</g>`;
+ const halo=(p>=.3&&p<.72?seg(.3,.38):0)*(1-seg(.6,.72));
+ const Ag=L2(aLab,[W[0]-sA*8,W[1]],t3),Hb=L2([bLab[0]-sA*11*k,bLab[1]],[W[0]+sA*6,W[1]],t3),Op=L2(bLab,Mo,t4),fo=1-seg(.64,.72);
+ if(halo>0)s+=`<g opacity="${f1(halo*100)/100}"><circle cx="${f1(Ag[0]+sA*5*k)}" cy="${f1(Ag[1])}" r="${17*k}" fill="var(--hl)"/><circle cx="${f1(Hb[0])}" cy="${f1(Hb[1])}" r="${11*k}" fill="var(--hl)"/><text x="${f1(Ag[0]-sA*8)}" y="${f1(Ag[1]+d*58*k)}" text-anchor="${mir?'start':'end'}" dominant-baseline="central" font-size="14" font-weight="700">OH from C${D.ac}</text><text x="${f1(Hb[0]+sA*4)}" y="${f1(Hb[1]+dB*(zz?36:58)*k)}" text-anchor="${mir?'end':'start'}" dominant-baseline="central" font-size="14" font-weight="700">H from C${D.bc}</text></g>`;
+ const w16=f1(1.6*k);
+ if(zz){const SA=[av[0],av[1]+d*20],SB=[bv[0],bv[1]+dB*20],P1=L2(aEnd,SA,t4);
+  s+=ln(av,P1,w16);if(t4>0)s+=ln(P1,L2(P1,toward(Mo,SA,9*k),t4),w16);
+  s+=ln(bv,SB,w16)+ln(SB,toward(Op,SB,9*k),w16);
+ }else{s+=ln(av,L2(aEnd,toward(Mo,av,9*k),t4),w16);s+=ln(bv,toward(Op,bv,9*k),w16)}
+ s+=`<text x="${f1(Op[0])}" y="${f1(Op[1])}" text-anchor="middle" dominant-baseline="central" font-size="${15*k}">O</text>`;
+ if(fo>0)s+=`<g opacity="${f1(fo*100)/100}" font-size="${15*k}"><text x="${f1(Ag[0])}" y="${f1(Ag[1])}" text-anchor="middle" dominant-baseline="central">O</text><text x="${f1(Ag[0]+sA*11*k)}" y="${f1(Ag[1])}" text-anchor="middle" dominant-baseline="central">H</text><text x="${f1(Hb[0])}" y="${f1(Hb[1])}" text-anchor="middle" dominant-baseline="central">H</text></g>`;
+ const wo=seg(.62,.72);if(wo>0){const Wp=L2(W,W2,t4);s+=water(Wp[0],Wp[1],k,wo,d<0)}
+ const lo=seg(.85,1);if(lo>0)s+=`<text x="${f1(mx)}" y="${f1(zz?cy+d*50:Mo[1]+d*26)}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="var(--${D.col})" opacity="${f1(lo*100)/100}">${D.link.replace(' glycosidic bond','')}</text>`;
+ const ny=zz?(d>0?cy-128:cy+150):d>0?cy-98:cy+124,no=1-t4;
+ if(no>0)s+=`<g opacity="${f1(no*100)/100}" font-size="16" font-weight="700" text-anchor="middle"><text x="${f1(Ax)}" y="${ny}">${D.an}</text><text x="${f1(Bx)}" y="${ny}">${D.bn}</text></g>`;
+ if(t4>0)s+=`<text x="${f1(mx)}" y="${ny}" text-anchor="middle" font-size="22" font-weight="700" font-family="Lexend,system-ui,sans-serif" opacity="${f1(t4*100)/100}">${D.name.replace(' disaccharide','')}</text>`;
+ sv.innerHTML=s;
+ $('#dslider').value=Math.round(p*1000);$('#dpct').textContent=Math.round(p*100)+'%';
+ const nm=D.st=='no'?'This disaccharide':D.name;
+ $('#dcap').innerHTML=p<.3?`Two monomers, ${D.an} and ${D.bn}, move together. The groups that will react are on C${D.ac} and C${D.bc}.`:
+  p<.45?`The –OH on C${D.ac} of ${D.an} lines up with the –OH on C${D.bc} of ${D.bn}.`:
+  p<.72?`Condensation: the –OH from C${D.ac} and the H from C${D.bc}'s –OH join to form a water molecule.`:
+  p<1?`The <span class="wa">water is removed</span>, and the remaining oxygen bridges C${D.ac} and C${D.bc}.`:
+  `<b>${nm}</b> (C₁₂H₂₂O₁₁) formed, joined by an <span class="${D.col=='a'?'al':'be'}">${D.link}</span>. Drag back to see hydrolysis.`;
+}
+function stopDi(){if(dplay){cancelAnimationFrame(dplay);dplay=null}$('#dplay').textContent='Play'}
+function playDi(){
+ if(dplay){stopDi();return}
+ if(dp>=1)dp=0;if(reduce){dp=1;drawDi();return}
+ $('#dplay').textContent='Pause';let last=performance.now();
+ const tick=now=>{dp=Math.min(1,dp+(now-last)/5500);last=now;drawDi();if(dp<1)dplay=requestAnimationFrame(tick);else stopDi()};
+ dplay=requestAnimationFrame(tick)}
+const tileSVG=k=>`<svg viewBox="-72 -36 144 72" aria-hidden="true">${shape(k,'n')}</svg>`;
+function renderWork(autoplay){
+ stopDi();dp=0;const ready=slots[0]&&slots[1];if(ready)D=plan(slots[0],slots[1]);
+ $('#dslots').innerHTML=slots.map((k,i)=>`<div class="slot${k?' full':''}">${k?`${tileSVG(k)}<span>${SUG[k].n}</span><button class="x" data-i="${i}" aria-label="Remove ${SUG[k].n}">×</button>`:`<span class="ph">Sugar ${i+1}: drop or click</span>`}</div>`).join('<span class="plus">+</span>');
+ const r=$('#dresult');
+ if(!ready){r.className='res';r.innerHTML='';}
+ else r.className='res '+D.st,r.innerHTML=D.st=='yes'?`✓ Common in living things: <b>${D.name}</b>`:D.st=='less'?`Less common: <b>${D.name}</b>`:'Not a common biological disaccharide';
+ $('#dpairs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',ready&&D.name==b.dataset.n));
+ $('#deq').innerHTML=ready?`${D.eq}<small>C₆H₁₂O₆ + C₆H₁₂O₆ → C₁₂H₂₂O₁₁ + H₂O</small>`:'';$('#dnote').textContent=ready?D.note:'';
+ drawDi();if(ready&&autoplay)playDi();
+}
+function addSugar(k,side){if(side!=null)slots[side]=k;else if(!slots[0])slots[0]=k;else if(!slots[1])slots[1]=k;else slots[1]=k;renderWork(true)}
+$('#dpal').innerHTML=Object.keys(SUG).map(k=>`<button class="tile" data-s="${k}" aria-label="Add ${SUG[k].n} to the work area">${tileSVG(k)}<span>${SUG[k].n}</span></button>`).join('');
+const PAIRS=[['Maltose','aglc','aglc','α-glucose + glucose'],['Sucrose','aglc','fru','α-glucose + fructose'],['Lactose','gal','bglc','galactose + glucose']];
+$('#dpairs').innerHTML=PAIRS.map(([n,a,b,t])=>`<button data-n="${n}" data-a="${a}" data-b="${b}"><span class="cm">Common</span><b>${n}</b> <span class="pt">${t}</span></button>`).join('');
+$('#dpairs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;slots=[b.dataset.a,b.dataset.b];renderWork(true)});
+$('#dslots').addEventListener('click',ev=>{const b=ev.target.closest('.x');if(!b)return;slots[+b.dataset.i]=null;renderWork(false)});
+$('#dswap').addEventListener('click',()=>{slots=[slots[1],slots[0]];renderWork(true)});
+$('#dclear').addEventListener('click',()=>{slots=[null,null];renderWork(false)});
+$('#dview').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;dview=b.dataset.v;$('#dview').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));drawDi()});
+{ /* click or drag tiles into the work area */
+ const pal=$('#dpal'),work=$('#dwork');let dg=null;
+ const over=ev=>{const r=work.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom};
+ const side=ev=>{const r=work.getBoundingClientRect();return ev.clientX<r.left+r.width/2?0:1};
+ const end=()=>{if(dg&&dg.g)dg.g.remove();work.classList.remove('over');delete work.dataset.side;dg=null};
+ pal.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.tile');if(!b||ev.button>0)return;dg={k:b.dataset.s,x:ev.clientX,y:ev.clientY,b,g:null};b.setPointerCapture(ev.pointerId)});
+ pal.addEventListener('pointermove',ev=>{if(!dg)return;
+  if(!dg.g&&Math.hypot(ev.clientX-dg.x,ev.clientY-dg.y)>6){dg.g=dg.b.cloneNode(true);dg.g.className='tile ghost';document.body.append(dg.g)}
+  if(dg.g){dg.g.style.left=ev.clientX+'px';dg.g.style.top=ev.clientY+'px';const o2=over(ev);work.classList.toggle('over',o2);if(o2)work.dataset.side=side(ev)?'r':'l';else delete work.dataset.side}});
+ pal.addEventListener('pointerup',ev=>{if(!dg)return;const k=dg.k,moved=!!dg.g,hit=over(ev),sd=side(ev);end();if(!moved)addSugar(k);else if(hit)addSugar(k,sd)});
+ pal.addEventListener('pointercancel',end);
+ pal.addEventListener('click',ev=>{const b=ev.target.closest('.tile');if(b&&ev.detail===0)addSugar(b.dataset.s)});
+}
+$('#dslider').addEventListener('input',ev=>{stopDi();dp=ev.target.value/1000;drawDi()});
+$('#dplay').addEventListener('click',playDi);
+$('#dfwd').addEventListener('click',()=>{stopDi();dp=STOPS.find(x=>x>dp+.001)??1;drawDi()});
+$('#dback').addEventListener('click',()=>{stopDi();dp=[...STOPS].reverse().find(x=>x<dp-.001)??0;drawDi()});
+
+/* ---------- 3. Polysaccharides ---------- */
+const S=120,R=118;
+function build(fn){const u=[];let last=-1;
+ const main=(n,t,alt)=>{const ids=[];for(let i=0;i<n;i++){const idx=u.length,cnt=u.filter(q=>q.y==0).length;u.push({x:last<0?0:u[last].x+S,y:0,t,f:!!(alt&&cnt%2),b:last<0?null:{k:t+'14',L:last,R:idx}});last=idx;ids.push(idx)}return ids};
+ const br=(p,n)=>{const ids=[];let prev=-1;for(let i=0;i<n;i++){const idx=u.length;
+  if(!i)u.push({x:u[p].x-60,y:u[p].y-R,t:'a',f:false,b:{k:'a16',P:p,C:idx}});
+  else u.push({x:u[prev].x-S,y:u[prev].y,t:'a',f:false,b:{k:'a14',L:idx,R:prev}});prev=idx;ids.push(idx)}return ids};
+ fn(main,br);return u}
+const LN={a14:'α(1→4) glycosidic bond',a16:'α(1→6) glycosidic bond',b14:'β(1→4) glycosidic bond'};
+const PS={
+amylose:{name:'Starch: amylose',short:'Amylose (starch)',cell:'plant',u:build(m=>m(12,'a')),links:['a14'],
+ where:'Plant cells: starch grains inside amyloplasts of storage organs (potato tubers, seeds) and temporarily in chloroplasts.',
+ facts:[['Monomer','<span class="al">α-glucose</span>, all the same way up'],['Linkages','<span class="al">α(1→4)</span> only'],['Shape','Unbranched chain that coils into a helix (about 6 glucose per turn), held by hydrogen bonds'],['Why it suits storage','Compact, and insoluble so it has no osmotic effect; about 20–30% of starch'],['Breakdown','Amylase hydrolyses it from the ends, so release is slower than from amylopectin']]},
+amylopectin:{name:'Starch: amylopectin',short:'Amylopectin (starch)',cell:'plant',u:build((m,b)=>{m(8,'a');b(5,4);m(2,'a')}),links:['a14','a16'],
+ where:'Plant cells: with amylose in the starch grains of amyloplasts and chloroplasts.',
+ facts:[['Monomer','<span class="al">α-glucose</span>'],['Linkages','<span class="al">α(1→4)</span> chains with <span class="al">α(1→6)</span> branches about every 24–30 glucose'],['Shape','Branched; about 70–80% of starch'],['Why it suits storage','Insoluble and compact; many branch ends let enzymes release glucose quickly'],['Note','A branch starts where C1 of a new glucose bonds to C6 (the CH₂OH) of a glucose in the chain']]},
+glycogen:{name:'Glycogen',short:'Glycogen',cell:'animal',u:build((m,b)=>{const m1=m(6,'a');b(m1[2],3);const m2=m(3,'a');const A=b(m2[1],4);b(A[1],2)}),links:['a14','a16'],
+ where:'Animal cells, especially liver and muscle cells, as granules in the cytoplasm (also in fungi).',
+ facts:[['Monomer','<span class="al">α-glucose</span>'],['Linkages','<span class="al">α(1→4)</span> chains with <span class="al">α(1→6)</span> branches every 8–12 glucose'],['Shape','More branched and more compact than amylopectin'],['Why it suits storage','Very many ends, so glucose is released fast for respiration; insoluble, so no osmotic effect'],['Where it is used','Liver glycogen keeps blood glucose steady; muscle glycogen fuels contraction']]},
+cellulose:{name:'Cellulose',short:'Cellulose',cell:'wall',u:build(m=>m(12,'b',true)),links:['b14'],
+ where:'Plant cells: the main component of the cell wall, outside the cell membrane.',
+ facts:[['Monomer','<span class="be">β-glucose</span>; every other unit is turned 180° (ring O at the bottom) so the –OH groups on C1 and C4 can meet'],['Linkages','<span class="be">β(1→4)</span> only'],['Shape','Straight, unbranched chains. Hydrogen bonds between neighbouring chains bundle them into microfibrils, then fibres'],['Why it suits the wall','Very high tensile strength, so the wall resists bursting under turgor pressure'],['Digestion','Most animals, including humans, lack cellulase, so it passes through the gut as fibre']]}
+};
+let pk='amylose',pn=1,anim=null,auto=null;
+const UP=[[20,-15],[40,0],[20,15],[-20,15],[-40,0],[-20,-15]];
+function unitSVG(U,op,ox,oy){
+ const f=U.f?-1:1,P=UP.map(([x,y])=>[U.x+ox+x,U.y+oy+y*f]);
+ let s=`<g opacity="${f1(op*100)/100}"><polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="var(--${U.t}t)"/>`;
+ P.forEach((a,i)=>{const b=P[(i+1)%6],dep=((UP[i][1]+UP[(i+1)%6][1])*f/2+15)/30;s+=ln(i==0?toward(a,b,9):a,i==5?toward(b,a,9):b,f1(1.4+4*dep))});
+ s+=`<text class="o" x="${P[0][0]}" y="${P[0][1]}" text-anchor="middle" dominant-baseline="central" font-size="15">O</text>`;
+ s+=`<text x="${U.x+ox}" y="${U.y+oy}" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" fill="var(--${U.t})">${U.t=='a'?'α':'β'}</text>`;
+ const d1=(U.t=='a'?1:-1)*f;s+=`<text class="cn" x="${P[1][0]+8}" y="${P[1][1]-d1*13}" text-anchor="middle" dominant-baseline="central">1</text><text class="cn" x="${P[4][0]-8}" y="${P[4][1]-f*13}" text-anchor="middle" dominant-baseline="central">4</text>`;
+ return s+'</g>';
+}
+function bInfo(u,b){
+ if(b.k=='a16'){const P=u[b.P],x=P.x-20;return{o:[x,P.y-70],dir:[1,0]}}
+ const L=u[b.L],Rr=u[b.R],d=(L.t=='a'?1:-1)*(L.f?-1:1);return{o:[(L.x+40+Rr.x-40)/2,L.y+d*20],dir:[0,d]}
+}
+function bridgeSVG(u,b,op,oy=0){
+ let s=`<g opacity="${f1(op*100)/100}">`;
+ if(b.k=='a16'){const P=u[b.P],C=u[b.C],x=P.x-20,y=P.y+oy;
+  s+=ln([x,y-15],[x,y-33],1.6)+`<text x="${x}" y="${y-43}" text-anchor="middle" dominant-baseline="central" font-size="14">CH₂</text><text class="cn" x="${x-24}" y="${y-43}" text-anchor="middle" dominant-baseline="central">6</text>`+ln([x,y-53],[x,y-61],1.6)+
+  `<text class="o" x="${x}" y="${y-70}" text-anchor="middle" dominant-baseline="central" font-size="15">O</text>`+ln([x,y-79],[C.x+40,C.y+oy],1.6)+
+  `<text x="${x+11}" y="${y-70}" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--a)">α1→6</text>`;
+ }else{const L=u[b.L],Rr=u[b.R],d=(L.t=='a'?1:-1)*(L.f?-1:1),y=L.y+oy,a=[L.x+40,y],c=[Rr.x-40,y],o=[(a[0]+c[0])/2,y+d*20];
+  s+=ln(a,toward(o,a,9),1.6)+ln(toward(o,c,9),c,1.6)+`<text class="o" x="${o[0]}" y="${o[1]}" text-anchor="middle" dominant-baseline="central" font-size="15">O</text>`+
+  `<text x="${o[0]}" y="${y+d*38}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--${L.t})">${L.t=='a'?'α':'β'}1→4</text>`;
+ }
+ return s+'</g>';
+}
+/* larger-structure inset (mirrors the main chain) and full-structure view */
+const INS={},BIG={};
+function fitPts(B,x0,y0,x1,y1){const xs=B.map(b=>b.x),ys=B.map(b=>b.y),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys),sc=Math.min((x1-x0)/((mxx-mnx)||1),(y1-y0)/((mxy-mny)||1));
+ const ox=x0+((x1-x0)-(mxx-mnx)*sc)/2,oy=y0+((y1-y0)-(mxy-mny)*sc)/2;B.forEach(b=>{b.x=ox+(b.x-mnx)*sc;b.y=oy+(b.y-mny)*sc});return B}
+function treeGen(o,box){const r=rng(o.seed),B=[];
+ const grow=(x,y,ang,len,depth,t0,par)=>{let px=x,py=y,pi=par;
+  for(let i=0;i<len;i++){px+=Math.cos(ang)*7;py+=Math.sin(ang)*7;ang+=(r()-.5)*o.wig;const id=B.length;B.push({x:px,y:py,t:t0+i,p:pi,br:i==0&&depth>0,dep:depth});pi=id;
+   if(depth<o.maxD&&i>=o.gap&&i<len-2&&(i-o.gap)%o.every==0)grow(px,py,ang+(r()<.5?-1:1)*o.spread*(.7+r()*.6),o.len[0]+Math.floor(r()*(o.len[1]-o.len[0]+1)),depth+1,t0+i+1,id)}};
+ o.roots.forEach(a=>grow(0,0,a,o.len0,0,0,-1));return fitPts(B,...box)}
+function helix(n,x0,x1,cy,amp){const ex=(x1-x0)/(n-1)*1.5,dx=(x1-x0-2*ex)/(n-1),xs=x0+ex,B=[];for(let i=0;i<n;i++){const a=i*Math.PI/3;B.push({x:xs+i*dx-Math.cos(a)*ex,y:cy+Math.sin(a)*amp,z:Math.cos(a),t:i,p:i-1,dep:0})}return{B,hx:{x0:xs,dx,cy,amp,ex}}}
+function sheet(rows,n,x0,x1,y0,gap){const dx=(x1-x0)/(n-1),B=[];for(let c=0;c<rows;c++)for(let i=0;i<n;i++)B.push({x:x0+i*dx,y:y0+c*gap,t:i,p:i?B.length-1:-1,c,i,dep:c?1:0});return{B,n,gap}}
+function prep(d){const by={};d.B.forEach((b,i)=>(by[b.dep]=by[b.dep]||[]).push(i));d.cnt={};
+ for(const k in by){by[k].sort((a,b)=>d.B[a].t-d.B[b].t||a-b).forEach((i,r)=>d.B[i].rank=r);d.cnt[k]=by[k].length}return d}
+const ROOTS=n=>Array.from({length:n},(_,i)=>i*2*Math.PI/n);
+function insetData(k){if(INS[k])return INS[k];const box=[16,42,224,148];let d;
+ if(k=='amylose')d={...helix(42,18,222,95,30),cap:['Coils into a helix:','about 6 glucose per turn']};
+ else if(k=='amylopectin')d={B:treeGen({seed:5,roots:[-.35],len0:30,maxD:2,gap:3,every:7,spread:.75,len:[7,11],wig:.12},box),cap:['Branched: a new branch','every 24–30 glucose']};
+ else if(k=='glycogen')d={B:treeGen({seed:9,roots:[0],len0:16,maxD:5,gap:1,every:3,spread:.95,len:[4,6],wig:.3},box),cap:['Branches every 8–12 glucose:','a dense, compact granule']};
+ else d={...sheet(5,27,18,222,56,21),cap:['Straight chains lie side by side,','held by hydrogen bonds (dashed)']};
+ return INS[k]=prep(d)}
+function bigData(k){if(BIG[k])return BIG[k];const box=[30,30,770,450];let d;
+ if(k=='amylose')d=helix(54,40,760,240,85);
+ else if(k=='amylopectin')d={B:treeGen({seed:5,roots:[-.3],len0:72,maxD:3,gap:4,every:9,spread:.7,len:[12,20],wig:.1},box)};
+ else if(k=='glycogen')d={B:treeGen({seed:9,roots:ROOTS(6),len0:6,maxD:4,gap:0,every:2,spread:.9,len:[3,5],wig:.3},box)};
+ else d=sheet(12,46,30,770,40,37);
+ return BIG[k]=prep(d)}
+function structSVG(k,D,show,z){const B=D.B,col=k=='cellulose'?'var(--b)':'var(--a)';let s='';
+ if(k=='amylose'){let n=-1;B.forEach((b,i)=>{if(show(i))n=i});const lim=Math.max(0,n),h=D.hx;let back='',front='';
+  for(let u=0;u<lim;u+=.1){const v=Math.min(lim,u+.1),P=w=>[h.x0+w*h.dx-Math.cos(w*Math.PI/3)*h.ex,h.cy+Math.sin(w*Math.PI/3)*h.amp],a=P(u),c=P(v),zz=Math.cos((u+.05)*Math.PI/3),g=`M${f1(a[0])} ${f1(a[1])}L${f1(c[0])} ${f1(c[1])}`;if(zz<0)back+=g;else front+=g}
+  s+=`<path d="${back}" stroke="var(--a)" stroke-width="${z.lw*.65}" opacity=".35" fill="none" stroke-linecap="round"/><path d="${front}" stroke="var(--a)" stroke-width="${z.lw}" fill="none" stroke-linecap="round"/>`;
+  for(const pass of [0,1])B.forEach((b,i)=>{if(!show(i)||(b.z<0)!=(pass==0))return;s+=`<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="${pass?z.r:z.r*.75}" fill="${col}" opacity="${pass?1:.45}"/>`});
+  return s}
+ if(k=='cellulose'){B.forEach((b,i)=>{const j=i+D.n;if(j<B.length&&b.i%3==1&&show(i)&&show(j))s+=`<line x1="${f1(b.x)}" y1="${f1(b.y+z.r+1)}" x2="${f1(b.x)}" y2="${f1(b.y+D.gap-z.r-1)}" stroke="var(--w)" stroke-width="${z.hb}" stroke-dasharray="${z.hb*1.7} ${z.hb*1.7}"/>`})}
+ B.forEach((b,i)=>{if(b.p>=0&&show(i)){const q=B[b.p];s+=`<line x1="${f1(q.x)}" y1="${f1(q.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" stroke="${b.br?'var(--hc4)':'var(--mute)'}" stroke-width="${b.br?z.lw*1.6:z.lw}"/>`}});
+ B.forEach((b,i)=>{if(show(i))s+=`<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="${b.br?z.r*1.3:z.r}" fill="${b.br?'var(--hc4)':col}"/>`});
+ return s}
+function drawInset(F){const D=insetData(pk),B=D.B,L=F.length-1,sh=new Array(B.length);
+ B.forEach((b,i)=>{const f=F[Math.min(b.dep,L)]||0;sh[i]=(f>=1||b.rank<f*D.cnt[b.dep])&&(b.p<0||sh[b.p])});
+ const tree=pk=='amylopectin'||pk=='glycogen';
+ let s=`<text x="12" y="20" font-size="14" font-weight="700" fill="var(--hc4)">Larger structure</text><text x="228" y="20" text-anchor="end" font-size="12" font-weight="700" fill="var(--mute)">⤢ Click to enlarge</text>`;
+ if(tree)s+=`<text x="228" y="36" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--hc4)">green = α(1→6) branch</text>`;
+ s+=structSVG(pk,D,i=>sh[i],{r:pk=='amylose'||pk=='cellulose'?3.4:2.7,lw:pk=='amylose'?3.2:1.4,hb:1.2});
+ s+=`<text x="30" y="166" font-size="12.5" fill="var(--ink)">${D.cap[0]}</text><text x="30" y="182" font-size="12.5" fill="var(--ink)">${D.cap[1]}</text>`;
+ $('#pinset').innerHTML=s;padP();
+}
+const BIGCAP={
+amylose:'A whole amylose molecule is an unbranched chain of hundreds to thousands of α-glucose units, coiled into a compact helix with about 6 glucose per turn and held in shape by hydrogen bonds.',
+amylopectin:'Amylopectin is much larger: long α(1→4) chains with an α(1→6) branch roughly every 24–30 glucose, giving a tree-like cluster with many ends for amylase to work on.',
+glycogen:'Glycogen branches every 8–12 glucose, so it packs into a dense, roughly spherical granule. Its very many ends let enzymes release glucose quickly when a cell needs energy.',
+cellulose:'Many straight β-glucose chains lie side by side, linked by hydrogen bonds (dashed blue) into a microfibril. Microfibrils bundle into fibres, giving the plant cell wall its strength.'};
+let lastFocus=null;
+function openBig(){const D=bigData(pk),tree=pk=='amylopectin'||pk=='glycogen';lastFocus=document.activeElement;
+ $('#pmt').textContent=PS[pk].name+': the larger structure';
+ $('#pmsvg').innerHTML=structSVG(pk,D,()=>true,{r:pk=='amylose'?7:pk=='cellulose'?4.2:3.6,lw:pk=='amylose'?7:1.6,hb:1.5});
+ $('#pmcap').innerHTML=BIGCAP[pk]+(tree?' <span style="color:var(--hc4);font-weight:700">Green beads mark α(1→6) branch points.</span>':'')+' <span class="note">Simplified model: real molecules are larger.</span>';
+ $('#pmodal').hidden=false;$('#pmclose').focus()}
+function closeBig(){$('#pmodal').hidden=true;if(lastFocus)lastFocus.focus()}
+$('#pinbox').addEventListener('click',ev=>{if(!ev.target.closest('.grip'))openBig()});
+$('#pinbox').addEventListener('keydown',ev=>{if(ev.target.closest('.grip'))return;if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();openBig()}});
+$('#pmclose').addEventListener('click',closeBig);
+$('#pmodal').addEventListener('click',ev=>{if(ev.target.id=='pmodal')closeBig()});
+document.addEventListener('keydown',ev=>{if(ev.key=='Escape'&&!$('#pmodal').hidden)closeBig()});
+function padP(){const box=$('#pinbox'),wr=$('#pwrap');
+ if(innerWidth<=700){box.style.width='';wr.style.paddingTop='';return}
+ const h=box.offsetHeight,big=pk=='amylose'||pk=='cellulose';wr.style.paddingTop=Math.max(big?0:44,h+(big?16:-120))+'px'}
+{ const box=$('#pinbox'),g=$('#pgrip');let st=null;
+  const maxW=()=>Math.min(640,$('#pbox').clientWidth-20),setW=w=>{w=Math.max(180,Math.min(maxW(),w));box.style.width=w+'px';try{localStorage.setItem('carb-inset',w)}catch(_){}padP()};
+  try{const w=+localStorage.getItem('carb-inset');if(w)box.style.width=Math.max(180,Math.min(640,w))+'px'}catch(_){}
+  g.addEventListener('click',ev=>ev.stopPropagation());
+  g.addEventListener('pointerdown',ev=>{ev.stopPropagation();st={x:ev.clientX,y:ev.clientY,w:box.offsetWidth};g.setPointerCapture(ev.pointerId);ev.preventDefault()});
+  g.addEventListener('pointermove',ev=>{if(!st)return;const dx=st.x-ev.clientX,dy=(ev.clientY-st.y)*240/192;setW(st.w+Math.max(dx,dy))});
+  g.addEventListener('pointerup',()=>st=null);g.addEventListener('pointercancel',()=>st=null);
+  g.addEventListener('keydown',ev=>{const d={ArrowLeft:20,ArrowDown:20,ArrowRight:-20,ArrowUp:-20}[ev.key];if(d){ev.preventDefault();setW(box.offsetWidth+d)}});
+}
+function drawP(){
+ const D=PS[pk],u=D.u,N=u.length,wrap=$('#pwrap'),sv=$('#psvg');
+ const xs=u.map(q=>q.x),ys=u.map(q=>q.y),cel=pk=='cellulose';
+ const x0=Math.min(...xs)-70,x1=Math.max(...xs)+70,y0=Math.min(...ys)-95,y1=Math.max(...ys)+(cel?200:95),W=x1-x0,H=y1-y0;
+ const sc=Math.max(.62,Math.min(1.05,(wrap.clientWidth||700)/W));
+ sv.setAttribute('viewBox',`${x0} ${y0} ${W} ${H}`);sv.style.width=Math.round(W*sc)+'px';sv.style.height=Math.round(H*sc)+'px';
+ const tt=anim?(anim.dir>0?anim.t:1-anim.t):1,seg=(a,b)=>e((tt-a)/(b-a));
+ let s='';
+ if(cel&&pn==N&&!anim){
+  for(let i=0;i<N;i++){const U=u[i];s+=`<line x1="${U.x}" y1="${U.y+22}" x2="${U.x}" y2="${U.y+108}" stroke="var(--w)" stroke-width="2" stroke-dasharray="4 5"/>`}
+  s+=`<g opacity=".5">`+u.map((U,i)=>i?bridgeSVG(u,U.b,1,130):'').join('')+u.map(U=>unitSVG(U,1,0,130)).join('')+'</g>';
+  s+=`<text x="${x0+12}" y="${y1-12}" font-size="14" font-weight="700" fill="var(--w)">Dashed: hydrogen bonds to a neighbouring chain</text>`;
+ }
+ for(let i=1;i<pn;i++){const isN=anim&&anim.i==i;s+=bridgeSVG(u,u[i].b,isN?seg(.45,.6):1)}
+ for(let i=0;i<pn;i++){const isN=anim&&anim.i==i,t=isN?seg(0,.45):1;s+=unitSVG(u[i],t,isN?(1-t)*40:0,isN?-(1-t)*40:0)}
+ if(anim&&anim.i>0){const bi=bInfo(u,u[anim.i].b),tw=seg(.4,1),op=tw<.2?tw/.2:1-(tw-.2)/.8,dist=14+70*tw;
+  if(op>0)s+=water(bi.o[0]+bi.dir[0]*(dist+10),bi.o[1]+bi.dir[1]*dist,1,op,bi.dir[1]<0)}
+ sv.innerHTML=s;
+ { const lv=u.map(q=>Math.round(-q.y/R)),Lm=Math.max(...lv),F=Array(Lm+1).fill(0),T=Array(Lm+1).fill(0);
+   lv.forEach((l,i)=>{T[l]++;if(i<pn)F[l]+=(anim&&anim.i==i)?tt:1});
+   let FF=F.map((f,l)=>f/T[l]);if(cel)FF=[FF[0],pn==N&&!anim?1:0];drawInset(FF); }
+ $('#pslider').max=N;$('#pslider').value=pn;$('#pcount').textContent=pn+' / '+N;
+ const c={a14:0,a16:0,b14:0},used=new Set();for(let i=1;i<pn;i++){c[u[i].b.k]++;if(u[i].b.R!=null)used.add(u[i].b.R)}
+ let ends=0;for(let i=0;i<pn;i++)if(!used.has(i))ends++;
+ $('#pstats').innerHTML=[[pn,'glucose units'],[pn-1,'water molecules removed'],...D.links.map(k=>[c[k],LN[k].replace(' glycosidic bond',' bonds')]),[ends,'non-reducing ends']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+ $('#padd').disabled=pn>=N;$('#prem').disabled=pn<=1;
+}
+function setLog(){const D=PS[pk],u=D.u;let t;
+ if(pn==1)t=`One ${u[0].t=='a'?'<span class="al">α-glucose</span>':'<span class="be">β-glucose</span>'}. Press <b>Add glucose</b> to join the next one by condensation.`;
+ else{const k=u[pn-1].b.k;t=`Glucose ${pn} added: an <span class="${k[0]=='a'?'al':'be'}">${LN[k]}</span> formed and <span class="wa">one H₂O removed</span>.`+(k=='a16'?' This starts a new branch.':'')}
+ if(pk=='cellulose'&&pn==D.u.length)t+=' Complete: neighbouring chains are linked by many hydrogen bonds into a microfibril.';
+ $('#plog').innerHTML=t}
+function animate(dir){
+ if(anim)return false;const N=PS[pk].u.length;
+ if(dir>0&&pn>=N||dir<0&&pn<=1)return false;
+ if(dir>0)pn++;const i=pn-1;
+ const done=()=>{anim=null;if(dir<0){pn--;const k=PS[pk].u[i].b.k;drawP();$('#plog').innerHTML=`Hydrolysis: <span class="wa">one H₂O added</span>, the ${LN[k]} broke and one glucose was released.`}else{drawP();setLog()}};
+ if(reduce){done();return true}
+ anim={i,dir,t:0};const t0=performance.now();
+ const tick=now=>{anim.t=Math.min(1,(now-t0)/900);drawP();if(anim.t<1)requestAnimationFrame(tick);else done()};
+ requestAnimationFrame(tick);return true}
+function stopAuto(){if(auto){clearInterval(auto);auto=null}$('#pauto').textContent='Auto-build'}
+function setP(key){stopAuto();anim=null;pk=key;pn=1;
+ $('#ptabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==key));
+ const D=PS[key];$('#ptitle').textContent=D.name;$('#pfacts').innerHTML=D.facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+ $('#cbadge').textContent=D.cell=='animal'?'Animal cell':'Plant cell';$('#cbadge').className='badge'+(D.cell=='animal'?' an':'');
+ $('#cwhere').textContent=D.where;$('#csvg').innerHTML=cellSVG(D.cell);drawP();setLog()}
+$('#ptabs').innerHTML=Object.entries(PS).map(([k,D])=>`<button data-k="${k}" aria-pressed="false">${D.short}</button>`).join('');
+$('#ptabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setP(b.dataset.k)});
+$('#padd').addEventListener('click',()=>{stopAuto();animate(1)});
+$('#prem').addEventListener('click',()=>{stopAuto();animate(-1)});
+$('#preset').addEventListener('click',()=>setP(pk));
+$('#pauto').addEventListener('click',()=>{
+ if(auto){stopAuto();return}
+ if(pn>=PS[pk].u.length){pn=1;drawP();setLog()}
+ $('#pauto').textContent='Pause';animate(1);
+ auto=setInterval(()=>{if(anim)return;if(!animate(1))stopAuto()},1100)});
+$('#pslider').addEventListener('input',ev=>{stopAuto();const v=+ev.target.value;if(anim)return;
+ if(v==pn+1)animate(1);else if(v==pn-1)animate(-1);else{pn=v;drawP();setLog()}});
+
+/* ---------- cells ---------- */
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+const leader=(lx,ly,tx,ty,txt,hot)=>`<line x1="${lx-6}" y1="${ly}" x2="${tx}" y2="${ty}" stroke="var(--mute)" stroke-width="1.2"/><circle cx="${tx}" cy="${ty}" r="2.5" fill="var(--ink)"/><text x="${lx}" y="${ly}" dominant-baseline="central" font-size="15" ${hot?'font-weight="700" fill="var(--ink)"':'fill="var(--mute)"'}>${txt}</text>`;
+function cellSVG(kind){
+ if(kind=='animal'){const r=rng(11);let g='',pts=[];
+  while(pts.length<14){const x=50+r()*250,y=45+r()*210;if(((x-175)/128)**2+((y-150)/110)**2<.72&&(x-150)**2+(y-140)**2>58**2&&!pts.some(p=>(p[0]-x)**2+(p[1]-y)**2<28**2))pts.push([x,y])}
+  pts.forEach(([x,y])=>{g+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="11" fill="var(--hl)" class="pulse"/>`;for(let a=0;a<6;a++)g+=`<circle cx="${f1(x+5*Math.cos(a*1.047))}" cy="${f1(y+5*Math.sin(a*1.047))}" r="2.6" fill="var(--gly)"/>`;g+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="2.6" fill="var(--gly)"/>`});
+  const mito=(x,y,a)=>`<g transform="translate(${x},${y}) rotate(${a})"><ellipse rx="24" ry="11" fill="#f2b38a" stroke="#b35d2a" stroke-width="1.5"/><path d="M-17 0 l5 -6 l5 12 l5 -12 l5 12 l5 -12 l5 6" fill="none" stroke="#b35d2a" stroke-width="1.3"/></g>`;
+  const gp=pts.reduce((b,p)=>p[0]>b[0]?p:b,pts[0]);
+  return `<path d="M175 28 C272 26 322 90 320 150 C318 222 262 274 175 272 C88 270 30 222 32 150 C34 80 84 30 175 28Z" fill="var(--acell)" stroke="var(--ox)" stroke-width="2.5"/>
+  <circle cx="150" cy="140" r="44" fill="var(--nuc)" stroke="#7d5aa6" stroke-width="2"/><circle cx="160" cy="132" r="12" fill="#9b7cc4"/>
+  ${mito(262,96,28)}${mito(250,222,-22)}${mito(88,218,18)}${g}
+  ${leader(366,52,gp[0],gp[1],'Glycogen granules',1)}${leader(366,112,194,140,'Nucleus')}${leader(366,172,284,108,'Mitochondrion')}${leader(366,232,312,190,'Cell membrane, no wall')}`}
+ const wallHot=kind=='wall',st=!wallHot;
+ const chl=[[72,150,-20],[200,56,8],[288,102,70],[250,250,-10],[122,252,15]].map(([x,y,a])=>`<g transform="translate(${x},${y}) rotate(${a})"><ellipse rx="24" ry="12" fill="var(--chl)" stroke="#2f6b22" stroke-width="1.4"/><path d="M-14 -4h9M-14 3h9M5 -4h9M5 3h9" stroke="#2f6b22" stroke-width="2"/>${st?'<circle r="10" fill="var(--hl)" class="pulse"/>':''}<ellipse rx="5" ry="3.5" fill="#fff" stroke="#2f6b22" stroke-width=".8"/></g>`).join('');
+ const amy=[[62,214],[290,182],[178,246]].map(([x,y])=>`<g transform="translate(${x},${y})">${st?'<circle r="21" fill="var(--hl)" class="pulse"/>':''}<ellipse rx="17" ry="13" fill="var(--amy)" stroke="#a68240" stroke-width="1.4"/><ellipse cx="-6" cy="-3" rx="5" ry="4" fill="#fff" stroke="#a68240" stroke-width=".8"/><ellipse cx="5" cy="-4" rx="4" ry="3.5" fill="#fff" stroke="#a68240" stroke-width=".8"/><ellipse cx="0" cy="5" rx="5" ry="4" fill="#fff" stroke="#a68240" stroke-width=".8"/></g>`).join('');
+ let fib='';if(wallHot)for(let i=0;i<22;i++){const x=34+i*13.5;fib+=`<path d="M${x} 20 l10 8 M${x} 272 l10 8" stroke="var(--ink)" stroke-width="1" opacity=".6"/>`}
+ return `${wallHot?'<rect x="24" y="24" width="300" height="252" rx="22" fill="none" stroke="var(--hl)" stroke-width="24" class="pulse"/>':''}
+ <rect x="24" y="24" width="300" height="252" rx="22" fill="var(--cyto)" stroke="var(--wall)" stroke-width="12"/>${fib}
+ <rect x="35" y="35" width="278" height="230" rx="13" fill="none" stroke="var(--wall)" stroke-width="1.4" opacity=".8"/>
+ <ellipse cx="185" cy="150" rx="80" ry="60" fill="var(--vac)" stroke="#6d9bc2" stroke-width="1.5"/>
+ <circle cx="78" cy="78" r="26" fill="var(--nuc)" stroke="#7d5aa6" stroke-width="2"/><circle cx="84" cy="74" r="8" fill="#9b7cc4"/>${chl}${amy}
+ ${leader(366,52,318,64,wallHot?'Cell wall: cellulose':'Cell wall',wallHot)}${leader(366,104,306,104,'Chloroplast (starch)',st)}${leader(366,170,307,182,'Amyloplast full of starch',st)}${leader(366,232,240,170,'Vacuole')}`;
+}
+
+/* ---------- 0. Condensation & hydrolysis ---------- */
+const BN=6,BX=i=>60+i*116,BY=118;
+let bs=0,bdir=1,bplay=null;
+const bt=j=>Math.max(0,Math.min(1,bs-(j-1)));
+const slot=j=>[250+(j-1)*64,252];
+function drawB(){
+ const off=k=>k==0?0:44*(1-e(bt(k)/.3)),X=k=>BX(k)+off(k);
+ let s=`<rect x="16" y="226" width="728" height="62" rx="12" fill="var(--bg)" stroke="var(--line)"/><text x="32" y="257" dominant-baseline="central" font-size="16" font-weight="700" fill="var(--w)">Water removed: ${Array.from({length:5},(_,i)=>bt(i+1)>=1?1:0).reduce((a,b)=>a+b,0)}</text>`;
+ for(let j=1;j<=5;j++){const[x,y]=slot(j);s+=`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>`}
+ const showE=$('#tEn').checked;$('#basics').classList.toggle('noen',!showE);
+ const bolt=(x,y,on)=>`<path d="M${x+4} ${y-10}L${x-5} ${y+1}H${x}L${x-3} ${y+10}L${x+6} ${y-2}H${x+1}Z" fill="${on?'var(--en)':'none'}" stroke="${on?'var(--ink)':'var(--line)'}" stroke-width="1.3" stroke-linejoin="round"/>`;
+ s+=`<defs><marker id="earr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--en)"/></marker></defs>${showE?'<text x="572" y="243" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--ink)">Energy stored in bonds</text>':''}`;
+ if(showE)for(let j=1;j<=5;j++)s+=bolt(586+(j-1)*30,268,bt(j)>=.5);
+ let nb=0,eAct=false;for(let j=1;j<BN;j++){if(bt(j)>.75)nb=j;if(showE&&bt(j)>.3&&bt(j)<.56)eAct=true}
+ for(let j=1;j<BN;j++){const t=bt(j),a=X(j-1),b=X(j),mid=(a+27+b-27)/2,tr=e((t-.55)/.15),fo=1-e((t-.7)/.05);
+  const ohP=[a+47,BY],hP=[b-40,BY],W=[mid,BY+62];
+  const oh=L2(ohP,[W[0]-8,W[1]],tr),h=L2(hP,[W[0]+12,W[1]],tr);
+  if(t>.75)s+=`<line x1="${f1(a+27)}" y1="${BY}" x2="${f1(b-27)}" y2="${BY}" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" opacity="${f1(e((t-.75)/.1)*100)/100}"/>`;
+  const ew=e((t-.3)/.05)*(1-e((t-.5)/.05));
+  if(ew>0&&showE){const q=e((t-.3)/.22),hy=bdir<0;let g='';
+   for(const dx of [-30,0,30]){const O=[mid+dx,BY-58],I=[mid+dx*.3,BY-12],P=u=>L2(O,I,Math.max(0,Math.min(1,u)));
+    const [ta,hd]=hy?[L2(I,O,Math.max(0,1-q-.45)),L2(I,O,1-q)]:[P(q-.45),P(q)];
+    if(Math.hypot(hd[0]-ta[0],hd[1]-ta[1])>3)g+=`<line x1="${f1(ta[0])}" y1="${f1(ta[1])}" x2="${f1(hd[0])}" y2="${f1(hd[1])}" stroke="var(--en)" stroke-width="3.5" stroke-linecap="round" marker-end="url(#earr)"/>`}
+   g+=bolt(mid,BY-70,true)+`<text x="${f1(mid-34)}" y="${BY-40}" text-anchor="end" dominant-baseline="central" font-size="14" font-weight="700" fill="var(--en)" paint-order="stroke" stroke="var(--stagebg)" stroke-width="4">${hy?'Energy released':'Energy absorbed'}</text>`;
+   s+=`<g opacity="${f1(ew*100)/100}">${g}</g>`}
+  if(t<1){
+   const halo=t>.5&&t<.75?e((t-.5)/.05)*(1-e((t-.68)/.06)):0;
+   if(halo>0)s+=`<g opacity="${f1(halo*100)/100}" fill="var(--hl)"><circle cx="${f1(oh[0])}" cy="${f1(oh[1])}" r="17"/><circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="12"/></g>`;
+   if(tr<1)s+=`<g opacity="${f1((1-tr)*100)/100}">${ln([a+27,BY],[a+36,BY],2)}${ln([b-27,BY],[b-33,BY],2)}</g>`;
+   if(fo>0)s+=`<g opacity="${f1(fo*100)/100}" font-size="16" text-anchor="middle" dominant-baseline="central"><text x="${f1(oh[0])}" y="${f1(oh[1])}"><tspan class="o">O</tspan>H</text><text x="${f1(h[0])}" y="${f1(h[1])}">H</text></g>`;
+  }
+  const wo=e((t-.7)/.05);
+  if(wo>0){const tm=e((t-.8)/.2),[sx,sy]=slot(j),wx=lerp(W[0],sx,tm),wy=lerp(W[1],sy,tm),k=lerp(1,.8,tm);
+   s+=water(wx,wy,k,wo,false);
+   if(t>.7&&t<1)s+=`<text x="${f1(wx+20)}" y="${f1(wy-14)}" font-size="14" font-weight="700" fill="var(--w)">${bdir>0?'− H₂O removed':'+ H₂O added'}</text>`;}
+ }
+ s+=ln([X(0)-27,BY],[X(0)-33,BY],2)+`<text x="${X(0)-40}" y="${BY}" text-anchor="middle" dominant-baseline="central" font-size="16">H</text>`;
+ const L=X(BN-1);s+=ln([L+27,BY],[L+36,BY],2)+`<text x="${L+47}" y="${BY}" text-anchor="middle" dominant-baseline="central" font-size="16"><tspan class="o">O</tspan>H</text>`;
+ for(let k=0;k<BN;k++){const x=X(k);s+=`<circle cx="${f1(x)}" cy="${BY}" r="27" fill="var(--mon)" stroke="var(--mons)" stroke-width="2.5"/><text x="${f1(x)}" y="${BY}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700">${k+1}</text>`;
+  if(k>nb||nb==0)s+=`<text x="${f1(x)}" y="${BY+46}" text-anchor="middle" dominant-baseline="central" font-size="14" fill="var(--mute)">monomer</text>`}
+ if(nb>=1){const x0=X(0)-27,x1=X(nb)+27,y=BY-62-(eAct?28:0);
+  s+=`<path d="M${f1(x0)} ${y+10}V${y}H${f1(x1)}V${y+10}" fill="none" stroke="var(--ink)" stroke-width="1.6"/><text x="${f1((x0+x1)/2)}" y="${y-14}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700">${nb==1?'Dimer: 2 monomers joined':`Polymer: ${nb+1} monomers joined`}</text>`;
+  const m=(X(nb-1)+X(nb))/2;if(!eAct)s+=`<line x1="${f1(m)}" y1="${BY-38}" x2="${f1(m)}" y2="${BY-7}" stroke="var(--mute)" stroke-width="1.2"/><text x="${f1(m)}" y="${BY-44}" text-anchor="middle" font-size="14" fill="var(--ink)" paint-order="stroke" stroke="var(--stagebg)" stroke-width="4">covalent bond</text>`}
+ $('#bsvg').innerHTML=s;
+ $('#bslider').value=Math.round(bs*1000);$('#bpct').textContent=`${nb} of 5 bonds`;
+ const hy=bdir<0;$('#bmode').textContent=hy?'← Hydrolysis':'Condensation →';$('#bmode').className='chip'+(hy?' hy':'');
+ $('#bmodetxt').innerHTML=hy?'Water is <span class="wa">added</span> to <b>break</b> a covalent bond'+(showE?', and <b class="en">energy is released</b>':'')+'.':'Water is <span class="wa">removed</span> to <b>make</b> a covalent bond'+(showE?', and <b class="en">energy is absorbed</b>':'')+'.';
+ const j=Math.ceil(bs-1e-6),t=bs-(j-1);let c;
+ if(bs<=1e-6)c='Six separate monomers. Drag right (or press Play condensation) to join them.';
+ else if(bs>=5-1e-6&&!hy)c='Finished polymer: 6 monomers joined by <b>5 covalent bonds</b>, with <span class="wa">5 water molecules removed</span>'+(showE?' and energy absorbed to make each bond':'')+'. Drag left to hydrolyse it.';
+ else if(Math.abs(t-1)<1e-6)c=`${j+1} monomers joined by ${j} covalent bond${j>1?'s':''}; ${j} water molecule${j>1?'s':''} ${hy?'still to be added back':'removed so far'}.`;
+ else if(!hy)c=t<.3?`Condensation: monomer ${j+1} moves up to the chain.`:t<.52?(showE?`First, <b class="en">energy is absorbed</b> to make the bond between monomer ${j} and monomer ${j+1} (in cells this comes from ATP).`:`The –OH on monomer ${j} lines up with the H on monomer ${j+1}.`):t<.78?`Then the –OH from monomer ${j} and the H from monomer ${j+1} are <span class="wa">removed together as H₂O</span>.`:`A <b>covalent bond</b> now joins monomer ${j} and monomer ${j+1}.`;
+ else c=t>.78?`Hydrolysis: first, a <span class="wa">water molecule is added</span> to the bond between monomer ${j} and monomer ${j+1}.`:t>.52?`The water splits: H goes to monomer ${j+1} and –OH to monomer ${j}, so the <b>covalent bond breaks</b>.`:t>.3?(showE?`Then <b class="en">energy is released</b> from the broken bond.`:`Monomer ${j+1} moves away.`):`Monomer ${j+1} is released as a free monomer.`;
+ $('#bcap').innerHTML=c;
+}
+function stopB(){if(bplay){cancelAnimationFrame(bplay);bplay=null}$('#bplayf').textContent='Play condensation';$('#bplayb').textContent='Play hydrolysis'}
+function playB(dir){const was=bplay&&bdir==dir;stopB();if(was)return;bdir=dir;
+ if(dir>0&&bs>=5)bs=0;if(dir<0&&bs<=0)bs=5;
+ if(reduce){bs=dir>0?5:0;drawB();return}
+ $(dir>0?'#bplayf':'#bplayb').textContent='Pause';let last=performance.now();
+ const tick=now=>{bs=Math.max(0,Math.min(5,bs+dir*(now-last)/2200));last=now;drawB();if(dir>0?bs<5:bs>0)bplay=requestAnimationFrame(tick);else stopB()};
+ bplay=requestAnimationFrame(tick)}
+$('#tEn').addEventListener('change',drawB);
+$('#bplayf').addEventListener('click',()=>playB(1));
+$('#bplayb').addEventListener('click',()=>playB(-1));
+$('#bslider').addEventListener('input',ev=>{stopB();const v=ev.target.value/1000;if(v!=bs)bdir=v>bs?1:-1;bs=v;drawB()});
+$('#bfwd').addEventListener('click',()=>{stopB();bdir=1;bs=Math.min(5,Math.floor(bs+1e-6)+1);drawB()});
+$('#bback').addEventListener('click',()=>{stopB();bdir=-1;bs=Math.max(0,Math.ceil(bs-1e-6)-1);drawB()});
+
+/* ---------- static mini diagrams ---------- */
+function miniSVG(hyd){
+ const mon=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="17" fill="var(--mon)" stroke="var(--mons)" stroke-width="2"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700">${n}</text>`;
+ const oh=(x,y,hl)=>(hl?`<circle cx="${x+35}" cy="${y}" r="13" fill="var(--hl)"/>`:'')+ln([x+17,y],[x+24,y],1.8)+`<text x="${x+35}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan class="o">O</tspan>H</text>`;
+ const h=(x,y,hl)=>(hl?`<circle cx="${x-28}" cy="${y}" r="10" fill="var(--hl)"/>`:'')+ln([x-17,y],[x-22,y],1.8)+`<text x="${x-28}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="14">H</text>`;
+ const plus=(x,y)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="var(--mute)">+</text>`;
+ const sep=(y,hl)=>mon(50,y,1)+oh(50,y,hl)+plus(126,y)+mon(190,y,2)+h(190,y,hl);
+ const joined=y=>`<line x1="77" y1="${y}" x2="103" y2="${y}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`+mon(60,y,1)+mon(120,y,2)+plus(172,y)+water(228,y-6,.9,1,false);
+ const col=hyd?'var(--w)':'var(--hc1)',lab=hyd?['+ H₂O added','bond breaks']:['− H₂O removed','bond forms'];
+ const arrow=`<line x1="150" y1="62" x2="150" y2="94" stroke="${col}" stroke-width="3"/><path d="M142 90 L150 102 L158 90Z" fill="${col}"/><text x="162" y="72" dominant-baseline="central" font-size="14" font-weight="700" fill="${col}">${lab[0]}</text><text x="162" y="90" dominant-baseline="central" font-size="14" fill="${col}">${lab[1]}</text>`;
+ return hyd?joined(36)+arrow+sep(130,true):sep(36,true)+arrow+joined(130);
+}
+
+/* ---------- nucleotide annotation ---------- */
+function nucBox(q){
+ const pent=[0,1,2,3,4].map(i=>{const a=-Math.PI/2+i*2*Math.PI/5;return `${f1(140+24*Math.cos(a))},${f1(44+24*Math.sin(a))}`}).join(' ');
+ const bases=q.na=='RNA'?'A, U, G or C':'A, T, G or C';
+ return `<div class="na"><span class="nachip">In ${q.na}</span><span class="t">${q.n} is the sugar in every ${q.na} nucleotide</span>
+ <svg class="nuc" viewBox="0 0 300 100" role="img" aria-label="${q.na} nucleotide: phosphate, ${q.n}, base">
+ <line x1="58" y1="44" x2="118" y2="44" stroke="var(--ink)" stroke-width="2.5"/><line x1="163" y1="44" x2="200" y2="44" stroke="var(--ink)" stroke-width="2.5"/>
+ <circle cx="40" cy="44" r="19" fill="var(--phos)" stroke="var(--ink)" stroke-width="1.5"/><text x="40" y="44" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700">P</text>
+ <polygon points="${pent}" fill="var(--na)" stroke="var(--ink)" stroke-width="1.5"/><text x="140" y="47" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#fff">${q.na=='RNA'?'R':'dR'}</text>
+ <rect x="200" y="24" width="86" height="40" rx="6" fill="var(--base)" stroke="var(--ink)" stroke-width="1.5"/><text x="243" y="44" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700">base</text>
+ <g font-size="13" text-anchor="middle" fill="var(--mute)"><text x="40" y="84">phosphate</text><text x="140" y="84" fill="var(--na)" font-weight="700">${q.n.toLowerCase()}</text><text x="243" y="84">${bases}</text></g></svg></div>`;
+}
+
+/* ---------- colour the disaccharide and polysaccharide words ---------- */
+const KW=/\b(disaccharides?|maltose|sucrose|lactose|polysaccharides?|starch|amylose|amylopectin|glycogen|cellulose)\b/gi;
+const KD=/^(disaccharides?|maltose|sucrose|lactose)$/i;
+const SKIP='svg,button,nav,header,h1,h2,h3,label,.kd,.kp,script,style,#ecap,.etab thead';
+function kwText(t){const el=t.parentElement;if(!el||el.closest(SKIP))return;const v=t.nodeValue;KW.lastIndex=0;if(!KW.test(v))return;
+ const f=document.createDocumentFragment();let i=0;v.replace(KW,(m,_,at)=>{f.append(v.slice(i,at));const sp=document.createElement('span');sp.className=KD.test(m)?'kd':'kp';sp.textContent=m;f.append(sp);i=at+m.length;return m});
+ f.append(v.slice(i));t.replaceWith(f)}
+function kwWalk(n){if(n.nodeType==3)return kwText(n);if(n.nodeType!=1||n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(kwText)}
+const kwObs=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)kwWalk(n)});
+kwObs.observe(document.body,{childList:true,subtree:true});
+kwWalk(document.body);
+
+/* ---------- energy release: starch vs glycogen ---------- */
+const EM={};
+function eMol(k){if(EM[k])return EM[k];
+ const o=k=='s'?{seed:5,roots:[-.3],len0:34,maxD:2,gap:4,every:12,spread:.7,len:[12,16],wig:.1}:{seed:9,roots:[0],len0:14,maxD:5,gap:1,every:3,spread:.95,len:[4,6],wig:.3};
+ const B=treeGen(o,[24,50,376,246]),h=B.map(()=>1);
+ for(let i=B.length-1;i>=0;i--)if(B[i].p>=0)h[B[i].p]=Math.max(h[B[i].p],h[i]+1);
+ const T=Math.max(...h),cum=[0];for(let t=1;t<=T;t++)cum[t]=h.filter(x=>x<=t).length;
+ return EM[k]={B,h,T,n:B.length,cum,ends0:h.filter(x=>x==1).length}}
+let et=0,eplay=null;
+const ET=()=>Math.max(eMol('s').T,eMol('g').T);
+const eRel=(m,t)=>{const a=Math.floor(t);return a>=m.T?m.n:m.cum[a]+(m.cum[a+1]-m.cum[a])*(t-a)};
+function eTree(k){const m=eMol(k),t=et,col=k=='s'?'var(--st)':'var(--gy)',tray=[200,292];
+ let s=`<text x="16" y="24" font-size="17" font-weight="700" fill="${col}">${k=='s'?'Starch (amylopectin)':'Glycogen'}</text><text x="384" y="24" text-anchor="end" font-size="13" fill="var(--mute)">${k=='s'?'plant cell':'animal cell'}</text>`;
+ const ends=t<m.T?m.h.filter(x=>x==Math.floor(t)+1).length:0;
+ s+=`<text x="16" y="42" font-size="13" font-weight="700" fill="var(--en)">${ends} end${ends==1?'':'s'} being digested</text><circle cx="262" cy="38" r="6" fill="none" stroke="var(--en)" stroke-width="2.2"/><text x="384" y="42" text-anchor="end" font-size="12.5" fill="var(--mute)">= end (enzyme acts)</text>`;
+ let L='',C='',R='',M='';
+ m.B.forEach((b,i)=>{const h=m.h[i];if(t>=h)return;
+  if(t<=h-1){if(b.p>=0){const q=m.B[b.p];L+=`<line x1="${f1(q.x)}" y1="${f1(q.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}"/>`}
+   C+=`<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="4.2"/>`;
+   if(h==Math.floor(t)+1)R+=`<circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="8"/>`}
+  else{const u=e(t-(h-1)),x=lerp(b.x,tray[0],u),y=lerp(b.y,tray[1],u);M+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="4.2" opacity="${f1((1-u*.7)*100)/100}"/>`}});
+ s+=`<g stroke="var(--mute)" stroke-width="2">${L}</g><g fill="none" stroke="var(--en)" stroke-width="2.5">${R}</g><g fill="var(--a)">${C}</g><g fill="var(--a)">${M}</g>`;
+ const rel=Math.round(eRel(m,t)),w=360*rel/m.n;
+ s+=`<rect x="20" y="276" width="360" height="40" rx="10" fill="var(--bg)" stroke="var(--line)"/><rect x="20" y="276" width="${f1(w)}" height="40" rx="10" fill="${col}" opacity=".22"/><text x="34" y="296" dominant-baseline="central" font-size="14" font-weight="700">Glucose released: ${rel} of ${m.n}</text>`;
+ if(t>=m.T)s+=`<text x="366" y="296" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="700" fill="${col}">✓ done at ${m.T}</text>`;
+ return s}
+function eChart(){const S=eMol('s'),G=eMol('g'),Tm=ET(),N=Math.ceil(Math.max(S.n,G.n)/20)*20,x0=70,x1=730,y0=230,y1=30,X=t=>x0+(x1-x0)*t/Tm,Y=v=>y0-(y0-y1)*v/N;
+ let s=`<text x="${x0}" y="18" font-size="15" font-weight="700">Glucose released over time</text>`;
+ for(let v=0;v<=N;v+=20)s+=`<line x1="${x0}" x2="${x1}" y1="${f1(Y(v))}" y2="${f1(Y(v))}" stroke="var(--line)"/><text x="${x0-8}" y="${f1(Y(v))}" text-anchor="end" dominant-baseline="central" font-size="12" fill="var(--mute)">${v}</text>`;
+ for(let t=0;t<=Tm;t+=5)s+=`<text x="${f1(X(t))}" y="${y0+16}" text-anchor="middle" font-size="12" fill="var(--mute)">${t}</text>`;
+ s+=`<line x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}" stroke="var(--mute)" stroke-width="1.5"/><text x="${(x0+x1)/2}" y="${y0+34}" text-anchor="middle" font-size="13" fill="var(--mute)">Time (steps: each step, every enzyme removes one glucose)</text><text transform="translate(20 ${(y0+y1)/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--mute)">Glucose released</text>`;
+ const path=(m,col,lab,dy)=>{const pts=[];const end=Math.min(et,m.T);for(let t=0;t<=Math.floor(end);t++)pts.push([X(t),Y(m.cum[t])]);if(end%1)pts.push([X(end),Y(eRel(m,end))]);
+  let g=`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(et>=m.T)g+=`<line x1="${f1(X(m.T))}" x2="${f1(X(Math.min(et,Tm)))}" y1="${f1(Y(m.n))}" y2="${f1(Y(m.n))}" stroke="${col}" stroke-width="3.5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+  const q=pts[pts.length-1];g+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="5.5" fill="${col}"/><text x="${f1(Math.min(q[0]+10,x1-4))}" y="${f1(q[1]+dy)}" text-anchor="${q[0]+10>x1-120?'end':'start'}" dominant-baseline="central" font-size="13.5" font-weight="700" fill="${col}" paint-order="stroke" stroke="var(--stagebg)" stroke-width="4">${lab}</text>`;return g};
+ s+=path(S,'var(--st)','Starch',14)+path(G,'var(--gy)','Glycogen',-14);
+ return s}
+function drawE(){$('#esS').innerHTML=eTree('s');$('#esG').innerHTML=eTree('g');$('#echart').innerHTML=eChart();
+ const S=eMol('s'),G=eMol('g'),Tm=ET();$('#eslider').value=Math.round(et/Tm*1000);$('#etime').textContent=`Time ${Math.floor(et+1e-6)}`;
+ const rs=Math.round(eRel(S,et)),rg=Math.round(eRel(G,et));let c;const SN='<b style="color:var(--st)">starch</b>',GN='<b style="color:var(--gy)">glycogen</b>',cap=x=>x.charAt(0)=='<'?x.replace(/>(\w)/,(m,c)=>'>'+c.toUpperCase()):x;
+ if(et<=1e-6)c=`Each molecule has about ${S.n} glucose. ${cap(SN)} has only <b>${S.ends0} chain ends</b>; ${GN} has <b>${G.ends0}</b>. An enzyme works at each end, so ${GN} can be digested at ${G.ends0} places at once.`;
+ else if(et<G.T)c=`${cap(GN)} has released <b>${rg}</b> glucose and ${SN} <b>${rs}</b>. The ${GN} curve rises more steeply because more ends are being digested at the same time.`;
+ else if(et<S.T)c=`${cap(GN)} is fully broken down after <b>${G.T} steps</b>, while ${SN} has released only ${rs} of ${S.n} glucose. ${cap(SN)} keeps giving a slower, steady supply.`;
+ else c=`${cap(GN)} released all its glucose in <b>${G.T} steps</b>; ${SN} took <b>${S.T} steps</b>. More branches mean more ends and faster energy release: ideal for active animals. Plants only need a steady release, so ${SN} suits them.`;
+ $('#ecap').innerHTML=c}
+function stopE(){if(eplay){cancelAnimationFrame(eplay);eplay=null}$('#eplay').textContent='Play'}
+$('#eplay').addEventListener('click',()=>{if(eplay)return stopE();const Tm=ET();if(et>=Tm)et=0;if(reduce){et=Tm;drawE();return}
+ $('#eplay').textContent='Pause';let last=performance.now();const tick=now=>{et=Math.min(Tm,et+(now-last)/300);last=now;drawE();if(et<Tm)eplay=requestAnimationFrame(tick);else stopE()};eplay=requestAnimationFrame(tick)});
+$('#eback').addEventListener('click',()=>{stopE();et=Math.max(0,Math.ceil(et-1e-6)-1);drawE()});
+$('#efwd').addEventListener('click',()=>{stopE();et=Math.min(ET(),Math.floor(et+1e-6)+1);drawE()});
+$('#ereset').addEventListener('click',()=>{stopE();et=0;drawE()});
+$('#eslider').addEventListener('input',ev=>{stopE();et=ev.target.value/1000*ET();drawE()});
+
+/* ---------- carbon bonding builder ---------- */
+const EL={C:{n:'Carbon',v:4,ve:4,c:'#454c57',t:'#fff',r:22},H:{n:'Hydrogen',v:1,ve:1,c:'#ffffff',t:'#15181e',r:15},O:{n:'Oxygen',v:2,ve:6,c:'#e0322f',t:'#fff',r:21},N:{n:'Nitrogen',v:3,ve:5,c:'#2f6fe0',t:'#fff',r:21},P:{n:'Phosphorus',v:5,ve:5,c:'#f08a24',t:'#15181e',r:23},S:{n:'Sulfur',v:2,ve:6,c:'#f2c81d',t:'#15181e',r:22}};
+const VNOTE={C:'4',H:'1',O:'2',N:'3',P:'5 (in phosphate, with one double bond to O)',S:'2'};
+let CA=[],CB=[],cid=1,csel=null,cord=1,cmsg='',msel=new Set(),marq=null,cdm='sel',cam='move',cPull=null;
+let CW=760,CH=420;const WB={x0:-1500,y0:-830,x1:2260,y1:1250};let CV={x:0,y:0,z:1};
+let cVB=()=>({x0:CV.x,y0:CV.y,x1:CV.x+CW/CV.z,y1:CV.y+CH/CV.z}),VX=x=>CV.x+x/CV.z,VY=y=>CV.y+y/CV.z;
+function cSetView(z,ax,ay,fx,fy){z=Math.max(.35,Math.min(2.5,z));const w=CW/z,h=CH/z;let x=ax-fx*w,y=ay-fy*h;x=Math.max(WB.x0,Math.min(WB.x1-w,x));y=Math.max(WB.y0,Math.min(WB.y1-h,y));CV={x,y,z};drawC()}
+function cZoomBy(f){const V=cVB();cSetView(CV.z*f,(V.x0+V.x1)/2,(V.y0+V.y1)/2,.5,.5)}
+function cFit(){if(!CA.length){CV={x:0,y:0,z:1};return drawC()}const xs=CA.map(a=>a.x),ys=CA.map(a=>a.y),x0=Math.min(...xs)-50,x1=Math.max(...xs)+50,y0=Math.min(...ys)-50,y1=Math.max(...ys)+70;
+ const z=Math.min(1.6,CW/(x1-x0),CH/(y1-y0));cSetView(z,(x0+x1)/2,(y0+y1)/2,.5,.5)}
+const cAt=id=>CA.find(a=>a.id==id),cUsed=id=>CB.reduce((s,b)=>s+(b.a==id||b.b==id?b.o:0),0),cFree=id=>EL[cAt(id).el].v-cUsed(id);
+const cBond=(a,b)=>CB.find(x=>(x.a==a&&x.b==b)||(x.a==b&&x.b==a));
+const cNb=id=>CB.filter(b=>b.a==id||b.b==id).map(b=>cAt(b.a==id?b.b:b.a));
+let cFree0=false;function cAdd(el,x,y){const V=cVB(),a=cFree0?{id:cid++,el,x,y}:{id:cid++,el,x:Math.max(V.x0+30,Math.min(V.x1-30,x)),y:Math.max(V.y0+30,Math.min(V.y1-30,y))};CA.push(a);return a}
+function cLink(a,b,o=1){if(a==b||cBond(a,b))return false;if(cFree(a)<o||cFree(b)<o)return false;CB.push({a,b,o});return true}
+const cLen=(e1,e2)=>e1=='H'||e2=='H'?62:78;
+function cSpot(id,el){const a=cAt(id),nb=cNb(id),ns=nb.map(n=>Math.atan2(n.y-a.y,n.x-a.x)),d=cLen(a.el,el),V=cVB(),inb=(x,y)=>x>=V.x0+30&&x<=V.x1-30&&y>=V.y0+30&&y<=V.y1-30;
+ const clr=(x,y)=>Math.min(999,...CA.filter(q=>q.id!=id).map(q=>Math.hypot(q.x-x,q.y-y))),at=t=>[a.x+Math.cos(t)*d,a.y+Math.sin(t)*d];
+ if(nb.length==0){for(const t of [-Math.PI/6,Math.PI/6,Math.PI*5/6,-Math.PI*5/6]){const[x,y]=at(t);if(inb(x,y)&&clr(x,y)>50)return[x,y]}}
+ if(nb.length==1){const n=nb[0],g=cNb(n.id).find(q=>q.id!=id),ux=a.x-n.x,uy=a.y-n.y,turn=g?Math.sign((n.x-g.x)*uy-(n.y-g.y)*ux):0;
+  const cs=[ns[0]+2*Math.PI/3,ns[0]-2*Math.PI/3].map(t=>{const[x,y]=at(t),tv=Math.sign(ux*(y-a.y)-uy*(x-a.x));return{x,y,ok:inb(x,y),c:clr(x,y),tr:(turn?tv==-turn:Math.sign(y-a.y)==-Math.sign(uy))?1:0}}).filter(c=>c.ok&&c.c>40);
+  cs.sort((p,q)=>q.tr-p.tr||q.c-p.c);if(cs.length)return[cs[0].x,cs[0].y]}
+ const comp=[...cComp(id)].map(cAt),mx=comp.reduce((t,q)=>t+q.x,0)/comp.length,my=comp.reduce((t,q)=>t+q.y,0)/comp.length,away=Math.hypot(a.x-mx,a.y-my)>5?Math.atan2(a.y-my,a.x-mx):null;
+ let best=0,bs=-1e9;
+ for(let k=0;k<24;k++){const t=k*Math.PI/12,[x,y]=at(t);if(x<WB.x0||x>WB.x1||y<WB.y0||y>WB.y1)continue;const c=clr(x,y);
+  let sc=Math.min(Math.PI,...ns.map(n=>Math.abs(Math.atan2(Math.sin(t-n),Math.cos(t-n)))));sc+=Math.min(c,80)/40-(c<48?3:0)-(inb(x,y)?0:1.2);if(away!=null)sc+=1.4*Math.cos(t-away);if(sc>bs){bs=sc;best=t}}
+ return at(best)}
+function cComp(id){const seen=new Set([id]),q=[id];while(q.length){const x=q.pop();cNb(x).forEach(n=>{if(!seen.has(n.id)){seen.add(n.id);q.push(n.id)}})}return seen}
+function cPath(a,b){const prev={[a]:null},q=[a];while(q.length){const x=q.shift();if(x==b)break;cNb(x).forEach(n=>{if(!(n.id in prev)){prev[n.id]=x;q.push(n.id)}})}if(!(b in prev))return null;const P=[];for(let x=b;x!=null;x=prev[x])P.unshift(x);return P}
+function cShift(ids,dx,dy,base){const A=[...ids].map(cAt),B=base||Object.fromEntries(A.map(a=>[a.id,[a.x,a.y]]));
+ const xs=A.map(a=>B[a.id][0]+dx),ys=A.map(a=>B[a.id][1]+dy);
+ if(Math.min(...xs)<WB.x0)dx+=WB.x0-Math.min(...xs);else if(Math.max(...xs)>WB.x1)dx-=Math.max(...xs)-WB.x1;
+ if(Math.min(...ys)<WB.y0)dy+=WB.y0-Math.min(...ys);else if(Math.max(...ys)>WB.y1)dy-=Math.max(...ys)-WB.y1;
+ A.forEach(a=>{a.x=B[a.id][0]+dx;a.y=B[a.id][1]+dy})}
+function cRingify(path){const n=path.length;if(n<3)return;const R=78/(2*Math.sin(Math.PI/n)),P=path.map(cAt);
+ let cx=P.reduce((t,a)=>t+a.x,0)/n,cy=P.reduce((t,a)=>t+a.y,0)/n;{const V=cVB();if(V.x1-V.x0>2*R+68){cx=Math.max(V.x0+R+34,Math.min(V.x1-R-34,cx))}if(V.y1-V.y0>2*R+68){cy=Math.max(V.y0+R+34,Math.min(V.y1-R-34,cy))}}
+ let ar=0;P.forEach((a,i)=>{const b=P[(i+1)%n];ar+=a.x*b.y-b.x*a.y});const sg=ar>=0?1:-1,t0=Math.atan2(P[0].y-cy,P[0].x-cx);
+ const inR=new Set(path),old={};CA.forEach(a=>old[a.id]=[a.x,a.y]);
+ P.forEach((a,i)=>{const t=t0+sg*i*2*Math.PI/n;a.x=cx+R*Math.cos(t);a.y=cy+R*Math.sin(t)});
+ P.forEach(r=>{const subs=cNb(r.id).filter(q=>!inR.has(q.id));if(!subs.length)return;const psi=Math.atan2(r.y-cy,r.x-cx),o=old[r.id];
+  const tg=subs.length==1?[psi]:subs.map((_,k)=>psi+(k-(subs.length-1)/2)*1.05);
+  subs.sort((u,v)=>Math.atan2(old[u.id][1]-o[1],old[u.id][0]-o[0])-Math.atan2(old[v.id][1]-o[1],old[v.id][0]-o[0]));
+  subs.forEach((sb,k)=>{const seen=new Set([sb.id]),q=[sb.id];while(q.length){const x=q.pop();cNb(x).forEach(m=>{if(!seen.has(m.id)&&!inR.has(m.id)){seen.add(m.id);q.push(m.id)}})}
+   const a0=Math.atan2(old[sb.id][1]-o[1],old[sb.id][0]-o[0]),rot=tg[k]-a0,c=Math.cos(rot),si=Math.sin(rot);
+   seen.forEach(id=>{const at=cAt(id),vx=old[id][0]-o[0],vy=old[id][1]-o[1];at.x=r.x+vx*c-vy*si;at.y=r.y+vx*si+vy*c})})});
+ cShift(cComp(path[0]),0,0)}
+const cSelIds=()=>msel.size?msel:csel&&cAt(csel)?cComp(csel):null;
+function cCentre(ids,B){const A=[...ids].map(i=>B?B[i]:[cAt(i).x,cAt(i).y]),xs=A.map(q=>q[0]),ys=A.map(q=>q[1]);return[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]}
+function cRotate(ids,ang,B,c){B=B||Object.fromEntries([...ids].map(i=>{const q=cAt(i);return[i,[q.x,q.y]]}));c=c||cCentre(ids,B);const co=Math.cos(ang),si=Math.sin(ang);
+ [...ids].forEach(i=>{const q=cAt(i),vx=B[i][0]-c[0],vy=B[i][1]-c[1];q.x=c[0]+vx*co-vy*si;q.y=c[1]+vx*si+vy*co})}
+function cKeep(ids){const A=[...ids].map(cAt),V=cVB(),m=30,x0=Math.min(...A.map(q=>q.x)),x1=Math.max(...A.map(q=>q.x)),y0=Math.min(...A.map(q=>q.y))-(msel.size?50/CV.z:0),y1=Math.max(...A.map(q=>q.y));let dx=0,dy=0;
+ if(x1-x0<V.x1-V.x0-2*m){if(x0<V.x0+m)dx=V.x0+m-x0;else if(x1>V.x1-m)dx=V.x1-m-x1}if(y1-y0<V.y1-V.y0-2*m){if(y0<V.y0+m)dy=V.y0+m-y0;else if(y1>V.y1-m)dy=V.y1-m-y1}if(dx||dy)cShift(ids,dx,dy)}
+function cCyclic(id){const C=cComp(id);let e=0;CB.forEach(b=>{if(C.has(b.a))e++});return e>=C.size}
+function cBendSetup(d){const C=[...cComp(d.id)];let far=d.id,fd=-1;const dist={[d.id]:0},q=[d.id];while(q.length){const x=q.shift();cNb(x).forEach(n=>{if(!(n.id in dist)){dist[n.id]=dist[x]+1;q.push(n.id)}})}
+ const heavy=C.filter(i=>cAt(i).el!='H');(heavy.length>1?heavy:C).forEach(i=>{if(dist[i]>fd){fd=dist[i];far=i}});
+ const path=cPath(far,d.id),onP=new Map(path.map((id,i)=>[id,i])),att={},qq=[...path];path.forEach(id=>att[id]=onP.get(id));
+ while(qq.length){const x=qq.shift();cNb(x).forEach(n=>{if(!(n.id in att)){att[n.id]=att[x];qq.push(n.id)}})}
+ const B=Object.fromEntries(C.map(i=>{const t=cAt(i);return[i,[t.x,t.y]]})),Ls=path.slice(1).map((id,i)=>cLen(cAt(path[i]).el,cAt(id).el));
+ const ang=P=>P.map((_,i)=>i?Math.atan2(P[i][1]-P[i-1][1],P[i][0]-P[i-1][0]):P.length>1?Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]):0);
+ Object.assign(d,{path,att,B,Ls,ang,a0:ang(path.map(i=>B[i])),C})}
+function cBendTo(d,tx,ty){const n=d.path.length,L=d.Ls;if(n<2)return;const P0=d.path.map(i=>[cAt(i).x,cAt(i).y]),root=P0[0];
+ const tot=L.reduce((a,b)=>a+b,0),Lc=cLen(cAt(d.path[0]).el,cAt(d.path[n-1]).el);let dx=tx-root[0],dy=ty-root[1],c=Math.hypot(dx,dy);
+ const cmin=n>=3?Lc*.92:L[0];if(c<cmin){if(c<1){dx=1;dy=0;c=1}dx*=cmin/c;dy*=cmin/c;c=cmin}
+ let P;
+ if(c>=tot-.5||n<3){const ux=dx/c,uy=dy/c;P=[root];for(let i=1;i<n;i++)P.push([P[i-1][0]+ux*L[i-1],P[i-1][1]+uy*L[i-1]])}
+ else{const Lm=Math.max(...L),Phi=R=>L.reduce((t,l)=>t+2*Math.asin(Math.min(1,l/(2*R))),0),F=R=>2*R*Math.sin(Phi(R)/2);
+  let lo=Lm/2,hi=1e5;{let a=Lm/2,b=1e5;for(let k=0;k<60;k++){const m=(a+b)/2;Phi(m)>2*Math.PI?a=m:b=m}lo=b}
+  for(let k=0;k<60;k++){const m=(lo+hi)/2;F(m)<c?lo=m:hi=m}const R=(lo+hi)/2;
+  const mk=sg=>{let a=0;const Q=[[R,0]];L.forEach(l=>{a+=2*Math.asin(Math.min(1,l/(2*R)));Q.push([R*Math.cos(a),sg*R*Math.sin(a)])});
+   const q0=Q[0],qe=Q[n-1],r=Math.atan2(dy,dx)-Math.atan2(qe[1]-q0[1],qe[0]-q0[0]),co=Math.cos(r),si=Math.sin(r);
+   return Q.map(q=>{const vx=q[0]-q0[0],vy=q[1]-q0[1];return[root[0]+vx*co-vy*si,root[1]+vx*si+vy*co]})};
+  const A=mk(1),B=mk(-1),mi=n>>1,dA=Math.hypot(A[mi][0]-P0[mi][0],A[mi][1]-P0[mi][1]),dB=Math.hypot(B[mi][0]-P0[mi][0],B[mi][1]-P0[mi][1]);P=dA<=dB?A:B}
+ const a1=d.ang(P);
+ d.C.forEach(id=>{const k=d.att[id],t=cAt(id);if(d.path[k]==id){t.x=P[k][0];t.y=P[k][1];return}const r=a1[k]-d.a0[k],co=Math.cos(r),si=Math.sin(r),bp=d.B[d.path[k]],vx=d.B[id][0]-bp[0],vy=d.B[id][1]-bp[1];t.x=P[k][0]+vx*co-vy*si;t.y=P[k][1]+vx*si+vy*co})}
+function cCloseRing(id,lim=75){const a=cAt(id);if(!a||cFree(id)<1)return null;const C=cComp(id);let best=null,bd=lim;
+ CA.forEach(o=>{if(o.id==id||!C.has(o.id)||cFree(o.id)<1||cBond(id,o.id))return;const dd=Math.hypot(o.x-a.x,o.y-a.y);if(dd<bd){const P=cPath(id,o.id);if(P&&P.length>=3){bd=dd;best=o}}});
+ if(!best)return null;return cJoin(id,best.id,1)}
+function cAttach(ids){const M=new Set(ids);let best=null,bd=72;
+ CA.forEach(m=>{if(!M.has(m.id)||cFree(m.id)<1)return;CA.forEach(o=>{if(M.has(o.id)||cFree(o.id)<1)return;const d=Math.hypot(m.x-o.x,m.y-o.y);if(d<bd){bd=d;best=[m,o]}})});
+ if(!best)return null;const[m,o]=best,L=cLen(m.el,o.el),d=Math.hypot(m.x-o.x,m.y-o.y);let t=d>1?[o.x+(m.x-o.x)/d*L,o.y+(m.y-o.y)/d*L]:null;
+ if(!t||(M.size==1&&CA.some(q=>q.id!=m.id&&q.id!=o.id&&Math.hypot(q.x-t[0],q.y-t[1])<40)))t=cSpot(o.id,m.el);
+ cLink(o.id,m.id,1);cShift(M,t[0]-m.x,t[1]-m.y);return[m,o]}
+const cAttachMsg=r=>r?` It bonded to the ${EL[r[1].el].n.toLowerCase()} it was dropped on.`:'';
+function cJoin(a,b,o){const same=cComp(a).has(b),path=same?cPath(a,b):null,B=cAt(b),tgt=same?null:cSpot(a,B.el),cb=same?null:cComp(b);
+ if(!cLink(a,b,o))return false;
+ if(same)cRingify(path);else cShift(cb,tgt[0]-B.x,tgt[1]-B.y);return same?path.length:true}
+function cFreeBox(w,h){const V=cVB();let best=null,bs=-1;for(let gy=0;gy<=6;gy++)for(let gx=0;gx<=8;gx++){const cx=V.x0+30+w/2+(V.x1-V.x0-60-w)*gx/8,cy=V.y0+30+h/2+(V.y1-V.y0-60-h)*gy/6;let m=CA.length?Math.min(...CA.map(a=>Math.max(Math.abs(a.x-cx)-w/2,Math.abs(a.y-cy)-h/2))):999;m-=Math.hypot(cx-(V.x0+V.x1)/2,cy-(V.y0+V.y1)/2)*.02;if(m>bs){bs=m;best=[cx,cy]}}return best}
+function cFreeSpot(){for(let k=0;k<60;k++){const x=VX(60+(k*137)%Math.max(60,CW-120)),y=VY(60+((k*89)%Math.max(60,CH-120)));if(CA.every(a=>Math.hypot(a.x-x,a.y-y)>70))return[x,y]}return[VX(380),VY(210)]}
+function cTapAdd(el){if(CA.length>=70){cmsg='The work area is full. Clear or delete some atoms first.';return drawC()}
+ if(csel&&cAt(csel)&&cFree(csel)>=1){const[x,y]=cSpot(csel,el),n=cAdd(el,x,y),P=cAt(csel);cLink(csel,n.id,1);csel=el!='H'&&cFree(n.id)>0?n.id:cFree(P.id)>0?P.id:null;cmsg=`${EL[el].n} bonded to the ${EL[P.el].n.toLowerCase()}.`+(csel==n.id?` The new ${EL[el].n.toLowerCase()} is selected, so the next atom you click joins onto it and the chain grows. To close a ring, click the first atom of the chain.`:csel?' Click more atoms to bond them here.':' That atom now has all its bonds.')}
+ else{const[x,y]=cFreeSpot(),n=cAdd(el,x,y);csel=EL[el].v>1?n.id:null;cmsg=`${EL[el].n} added.${csel?' It is selected: click an atom button to bond a new atom to it.':''}`}
+ drawC()}
+function cDrop(el,x,y){if(CA.length>=70)return;const n=cAdd(el,x,y);let near=null,nd=95;CA.forEach(a=>{if(a.id==n.id)return;const d=Math.hypot(a.x-n.x,a.y-n.y);if(d<nd&&cFree(a.id)>=1){nd=d;near=a}});
+ if(near){cLink(near.id,n.id,1);const want=cLen(n.el,near.el),d=Math.hypot(n.x-near.x,n.y-near.y);if(d<1){[n.x,n.y]=cSpot(near.id,n.el)}else{n.x=near.x+(n.x-near.x)/d*want;n.y=near.y+(n.y-near.y)/d*want}cShift([n.id],0,0);cmsg=`${EL[el].n} bonded to ${EL[near.el].n.toLowerCase()}.`}else cmsg=`${EL[el].n} added. Drop it close to another atom to bond them.`;
+ drawC()}
+function cDelete(id){CA=CA.filter(a=>a.id!=id);CB=CB.filter(b=>b.a!=id&&b.b!=id);if(csel==id)csel=null;msel.delete(id)}
+function cChain(n,x0=380-(n-1)*33.75,y0=200){const ids=[];for(let i=0;i<n;i++){const a=cAdd('C',x0+i*67.5,y0+(i%2?-19.5:19.5));if(i)cLink(ids[i-1],a.id,1);ids.push(a.id)}return ids}
+function cRing(els,cx,cy,R=78/(2*Math.sin(Math.PI/els.length))){const ids=els.map((el,i)=>{const t=-Math.PI/2+i*2*Math.PI/els.length;return cAdd(el,cx+R*Math.cos(t),cy+R*Math.sin(t)).id});ids.forEach((id,i)=>cLink(id,ids[(i+1)%ids.length],1));return ids}
+function cFill(){let k=0;for(const a of [...CA]){if(a.el=='H')continue;while(cFree(a.id)>0&&CA.length<90){const[x,y]=cSpot(a.id,'H'),h=cAdd('H',x,y);cLink(a.id,h.id,1);k++}}return k}
+function cExample(k){CA=[];CB=[];csel=null;msel.clear();CV={x:0,y:0,z:1};cFree0=true;const _V=cVB;cVB=()=>({x0:-2000,y0:-2000,x1:3000,y1:3000});
+ if(k=='methane'){cAdd('C',380,210);cFill()}
+ else if(k=='ethene'){const a=cAdd('C',341,210),b=cAdd('C',419,210);cLink(a.id,b.id,2);cFill()}
+ else if(k=='co2'){const o1=cAdd('O',302,210),c=cAdd('C',380,210),o2=cAdd('O',458,210);cLink(o1.id,c.id,2);cLink(c.id,o2.id,2)}
+ else if(k=='ethanol'){const a=cAdd('C',312.5,220),b=cAdd('C',380,181),o=cAdd('O',447.5,220);cLink(a.id,b.id);cLink(b.id,o.id);cFill()}
+ else if(k=='glycine'){const n=cAdd('N',245,220),a=cAdd('C',312.5,181),c=cAdd('C',380,220),o1=cAdd('O',380,298),o2=cAdd('O',447.5,181);cLink(n.id,a.id);cLink(a.id,c.id);cLink(c.id,o1.id,2);cLink(c.id,o2.id);cFill()}
+cFree0=false;cVB=_V;
+ if(CA.length){const V=cVB(),c=cCentre(CA.map(a=>a.id));cShift(CA.map(a=>a.id),(V.x0+V.x1)/2-c[0],(V.y0+V.y1)/2-c[1])}
+ cmsg={methane:'Methane: one carbon using all 4 of its bonds to hydrogen.',ethene:'Ethene: two carbons share a double bond (2 of each carbon’s 4 bonds), plus 2 hydrogens each.',co2:'Carbon dioxide: carbon makes two double bonds, one to each oxygen (2 + 2 = 4 bonds).',ethanol:'Ethanol: a 2-carbon chain with an –OH group. Every carbon still has 4 bonds.',glycine:'Glycine: the simplest amino acid, with nitrogen (3 bonds) in the amino group and a C=O double bond in the carboxyl group.'}[k];
+ drawC()}
+function cFormula(){const n={};CA.forEach(a=>n[a.el]=(n[a.el]||0)+1);const ks=Object.keys(n).sort((a,b)=>(a=='C'?-2:a=='H'?-1:0)-(b=='C'?-2:b=='H'?-1:0)||a.localeCompare(b));
+ const sub=x=>String(x).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);return ks.map(k=>k+(n[k]>1?sub(n[k]):'')).join('')}
+function drawC(){const sv=$('#cbsvg'),dots=$('#cdots').checked;let s='';sv.setAttribute('viewBox',`${f1(CV.x)} ${f1(CV.y)} ${f1(CW/CV.z)} ${f1(CH/CV.z)}`);$('#czlab').textContent=Math.round(CV.z*100)+'%';$('#czoom').value=Math.round(CV.z*100);
+ let ov=`<g id="ctrash"><rect x="${f1(CW-160)}" y="${f1(CH-68)}" width="148" height="56" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4"/><text x="${f1(CW-86)}" y="${f1(CH-40)}" text-anchor="middle" dominant-baseline="central" font-size="13" fill="var(--mute)">Drag here to remove</text></g>`;
+ if(!CA.length)ov+=`<text x="${f1(CW/2)}" y="${f1(CH/2-14)}" text-anchor="middle" font-size="18" fill="var(--mute)">Drag an atom here, or click one on the left.</text><text x="${f1(CW/2)}" y="${f1(CH/2+14)}" text-anchor="middle" font-size="15" fill="var(--mute)">Try Examples, or build a chain or a ring.</text>`;
+ s+=`<g transform="translate(${f1(CV.x)} ${f1(CV.y)}) scale(${1/CV.z})">${ov}</g>`;
+ CB.forEach((b,i)=>{const A=cAt(b.a),B=cAt(b.b),dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,offs=b.o==1?[0]:b.o==2?[-4.5,4.5]:[-7,0,7];
+  if(cPull&&(b.a==cPull||b.b==cPull)){s+=`<line x1="${f1(A.x)}" y1="${f1(A.y)}" x2="${f1(B.x)}" y2="${f1(B.y)}" stroke="var(--ox)" stroke-width="2" stroke-dasharray="6 5" pointer-events="none"/>`;return}
+  s+=`<g class="bh" data-b="${i}"><line x1="${f1(A.x)}" y1="${f1(A.y)}" x2="${f1(B.x)}" y2="${f1(B.y)}" stroke="transparent" stroke-width="22"/>`+offs.map(o=>`<line x1="${f1(A.x+nx*o)}" y1="${f1(A.y+ny*o)}" x2="${f1(B.x+nx*o)}" y2="${f1(B.y+ny*o)}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`).join('')+'</g>'});
+ CA.forEach(a=>{const E=EL[a.el],f=cFree(a.id),sel=a.id==csel;let g=`<g class="atom" data-id="${a.id}">`;
+  if(sel)g+=`<circle cx="${f1(a.x)}" cy="${f1(a.y)}" r="${E.r+8}" fill="var(--hl)" opacity=".8"/>`;
+  if(msel.has(a.id))g+=`<circle cx="${f1(a.x)}" cy="${f1(a.y)}" r="${E.r+7}" fill="var(--w)" fill-opacity=".15" stroke="var(--w)" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+  g+=`<circle class="core" cx="${f1(a.x)}" cy="${f1(a.y)}" r="${E.r}" fill="${E.c}" stroke="${a.el=='C'?'var(--neon)':'var(--ink)'}" stroke-width="${a.el=='C'?3.5:1.6}"/><text x="${f1(a.x)}" y="${f1(a.y)}" text-anchor="middle" dominant-baseline="central" font-size="${a.el=='H'?15:18}" font-weight="700" fill="${E.t}" pointer-events="none">${a.el}</text>`;
+  if(dots&&f>0){const ns=cNb(a.id).map(n=>Math.atan2(n.y-a.y,n.x-a.x)),ch=[];
+   for(let k=0;k<f;k++){let bt=0,bs=-1;for(let j=0;j<24;j++){const t=-Math.PI/2+j*Math.PI/12,all=[...ns,...ch];const sc=all.length?Math.min(...all.map(n=>Math.abs(Math.atan2(Math.sin(t-n),Math.cos(t-n))))):Math.PI-j*.001;if(sc>bs){bs=sc;bt=t}}ch.push(bt)}
+   ch.forEach(t=>g+=`<circle cx="${f1(a.x+Math.cos(t)*(E.r+7))}" cy="${f1(a.y+Math.sin(t)*(E.r+7))}" r="3.6" fill="var(--en)" stroke="var(--ink)" stroke-width="1" pointer-events="none"/>`)}
+  s+=g+'</g>'});
+ if(msel.size&&!marq){const A=[...msel].map(cAt).filter(Boolean);if(A.length){const pad=30,x0=Math.min(...A.map(q=>q.x))-pad,x1=Math.max(...A.map(q=>q.x))+pad,y0=Math.min(...A.map(q=>q.y))-pad,y1=Math.max(...A.map(q=>q.y))+pad,cx=(x0+x1)/2,k=1/CV.z,hy=y0-34*k;
+  s=s.replace('<g class="bh"',`<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(x1-x0)}" height="${f1(y1-y0)}" rx="${f1(10*k)}" fill="none" stroke="var(--w)" stroke-width="${f1(1.2*k)}" stroke-dasharray="${f1(5*k)} ${f1(4*k)}" pointer-events="none"/><g class="bh"`);
+  s+=`<line x1="${f1(cx)}" y1="${f1(y0)}" x2="${f1(cx)}" y2="${f1(hy)}" stroke="var(--w)" stroke-width="${f1(1.5*k)}" pointer-events="none"/><g class="rot" style="cursor:grab"><circle cx="${f1(cx)}" cy="${f1(hy)}" r="${f1(16*k)}" fill="var(--w)" stroke="var(--bg)" stroke-width="${f1(2*k)}"/><text x="${f1(cx)}" y="${f1(hy)}" text-anchor="middle" dominant-baseline="central" font-size="${f1(18*k)}" font-weight="700" fill="#fff" pointer-events="none">⟳</text><title>Drag to rotate the selection</title></g>`}}
+ if(marq){const x=Math.min(marq.x0,marq.x1),y=Math.min(marq.y0,marq.y1);s+=`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.abs(marq.x1-marq.x0))}" height="${f1(Math.abs(marq.y1-marq.y0))}" fill="var(--w)" fill-opacity=".1" stroke="var(--w)" stroke-width="${f1(1.5/CV.z)}" stroke-dasharray="${f1(6/CV.z)} ${f1(4/CV.z)}" pointer-events="none"/>`}
+ sv.innerHTML=s;
+ const open=CA.reduce((t,a)=>t+cFree(a.id),0),S=csel&&cAt(csel);
+ $('#cstat').innerHTML=CA.length?`<span>Formula <b class="f">${cFormula()}</b></span><span>${CA.length} atom${CA.length>1?'s':''}, ${CB.length} bond${CB.length==1?'':'s'}</span><span>${open?`<b style="color:var(--en)">${open}</b> bonding site${open>1?'s':''} still open`:'<b style="color:var(--st)">✓ Every atom has its full number of bonds</b>'}</span>`+(S?`<span><b>Selected:</b> ${EL[S.el].n}, ${cUsed(S.id)} of ${EL[S.el].v} bonds used</span>`:msel.size?`<span><b>Selected:</b> ${msel.size} atom${msel.size>1?'s':''}</span>`:''):'<span>No atoms yet.</span>';
+ $('#ccap').innerHTML=cmsg||'Carbon (C) shows 4 dots: it can make 4 bonds. Hydrogen makes 1, oxygen 2, nitrogen 3.';
+ $$('#cbond button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==cord));$$('#cdrag button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==cdm));$$('#cam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==cam))}
+function svgPt(sv,cx,cy){const p=sv.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(sv.getScreenCTM().inverse())}
+(()=>{const pal=$('#apal');pal.innerHTML='<span class="lbl2">Atoms</span>'+Object.keys(EL).map(k=>`<button class="abtn" data-el="${k}" aria-label="${EL[k].n}: makes ${EL[k].v} bond${EL[k].v>1?'s':''}"><span class="ad" style="background:${EL[k].c};color:${EL[k].t}${k=='C'?';border:3px solid var(--neon)':''}">${k}</span><span class="nm">${EL[k].n}</span> <small>${EL[k].v} bond${EL[k].v>1?'s':''}</small></button>`).join('');
+ pal.querySelectorAll('.abtn').forEach(btn=>{let st=null,gh=null;
+  btn.addEventListener('pointerdown',ev=>{st={x:ev.clientX,y:ev.clientY};btn.setPointerCapture(ev.pointerId)});
+  btn.addEventListener('pointermove',ev=>{if(!st)return;if(!gh&&Math.hypot(ev.clientX-st.x,ev.clientY-st.y)>6){const E=EL[btn.dataset.el];gh=document.createElement('div');gh.className='aghost'+(btn.dataset.el=='C'?' c':'');gh.style.background=E.c;gh.style.color=E.t;gh.textContent=btn.dataset.el;document.body.append(gh)}
+   if(gh){gh.style.left=ev.clientX+'px';gh.style.top=ev.clientY+'px'}});
+  const end=ev=>{if(!st)return;const was=gh;st=null;if(gh){gh.remove();gh=null}
+   if(was){const sv=$('#cbsvg'),r=sv.getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){const p=svgPt(sv,ev.clientX,ev.clientY);cDrop(btn.dataset.el,p.x,p.y)}}
+   else if(ev.type=='pointerup')cTapAdd(btn.dataset.el)};
+  btn.addEventListener('pointerup',end);btn.addEventListener('pointercancel',end);
+  btn.addEventListener('keydown',ev=>{if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();cTapAdd(btn.dataset.el)}})});
+ const sv=$('#cbsvg');let drag=null,pan=null,pinch=null,rot=null;const tp=new Map();
+ const inTrash=p=>(p[0]-CV.x)*CV.z>CW-160&&(p[1]-CV.y)*CV.z>CH-68;
+ const startPinch=()=>{const [A,B]=[...tp.values()],r=sv.getBoundingClientRect(),mx=(A.x+B.x)/2,my=(A.y+B.y)/2,w=svgPt(sv,mx,my);
+  if(rot){cRotate(rot.ids,0,rot.B,rot.c);rot=null}if(drag&&drag.base)cShift(drag.ids,0,0,drag.base);if(drag&&drag.mode=='pull'){const q=cAt(drag.id);q.x=drag.p0[0];q.y=drag.p0[1]}if(drag&&drag.mode=='bend')Object.entries(drag.B).forEach(([i,q])=>{const t=cAt(+i);if(t){t.x=q[0];t.y=q[1]}});cPull=null;drag=null;marq=null;pan=null;pinch={d0:Math.hypot(A.x-B.x,A.y-B.y)||1,z0:CV.z,wx:w.x,wy:w.y};drawC()};
+ sv.addEventListener('pointerdown',ev=>{if(ev.pointerType=='touch'){tp.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(tp.size==2){startPinch();return}if(tp.size>2)return}
+  const g=ev.target.closest('.atom'),bh=ev.target.closest('.bh'),rh=ev.target.closest('.rot');
+  const mod=ev.shiftKey||ev.metaKey||ev.ctrlKey;
+  if(g&&mod){const id=+g.dataset.id;if(csel&&!msel.size)cComp(csel).forEach(i=>msel.add(i));const C=cComp(id),on=msel.has(id);C.forEach(i=>on?msel.delete(i):msel.add(i));csel=null;cmsg=on?`Removed from the selection. ${msel.size} atom${msel.size==1?'':'s'} selected.`:`Added to the selection${C.size>1?' (its whole molecule)':''}. ${msel.size} atom${msel.size==1?'':'s'} selected. Drag any selected atom to move them all, or drag the ⟳ handle to rotate.`;ev.preventDefault();drawC();return}
+  if(rh&&msel.size){const p=svgPt(sv,ev.clientX,ev.clientY),ids=new Set(msel),B=Object.fromEntries([...ids].map(i=>{const q=cAt(i);return[i,[q.x,q.y]]})),c=cCentre(ids,B);rot={ids,B,c,a0:Math.atan2(p.y-c[1],p.x-c[0]),ang:0};(()=>{try{sv.setPointerCapture(ev.pointerId)}catch(e){}})();ev.preventDefault();return}
+  if(g&&msel.size&&msel.has(+g.dataset.id)){const a=cAt(+g.dataset.id),p=svgPt(sv,ev.clientX,ev.clientY),ids=new Set(msel);drag={id:a.id,dx:a.x-p.x,dy:a.y-p.y,sx:ev.clientX,sy:ev.clientY,moved:false,mode:'mol',multi:true,ids,base:Object.fromEntries([...ids].map(i=>{const q=cAt(i);return[i,[q.x,q.y]]})),p0:[a.x,a.y],pt:[p.x,p.y]};(()=>{try{sv.setPointerCapture(ev.pointerId)}catch(e){}})();ev.preventDefault()}
+  else if(g){msel.clear();const a=cAt(+g.dataset.id),p=svgPt(sv,ev.clientX,ev.clientY),nb=cNb(a.id),ids=nb.length>1?cComp(a.id):null;drag={id:a.id,dx:a.x-p.x,dy:a.y-p.y,sx:ev.clientX,sy:ev.clientY,moved:false,mode:nb.length==0?'free':cam=='pull'?'pull':(cam=='bend'||(nb.length==1&&a.el!='H'))&&!cCyclic(a.id)?'bend':nb.length==1?'pivot':'mol',nb:nb[0]&&nb[0].id,ids,base:ids&&Object.fromEntries([...ids].map(i=>{const q=cAt(i);return[i,[q.x,q.y]]})),p0:[a.x,a.y],pt:[p.x,p.y]};if(drag.mode=='bend')cBendSetup(drag);else if(cam=='bend'&&nb.length>1)cmsg='Molecules that already contain a ring can’t bend, so this one moves as a whole.';(()=>{try{sv.setPointerCapture(ev.pointerId)}catch(e){}})();ev.preventDefault()}
+  else if(bh){const b=CB[+bh.dataset.b],A=cAt(b.a),B=cAt(b.b);
+   if(cord==0){CB.splice(+bh.dataset.b,1);cmsg=`Bond between ${EL[A.el].n.toLowerCase()} and ${EL[B.el].n.toLowerCase()} removed.`}
+   else if(cord==b.o)cmsg='That bond is already this type.';
+   else if(cFree(b.a)+b.o>=cord&&cFree(b.b)+b.o>=cord){b.o=cord;cmsg=`Now a ${['','single','double','triple'][cord]} bond: ${cord} shared pair${cord>1?'s':''} of electrons.`}
+   else cmsg=`Can’t make a ${['','single','double','triple'][cord]} bond here: ${[A,B].filter(x=>cFree(x.id)+b.o<cord).map(x=>EL[x.el].n.toLowerCase()).join(' and ')} would have too many bonds.`;
+   drawC()}
+  else{const p=svgPt(sv,ev.clientX,ev.clientY);(()=>{try{sv.setPointerCapture(ev.pointerId)}catch(e){}})();
+   if(cdm=='pan'||ev.altKey||ev.button==1)pan={sx:ev.clientX,sy:ev.clientY,x0:CV.x,y0:CV.y};else marq={x0:p.x,y0:p.y,x1:p.x,y1:p.y,sx:ev.clientX,sy:ev.clientY,add:mod}}});
+ sv.addEventListener('pointermove',ev=>{if(ev.pointerType=='touch'&&tp.has(ev.pointerId))tp.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+  if(pinch&&tp.size>=2){const [A,B]=[...tp.values()],r=sv.getBoundingClientRect(),z=Math.max(.35,Math.min(2.5,pinch.z0*Math.hypot(A.x-B.x,A.y-B.y)/pinch.d0));cSetView(z,pinch.wx,pinch.wy,((A.x+B.x)/2-r.left)/r.width,((A.y+B.y)/2-r.top)/r.height);return}
+  if(rot){const p=svgPt(sv,ev.clientX,ev.clientY);let a=Math.atan2(p.y-rot.c[1],p.x-rot.c[0])-rot.a0;if(ev.shiftKey)a=Math.round(a/(Math.PI/12))*Math.PI/12;rot.ang=a;cRotate(rot.ids,a,rot.B,rot.c);drawCLite();return}
+  if(pan){const r=sv.getBoundingClientRect(),k=CW/CV.z/r.width;cSetView(CV.z,pan.x0-(ev.clientX-pan.sx)*k,pan.y0-(ev.clientY-pan.sy)*k,0,0);return}
+  if(marq){const p=svgPt(sv,ev.clientX,ev.clientY);marq.x1=p.x;marq.y1=p.y;drawCLite();return}
+  if(!drag)return;if(!drag.moved&&Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<5)return;drag.moved=true;const p=svgPt(sv,ev.clientX,ev.clientY),a=cAt(drag.id);drag.pt=[p.x,p.y];
+  if(drag.mode=='bend'){cBendTo(drag,p.x+drag.dx,p.y+drag.dy)}
+  else if(drag.mode=='pull'){cPull=a.id;a.x=p.x+drag.dx;a.y=p.y+drag.dy}
+  else if(drag.mode=='free'){a.x=Math.max(WB.x0,Math.min(WB.x1,p.x+drag.dx));a.y=Math.max(WB.y0,Math.min(WB.y1,p.y+drag.dy))}
+  else if(drag.mode=='pivot'&&Math.hypot(p.x-cAt(drag.nb).x,p.y-cAt(drag.nb).y)>2.1*cLen(a.el,cAt(drag.nb).el)){drag.mode='pull';drag.auto=true;cPull=a.id;a.x=p.x+drag.dx;a.y=p.y+drag.dy}
+  else if(drag.mode=='pivot'){const n=cAt(drag.nb),L=cLen(a.el,n.el),t=Math.atan2(p.y-n.y,p.x-n.x);a.x=n.x+Math.cos(t)*L;a.y=n.y+Math.sin(t)*L}
+  else cShift(drag.ids,p.x+drag.dx-drag.p0[0],p.y+drag.dy-drag.p0[1],drag.base);
+  const tr=inTrash([p.x,p.y]);$('#ctrash rect').setAttribute('stroke',tr?'var(--ox)':'var(--line)');drawCLite()});
+ const up=ev=>{if(ev.pointerType=='touch')tp.delete(ev.pointerId);
+  if(pinch){if(tp.size<2)pinch=null;return}
+  if(rot){let d=Math.round(rot.ang*180/Math.PI);d=((d+540)%360)-180;cmsg=`Rotated the selection by ${Math.abs(d)}° ${d>=0?'clockwise':'anticlockwise'}. The letters stay upright; bonds keep their length. (Hold Shift while rotating for 15° steps.)`;cKeep(rot.ids);rot=null;drawC();return}
+  if(pan){pan=null;return}
+  if(marq){const m=marq;marq=null;if(Math.hypot(ev.clientX-m.sx,ev.clientY-m.sy)<6){if(!m.add){msel.clear();csel=null;cmsg=''}drawC();return}
+   const x0=Math.min(m.x0,m.x1),x1=Math.max(m.x0,m.x1),y0=Math.min(m.y0,m.y1),y1=Math.max(m.y0,m.y1),hit=CA.filter(a=>a.x>=x0&&a.x<=x1&&a.y>=y0&&a.y<=y1);
+   if(!m.add)msel=new Set();else if(csel)cComp(csel).forEach(i=>msel.add(i));hit.forEach(a=>cComp(a.id).forEach(i=>msel.add(i)));csel=null;
+   cmsg=msel.size?`${msel.size} atom${msel.size>1?'s':''} selected${msel.size>hit.length?' (whole molecules are selected, so their bonds keep their length)':''}. Drag any selected atom to move them all, drag them onto the bin area, or press Delete selected.`:'No atoms inside the box.';drawC();return}
+  if(!drag)return;const d=drag;drag=null;const a=cAt(d.id);
+  if(d.moved&&d.mode=='bend'){if(inTrash(d.pt)){cDelete(a.id);cmsg=`${EL[a.el].n} removed.`;drawC();return}
+   const r=cCloseRing(a.id,100);cmsg=r>=3?`The chain bent round and closed into a <b>ring of ${r} atoms</b>, which snapped into shape so every bond is the same length.`:(cFree(a.id)<1?`The chain bent, but this ${EL[a.el].n.toLowerCase()} has no free bonding dots, so it can’t close a ring. Pull off a hydrogen from each end first.`:'The chain bends at each bond, but every bond keeps its length. Bring the end atom next to the other end and let go to close a ring.');drawC();return}
+  if(d.moved&&d.mode=='pull'){cPull=null;const far=Math.hypot(a.x-d.p0[0],a.y-d.p0[1])>45||d.auto;
+   if(inTrash(d.pt)){cDelete(a.id);cmsg=`${EL[a.el].n} pulled off and removed.`}
+   else if(far){const k=cNb(a.id).length;CB=CB.filter(b=>b.a!=a.id&&b.b!=a.id);const r=cAttach([a.id]);cmsg=`${EL[a.el].n} pulled off: ${k} bond${k>1?'s':''} broke, so it has ${EL[a.el].v} bonding dot${EL[a.el].v>1?'s':''} again.`+cAttachMsg(r)}
+   else{a.x=d.p0[0];a.y=d.p0[1];cmsg='Pull further to break the bond.'}
+   drawC();return}
+  if(d.moved){if(inTrash(d.pt)){if(d.mode=='mol'){const k=d.ids.size;[...d.ids].forEach(cDelete);cmsg=d.multi?`${k} selected atom${k>1?'s':''} removed.`:'Molecule removed.'}else{cDelete(a.id);cmsg=`${EL[a.el].n} removed.`}}else if(d.multi)cmsg=`Moved ${d.ids.size} selected atom${d.ids.size>1?'s':''} together.`+cAttachMsg(cAttach(d.ids));else if(d.mode=='mol'){const r=cAttach(d.ids);cmsg=r?`Joined: the ${EL[r[0].el].n.toLowerCase()} bonded to the ${EL[r[1].el].n.toLowerCase()} it was dropped on.`:'The whole molecule moves together, so its bonds keep their length. Drop one of its atoms onto another atom to join them.'}else if(d.mode=='free'){const r=cAttach([a.id]);cmsg=r?`${EL[a.el].n} bonded to the ${EL[r[1].el].n.toLowerCase()}.`:`${EL[a.el].n} moved. Drop it onto another atom to bond them.`}else if(d.mode=='pivot')cmsg=`The ${EL[a.el].n.toLowerCase()} swings around the atom it is bonded to; the bond keeps its length.`;drawC();return}
+  if(ev.type!='pointerup')return;
+  if(d.multi){msel.clear();drawC();return}
+  if(!csel||!cAt(csel)){csel=a.id;cmsg=`${EL[a.el].n} selected: ${cUsed(a.id)} of ${EL[a.el].v} bonds used. Click another atom to bond to it, or click an atom button to add one.`}
+  else if(csel==a.id){csel=null;cmsg=''}
+  else{const o=cord||1,A=cAt(csel),ex=cBond(csel,a.id);
+   if(ex)cmsg='These two atoms are already bonded. To change the bond, pick a bond type and click the bond.';
+   else if(cFree(csel)>=o&&cFree(a.id)>=o){const r=cJoin(csel,a.id,o);cmsg=`${['','Single','Double','Triple'][o]} bond made between ${EL[A.el].n.toLowerCase()} and ${EL[a.el].n.toLowerCase()}.`+(r===true?' The molecules moved together so the bond has its normal length.':r>=3?` That closed a <b>ring of ${r} atoms</b>, which snapped into shape so every bond is the same length.`:'')}
+   else cmsg=`Can’t bond: ${[A,a].filter(x=>cFree(x.id)<o).map(x=>`${EL[x.el].n.toLowerCase()} has only ${cFree(x.id)} bond${cFree(x.id)==1?'':'s'} left`).join(' and ')}.`;
+   csel=null}
+  drawC()};
+ sv.addEventListener('contextmenu',ev=>ev.preventDefault());
+ sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+ sv.addEventListener('wheel',ev=>{if(!ev.ctrlKey)return;ev.preventDefault();const p=svgPt(sv,ev.clientX,ev.clientY),r=sv.getBoundingClientRect();cSetView(CV.z*Math.exp(-ev.deltaY*.01),p.x,p.y,(ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.height)},{passive:false});
+ $('#czoom').addEventListener('input',ev=>{const V=cVB();cSetView(ev.target.value/100,(V.x0+V.x1)/2,(V.y0+V.y1)/2,.5,.5)});$('#czfit').addEventListener('click',cFit);
+ $$('#cdrag button').forEach(b=>b.addEventListener('click',()=>{cdm=b.dataset.m;cmsg=cdm=='pan'?'Drag on empty space to move the view around.':'Drag on empty space to draw a box and select atoms.';drawC()}));
+ $$('#cam button').forEach(b=>b.addEventListener('click',()=>{cam=b.dataset.m;cmsg=cam=='bend'?'Drag an atom to bend the chain at its bonds. Bring an end atom next to the other end to close a ring.':cam=='pull'?'Drag an atom away from its structure to break its bonds. Drop it onto another atom to bond it there.':'Dragging an atom moves its whole molecule. An end atom swings around; pull it far to break it off.';drawC()}));
+ $('#csall').addEventListener('click',()=>{msel=new Set(CA.map(a=>a.id));csel=null;cmsg=msel.size?`All ${msel.size} atoms selected. Drag any of them to move everything together.`:'There are no atoms to select.';drawC()});
+ $$('#cbond button').forEach(b=>b.addEventListener('click',()=>{cord=+b.dataset.o;cmsg=cord?`New bonds will be ${['','single','double','triple'][cord]}. Click an existing bond to change it.`:'Click a bond to remove it.';drawC()}));
+ $('#cdots').addEventListener('change',drawC);
+ $('#cchain').addEventListener('click',()=>{const n=+$('#clen').value;if(CA.length+n>70)return;{const[cx,cy]=cFreeBox((n-1)*67.5+50,90);csel=cChain(n,cx-(n-1)*33.75,cy).pop()}msel.clear();cmsg=`A chain of ${n} carbons. Each inner carbon uses 2 bonds for the chain, leaving 2 dots free. The end carbon is selected: click an atom button to attach to it, or click any atom to select it.`;drawC()});
+ $('#cring6').addEventListener('click',()=>{if(CA.length+6>70)return;{const[cx,cy]=cFreeBox(220,220);csel=cRing(['C','C','C','C','C','C'],cx,cy)[0]}msel.clear();cmsg='A ring of 6 carbons: each carbon uses 2 bonds in the ring and has 2 left. The top carbon is selected: click an atom button to attach to it.';drawC()});
+ $('#cringO').addEventListener('click',()=>{if(CA.length+6>70)return;{const[cx,cy]=cFreeBox(220,220);csel=cRing(['O','C','C','C','C','C'],cx,cy)[1]}msel.clear();cmsg='A ring of 5 carbons and 1 oxygen, the same ring found in glucose. The ring oxygen uses both of its 2 bonds. One carbon is selected: click an atom button to attach to it.';drawC()});
+ $('#cfill').addEventListener('click',()=>{const k=cFill();cmsg=k?`Added ${k} hydrogen atom${k>1?'s':''} to fill every open bonding site.`:'There are no open bonding sites to fill.';drawC()});
+ $('#cdel').addEventListener('click',()=>{if(msel.size){const k=msel.size;[...msel].forEach(cDelete);cmsg=`${k} selected atom${k>1?'s':''} deleted.`}else if(csel){const a=cAt(csel);cDelete(csel);cmsg=`${EL[a.el].n} deleted.`}else cmsg='Select an atom first (click it), then press Delete selected.';drawC()});
+ $('#cclear').addEventListener('click',()=>{CA=[];CB=[];csel=null;msel.clear();cmsg='';drawC()});
+ $$('[data-ex]').forEach(b=>b.addEventListener('click',()=>cExample(b.dataset.ex)));
+ document.addEventListener('keydown',ev=>{if((ev.key=='Delete'||ev.key=='Backspace')&&msel.size&&!ev.target.closest('input,select,textarea')&&document.activeElement.closest?.('#carbon')){const k=msel.size;[...msel].forEach(cDelete);cmsg=`${k} selected atom${k>1?'s':''} deleted.`;drawC();return}if((ev.key=='Delete'||ev.key=='Backspace')&&csel&&!ev.target.closest('input,select,textarea')&&document.activeElement.closest?.('#carbon')){const a=cAt(csel);cDelete(csel);cmsg=`${EL[a.el].n} deleted.`;drawC()}});
+ cResize(true);const c=cAdd('C',CW/2,CH/2);csel=c.id;cmsg='Carbon has 4 valence electrons, shown as 4 dots: it can form 4 bonds. It is selected: click Hydrogen 4 times to make methane, or click Carbon several times to build a carbon chain.'})();
+window.__carbon=()=>({CA,CB});
+function cResize(quiet){const r=$('#cbsvg').getBoundingClientRect();if(!r.width||!r.height)return;const k=760/Math.max(r.width,540),mx=CV.x+CW/CV.z/2,my=CV.y+CH/CV.z/2;CW=r.width*k;CH=r.height*k;CV.x=mx-CW/CV.z/2;CV.y=my-CH/CV.z/2;if(!quiet)drawC()}
+new ResizeObserver(()=>cResize()).observe($('#cbsvg'));
+let cRaf=0;function drawCLite(){if(cRaf)return;cRaf=requestAnimationFrame(()=>{cRaf=0;drawC()})}
+
+/* ---------- glucose properties ---------- */
+let gTab='sol',gT=0,gDis=0,gHB=true,gDel=false,gMode='glc',gN=20,gForm='free',gPlay=true,gVis=false;
+const hexPts=(x,y,r,a0=-Math.PI/2)=>Array.from({length:6},(_,k)=>[x+r*Math.cos(a0+k*Math.PI/3),y+r*Math.sin(a0+k*Math.PI/3)]);
+const gHex=(x,y,r,op=1)=>`<polygon points="${hexPts(x,y,r).map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="var(--at)" stroke="var(--a)" stroke-width="${r>8?2:1.5}" opacity="${op}"/>`;
+const gWater=(x,y,ang,k=1)=>{const h=[ang-.9,ang+.9].map(a=>[x+Math.cos(a)*11*k,y+Math.sin(a)*11*k]);return h.map(q=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--ink)" stroke-width="1.4"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(4.6*k)}" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/>`).join('')+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(8*k)}" fill="#e0322f" stroke="var(--ink)" stroke-width="1.2"/>`};
+const gR=rng(42),gDisp=Array.from({length:30},()=>[85+gR()*215,115+gR()*195,gR()*6.28]);
+function gSol(){const t=gT,N=30;let s='';
+ s+=`<rect x="62" y="96" width="256" height="238" fill="var(--water)"/><path d="M60 50V322Q60 336 74 336H306Q320 336 320 322V50" fill="none" stroke="var(--ink)" stroke-width="3"/><text x="190" y="40" text-anchor="middle" font-size="15" font-weight="700">Glucose in water</text>`;
+ let k=0,sample=null;
+ for(let i=0;i<N;i++){const c=i%6,r=Math.floor(i/6),cx=155+c*14+(r%2)*7,cy=322-r*12,th=(4-r)/5*.8+(c==0||c==5?0:.04),u=e((gDis-th)/.2),D=gDisp[i];
+  const wx=D[0]+Math.sin(t*1.1+D[2])*7,wy=D[1]+Math.cos(t*.9+D[2])*6,x=lerp(cx,wx,u),y=lerp(cy,wy,u);if(u>.98)k++;if(i==14)sample=[x,y];s+=gHex(x,y,6)}
+ s+=gDis<.05?`<text x="190" y="270" text-anchor="middle" font-size="13" fill="var(--mute)">glucose crystal ↓</text>`:'';
+ s+=`<text x="190" y="362" text-anchor="middle" font-size="14" font-weight="700">Dissolved: ${k} of ${N} molecules</text>`;
+ const C=[560,192],R=152;
+ s+=`<defs><clipPath id="gclip"><circle cx="${C[0]}" cy="${C[1]}" r="${R}"/></clipPath></defs><line x1="${f1(sample[0])}" y1="${f1(sample[1])}" x2="${C[0]-R+4}" y2="${C[1]}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="${f1(sample[0])}" cy="${f1(sample[1])}" r="11" fill="none" stroke="var(--mute)" stroke-width="1.5"/>`;
+ s+=`<circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="var(--water)" stroke="var(--ink)" stroke-width="2.5"/><g clip-path="url(#gclip)">`;
+ const bg=rng(7);for(let i=0;i<16;i++){const x=C[0]+(bg()-.5)*290,y=C[1]+(bg()-.5)*290;if(Math.hypot(x-C[0],y-C[1])<120)continue;s+=`<g opacity=".35">${gWater(x+Math.sin(t+i)*4,y+Math.cos(t*1.2+i)*4,bg()*6.28,.85)}</g>`}
+ const V=hexPts(C[0],C[1],40);s+=`<polygon points="${V.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="var(--at)" stroke="var(--a)" stroke-width="3"/>`;
+ s+=`<text x="${f1(V[1][0])}" y="${f1(V[1][1])}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--ox)" paint-order="stroke" stroke="var(--at)" stroke-width="5">O</text>`;
+ const grp=[[2,30],[3,30],[4,30],[5,30],[0,52]];let hb='',wat='',lab='';
+ grp.forEach(([vi,dist],gi)=>{const v=V[vi],a=Math.atan2(v[1]-C[1],v[0]-C[0]),g=[v[0]+Math.cos(a)*dist,v[1]+Math.sin(a)*dist];
+  lab+=`<line x1="${f1(v[0])}" y1="${f1(v[1])}" x2="${f1(v[0]+Math.cos(a)*(dist-13))}" y2="${f1(v[1]+Math.sin(a)*(dist-13))}" stroke="var(--ink)" stroke-width="2"/>`;
+  if(vi==0)lab+=`<text x="${f1(v[0]+Math.cos(a)*24-16)}" y="${f1(v[1]+Math.sin(a)*24)}" text-anchor="end" dominant-baseline="central" font-size="13">CH₂</text>`;
+  lab+=`<text x="${f1(g[0])}" y="${f1(g[1])}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" paint-order="stroke" stroke="var(--water)" stroke-width="4">OH</text>`;
+  if(gDel)lab+=`<text x="${f1(g[0]-10)}" y="${f1(g[1]-17)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ox)">δ−</text>`;
+  [[.62,1],[-.62,-1]].forEach(([off,typ],j)=>{const wa=a+off+Math.sin(t*1.6+gi*2+j)*.07,dd=46+Math.sin(t*2.1+gi+j*3)*2.5,w=[g[0]+Math.cos(wa)*dd,g[1]+Math.sin(wa)*dd],back=Math.atan2(g[1]-w[1],g[0]-w[0]);
+   const ori=typ>0?back:back+Math.PI;wat+=gWater(w[0],w[1],ori);
+   const near=typ>0?[w[0]+Math.cos(back)*10,w[1]+Math.sin(back)*10]:[w[0]+Math.cos(back)*8,w[1]+Math.sin(back)*8];
+   if(gHB)hb+=`<line x1="${f1(near[0])}" y1="${f1(near[1])}" x2="${f1(g[0]-Math.cos(back)*12)}" y2="${f1(g[1]-Math.sin(back)*12)}" stroke="var(--w)" stroke-width="2.2" stroke-dasharray="3 3"/>`;
+   if(gDel&&typ>0)lab+=`<text x="${f1(w[0]+Math.cos(back)*20)}" y="${f1(w[1]+Math.sin(back)*20-8)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--w)">δ+</text>`})});
+ s+=hb+wat+lab+'</g>';
+ s+=`<text x="${C[0]}" y="22" text-anchor="middle" font-size="14" font-weight="700">Zoomed in: one glucose molecule</text>`;
+ if(gHB)s+=`<g transform="translate(436 360)"><line x1="0" y1="0" x2="26" y2="0" stroke="var(--w)" stroke-width="2.2" stroke-dasharray="3 3"/><text x="32" y="0" dominant-baseline="central" font-size="13">= hydrogen bond to water</text></g>`;
+ s+=`<g transform="translate(640 360)">${gWater(0,0,-Math.PI/2,.8)}<text x="14" y="0" dominant-baseline="central" font-size="13">= water</text></g>`;
+ return [s,k==N?'Every glucose molecule has dissolved and spread evenly through the water. Each one is surrounded by water molecules hydrogen-bonded to its –OH groups.':gDis<.02?'A glucose crystal sits in water. Press Dissolve (or drag the slider) to watch it dissolve.':'Water molecules pull glucose molecules off the crystal one by one. The polar –OH groups form <b>hydrogen bonds</b> with water, so glucose is <b>soluble</b>.']}
+function gTr(){const t=gT,st=gMode=='starch';let s='';
+ s+=`<rect x="0" y="34" width="760" height="124" fill="var(--plasma)"/><line x1="0" y1="34" x2="760" y2="34" stroke="var(--rbc)" stroke-width="6"/><line x1="0" y1="158" x2="760" y2="158" stroke="var(--rbc)" stroke-width="6" stroke-dasharray="40 10"/>`;
+ s+=`<text x="12" y="24" font-size="14" font-weight="700">${st?'If glucose were carried as starch…':'Blood capillary: glucose dissolved in plasma'}</text><text x="748" y="24" text-anchor="end" font-size="14" font-weight="700" fill="var(--rbc)">blood flow →</text>`;
+ for(let i=0;i<6;i++){const x=((i*150+t*45)%900)-70,y=i%2?72:122;s+=`<ellipse cx="${f1(x)}" cy="${y}" rx="24" ry="13" fill="var(--rbc)" opacity=".85"/><ellipse cx="${f1(x)}" cy="${y}" rx="11" ry="5" fill="#000" opacity=".12"/>`}
+ const chain=(x,y,n=5,r=7)=>Array.from({length:n},(_,j)=>gHex(x+j*r*1.7,y+(j%2?3:-3),r)).join('');
+ for(let i=0;i<14;i++){const x=((i*62+t*60)%900)-50,y=52+((i*37)%92)+Math.sin(t*2+i)*4;s+=st?(i%3==0?chain(x,y):''):gHex(x,y,7)}
+ s+=`<text x="12" y="196" font-size="13" fill="var(--mute)">tissue fluid</text>`;
+ s+=`<rect x="20" y="236" width="720" height="136" rx="28" fill="var(--acell)" stroke="var(--ink)" stroke-width="2.5"/><text x="40" y="360" font-size="14" font-weight="700">Body cell (e.g. muscle)</text>`;
+ s+=`<g transform="translate(640 310)"><ellipse rx="56" ry="26" fill="var(--amy)" stroke="var(--ink)" stroke-width="1.5"/><path d="M-40 0q10-14 20 0t20 0t20 0t20 0" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text y="44" text-anchor="middle" font-size="12.5" fill="var(--mute)">mitochondrion: respiration</text></g>`;
+ const CH=[170,370,560];CH.forEach((x,i)=>{s+=`<rect x="${x-24}" y="226" width="17" height="22" rx="5" fill="var(--na)"/><rect x="${x+7}" y="226" width="17" height="22" rx="5" fill="var(--na)"/>`;if(i==0)s+=`<text x="${x+32}" y="222" font-size="12.5" fill="var(--na)" font-weight="700">transport protein</text>`});
+ for(let k=0;k<6;k++){const ph=((t/7)+k/6)%1,cx=CH[k%3];let x,y,op=1,extra='';
+  if(ph<.35){x=cx-230+ph/.35*190;y=120}else if(ph<.6){const u=(ph-.35)/.25;x=lerp(cx-40,cx,u);y=lerp(120,st?204:214,e(u))}else if(st){x=cx;y=204;op=1-e((ph-.85)/.15);extra=`<text x="${cx+30}" y="208" font-size="20" font-weight="700" fill="var(--ox)" opacity="${f1(op)}">✕</text><text x="${cx+50}" y="206" font-size="12" fill="var(--ox)" opacity="${f1(op)}">too large</text>`}
+  else if(ph<.72){const u=(ph-.6)/.12;x=cx;y=lerp(214,262,u)}else{const u=(ph-.72)/.28;x=lerp(cx,600,e(u));y=lerp(262,305,e(u));op=1-e((u-.75)/.25);if(u>.8)extra=`<text x="${f1(x)}" y="${f1(y-14)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--en)" opacity="${f1(1-op)}">ATP</text>`}
+  s+=`<g opacity="${f1(op)}">${st?chain(x-14,y,5,6):gHex(x,y,7.5)}</g>`+extra}
+ s+=`<g transform="translate(400 20)">${gHex(0,0,7)}<text x="14" y="0" dominant-baseline="central" font-size="13">= ${st?'starch chain (many glucose)':'glucose'}</text></g>`;
+ return[s,st?'If glucose were carried as <b>starch</b>, it couldn’t work: starch is <b>insoluble</b>, so it can’t dissolve in plasma, and it is far <b>too large</b> to pass through the transport proteins into cells.':'Glucose <b>dissolves in blood plasma</b>, so it is carried all around the body. It is <b>small</b>, so it passes through <b>transport proteins</b> in the cell membrane and is used in respiration to make ATP.']}
+const gCR=rng(11),gCP=Array.from({length:60},()=>{const a=gCR()*6.28,r=Math.sqrt(gCR())*.82;return[Math.cos(a)*r,Math.sin(a)*r,gCR()*6.28]});
+function gSt(){const t=gT,N=gN,free=gForm=='free',sw=free?Math.min(N,48)/48:0,burst=free&&N>48,R0=92,R=R0*(1+.4*sw),C=[235,195];let s='';
+ s+=`<rect x="14" y="30" width="442" height="336" rx="18" fill="var(--water)" stroke="var(--line)"/><text x="26" y="22" font-size="14" font-weight="700">Animal cell in body fluid</text>`;
+ const nin=free?Math.round(1+N/7):3,nout=free?Math.max(0,3-Math.round(N/12)):3;
+ for(let i=0;i<8;i++){const a=i*Math.PI/4+.3,inw=i<nin,outw=!inw&&i-nin<nout;if(!inw&&!outw)continue;const r1=R+46,r2=R+8,[ra,rb]=inw?[r1,r2]:[r2,r1],ph=(t*.7+i*.37)%1,rr=lerp(ra,rb,ph);
+  s+=`<line x1="${f1(C[0]+Math.cos(a)*ra)}" y1="${f1(C[1]+Math.sin(a)*ra)}" x2="${f1(C[0]+Math.cos(a)*rb)}" y2="${f1(C[1]+Math.sin(a)*rb)}" stroke="var(--w)" stroke-width="3" marker-end="url(#garr)" opacity=".7"/><circle cx="${f1(C[0]+Math.cos(a)*rr)}" cy="${f1(C[1]+Math.sin(a)*rr)}" r="4" fill="var(--w)"/>`}
+ s+=`<defs><marker id="garr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--w)"/></marker></defs>`;
+ if(burst){let d='';for(let k=0;k<14;k++){const a0=k*2*Math.PI/14+.08,a1=a0+2*Math.PI/14-.18,rr=R*1.06;d+=`M${f1(C[0]+Math.cos(a0)*rr)} ${f1(C[1]+Math.sin(a0)*rr)}A${f1(rr)} ${f1(rr)} 0 0 1 ${f1(C[0]+Math.cos(a1)*rr)} ${f1(C[1]+Math.sin(a1)*rr)}`}s+=`<path d="${d}" fill="none" stroke="var(--ox)" stroke-width="3"/>`}
+ else s+=`<circle cx="${C[0]}" cy="${C[1]}" r="${f1(R)}" fill="var(--acell)" stroke="var(--ink)" stroke-width="2.5"/>`;
+ if(free){for(let i=0;i<N;i++){const P=gCP[i],sp=burst?1.25+.25*Math.sin(t+i):1,x=C[0]+P[0]*R*sp+Math.sin(t*1.5+P[2])*3,y=C[1]+P[1]*R*sp+Math.cos(t*1.3+P[2])*3;s+=gHex(x,y,6.5)}}
+ else{const gr=Math.ceil(N/20);for(let g=0;g<gr;g++){const n=Math.min(20,N-g*20),gx=C[0]+(g-(gr-1)/2)*58,gy=C[1]+(g%2?16:-10);
+  for(let j=0;j<n;j++){const a=j*2.4,r=3+Math.sqrt(j)*5.2;s+=`<circle cx="${f1(gx+Math.cos(a)*r)}" cy="${f1(gy+Math.sin(a)*r)}" r="3.4" fill="var(--a)"/>`}}
+  if(N)s+=`<text x="${C[0]}" y="${C[1]+62}" text-anchor="middle" font-size="12.5" fill="var(--mute)">glycogen granule${Math.ceil(N/20)>1?'s':''}</text>`}
+ if(burst)s+=`<text x="${C[0]}" y="${C[1]}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="700" fill="var(--ox)" paint-order="stroke" stroke="var(--water)" stroke-width="6">Cell bursts!</text>`;
+ const dis=free?N:0,bx=490,bw=230,mx=60;
+ s+=`<text x="${bx}" y="46" font-size="14" font-weight="700">Dissolved particles</text>`;
+ [['Inside cell',dis,'var(--a)',70],['Outside (body fluid)',12,'var(--w)',122]].forEach(([l,v,c,y])=>{s+=`<text x="${bx}" y="${y}" font-size="13">${l}: <tspan font-weight="700">${v}</tspan></text><rect x="${bx}" y="${y+8}" width="${bw}" height="16" rx="8" fill="var(--bg)" stroke="var(--line)"/><rect x="${bx}" y="${y+8}" width="${f1(bw*Math.min(1,v/mx))}" height="16" rx="8" fill="${c}"/>`});
+ const msg=free?(N<=12?['Water potential is balanced,','so water moves in and out equally.']:burst?['Too much free glucose: water rushed','in by osmosis and the cell burst.']:['Lower water potential inside,','so water enters by osmosis: the cell swells.']):['Glycogen is insoluble, so it adds','no dissolved particles: water stays balanced.'];
+ s+=`<text x="${bx}" y="186" font-size="14" font-weight="700" fill="${free&&N>12?'var(--ox)':'var(--st)'}">${free&&N>12?'⚠ Osmosis problem':'✓ No osmosis problem'}</text>`+msg.map((m,i)=>`<text x="${bx}" y="${210+i*20}" font-size="13">${m}</text>`).join('');
+ s+=`<text x="${bx}" y="276" font-size="13" fill="var(--mute)">Cell size</text><rect x="${bx}" y="284" width="${bw}" height="16" rx="8" fill="var(--bg)" stroke="var(--line)"/><rect x="${bx}" y="284" width="${f1(bw*(burst?1:(.55+.45*sw)))}" height="16" rx="8" fill="${burst?'var(--ox)':'var(--acell)'}" stroke="var(--ink)" stroke-width="1"/>`;
+ s+=`<g transform="translate(${bx} 340)">${gWater(8,0,-Math.PI/2,.7)}<text x="22" y="0" dominant-baseline="central" font-size="12.5">arrows = water moving by osmosis</text></g>`;
+ return[s,free?(N==0?'Use the slider to store glucose in the cell.':burst?`Storing ${N} glucose as <b>free, dissolved molecules</b> lowered the water potential so much that water flooded in by <b>osmosis</b> and the cell burst. This is why cells don’t store free glucose.`:N<=12?`A little free glucose (${N}) is fine. Try storing more.`:`${N} free glucose molecules are dissolved inside, lowering the cell’s water potential. Water moves in by <b>osmosis</b> and the cell swells.`):`The same ${N} glucose units joined into <b>glycogen</b> are <b>insoluble</b>, so they don’t change the water potential. No water rushes in: the cell stays the same size. Glycogen can be hydrolysed back to glucose when it is needed.`]}
+const GC={sol:[['Polar –OH groups','Glucose has five –OH (hydroxyl) groups. The O is slightly negative (δ−) and the H slightly positive (δ+), so these groups are polar.'],['Hydrogen bonds with water','Water molecules are polar too. They form hydrogen bonds with the –OH groups and pull glucose molecules apart from each other, so glucose dissolves.'],['Small molecule','Glucose is small, so it dissolves easily. Huge polysaccharides such as starch and cellulose are insoluble.']],
+ tr:[['Dissolves in blood','Because it is soluble, glucose is carried dissolved in blood plasma (and in phloem sap as sucrose in plants) to every cell.'],['Crosses membranes','Glucose is small enough to pass through transport proteins in cell membranes (facilitated diffusion and active transport).'],['Fuel for respiration','Inside cells, glucose is broken down in respiration to release energy as ATP.']],
+ st:[['Stable molecule','The glucose ring is chemically stable, so it doesn’t break down on its journey. Its energy stays locked in its bonds until respiration releases it.'],['The osmosis problem','Because glucose is soluble, storing lots of it inside a cell lowers the water potential. Water enters by osmosis: animal cells swell and can burst; plant cells become over-swollen.'],['The solution: polymers','Cells join glucose into starch (plants) or glycogen (animals). These are insoluble and compact, so they don’t affect water potential, and can be hydrolysed back to glucose when needed.']]};
+function gSetTab(k){gTab=k;$$('#gtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==k));
+ const bar=$('#gbar'),ctl=$('#gctl');
+ if(k=='sol'){bar.innerHTML='<label class="ck"><input type="checkbox" id="gHB" '+(gHB?'checked':'')+'>Show hydrogen bonds</label><label class="ck"><input type="checkbox" id="gDel" '+(gDel?'checked':'')+'>Show charges (δ+ / δ−)</label>';
+  ctl.innerHTML='<button class="go" id="gdis">Dissolve</button><button id="gres">Reset</button><input type="range" id="gsl" min="0" max="1000" value="'+Math.round(gDis*1000)+'" aria-label="Dissolving"><span class="rl">Dissolving</span>';
+  $('#gHB').onchange=e2=>{gHB=e2.target.checked;gDraw()};$('#gDel').onchange=e2=>{gDel=e2.target.checked;gDraw()};
+  $('#gsl').oninput=e2=>{gDisAnim=0;gDis=e2.target.value/1000;gDraw()};$('#gdis').onclick=()=>{if(gDis>=1)gDis=0;gDisAnim=1};$('#gres').onclick=()=>{gDisAnim=0;gDis=0;gDraw()}}
+ else if(k=='tr'){bar.innerHTML='<span class="lbl2">Show</span><div class="seg" id="gmode" role="group" aria-label="Molecule"><button data-m="glc">Glucose</button><button data-m="starch">Starch (for comparison)</button></div>';
+  ctl.innerHTML='<button id="gpp">'+(gPlay?'Pause':'Play')+'</button>';
+  $$('#gmode button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m==gMode);b.onclick=()=>{gMode=b.dataset.m;$$('#gmode button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==gMode));gDraw()}});
+  $('#gpp').onclick=()=>{gPlay=!gPlay;$('#gpp').textContent=gPlay?'Pause':'Play'}}
+ else{bar.innerHTML='<span class="lbl2">Store glucose as</span><div class="seg" id="gform" role="group" aria-label="Storage form"><button data-f="free">Free glucose (dissolved)</button><button data-f="gly">Glycogen (joined)</button></div>';
+  ctl.innerHTML='<span class="lbl2">Glucose stored</span><input type="range" id="gnsl" min="0" max="60" value="'+gN+'" aria-label="Glucose stored"><span class="rl" id="gnl">'+gN+'</span>';
+  $$('#gform button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f==gForm);b.onclick=()=>{gForm=b.dataset.f;$$('#gform button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==gForm));gDraw()}});
+  $('#gnsl').oninput=e2=>{gN=+e2.target.value;$('#gnl').textContent=gN;gDraw()}}
+ $('#gcards').innerHTML=GC[k].map(([h,p])=>`<div class="stage"><h3>${h}</h3><p>${p}</p></div>`).join('');gDraw()}
+let gDisAnim=0;
+let gCapL='';function gDraw(){const [svg,cap]=gTab=='sol'?gSol():gTab=='tr'?gTr():gSt();$('#gsvg').innerHTML=svg;if(cap!=gCapL){gCapL=cap;$('#gcap').innerHTML=cap}if(gTab=='sol'&&$('#gsl'))$('#gsl').value=Math.round(gDis*1000)}
+$$('#gtabs button').forEach(b=>b.addEventListener('click',()=>gSetTab(b.dataset.g)));
+new IntersectionObserver(es=>{gVis=es[0].isIntersecting},{rootMargin:'100px'}).observe($('#gprop'));
+(()=>{let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(gVis){if(!reduce&&(gTab!='tr'||gPlay))gT+=dt;if(gDisAnim){gDis=Math.min(1,gDis+(reduce?1:dt/6));if(gDis>=1)gDisAnim=0}if(!reduce||gDisAnim||gTab!='sol')gDraw()}
+ requestAnimationFrame(loop)};requestAnimationFrame(loop)})();
+gSetTab('sol');
+
+/* ---------- glycoproteins ---------- */
+let yTab='what',yT=0,yLab=true,yDon='A',yRec='B',yMix=0,yFor='bact',yPlay=true,yVis=false;
+const ySq=(x,y,r,c)=>`<rect x="${f1(x-r)}" y="${f1(y-r)}" width="${f1(2*r)}" height="${f1(2*r)}" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`;
+const yCi=(x,y,r,c)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`;
+const yTr=(x,y,r,c)=>`<polygon points="${f1(x)},${f1(y-r)} ${f1(x+r)},${f1(y+r*.8)} ${f1(x-r)},${f1(y+r*.8)}" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`;
+const yDi=(x,y,r,c)=>`<polygon points="${f1(x)},${f1(y-r)} ${f1(x+r)},${f1(y)} ${f1(x)},${f1(y+r)} ${f1(x-r)},${f1(y)}" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`;
+const SY={glc:'#2f6fe0',gal:'#f2c81d',fuc:'#e0322f',grn:'#2e9a3a'};
+function yAntigen(x,y,a,typ,k=1){const u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]],P=d=>[x+u[0]*d*k,y+u[1]*d*k];let s='';const e1=P(12),e2=P(21),e3=P(30);
+ s+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(e3[0])}" y2="${f1(e3[1])}" stroke="var(--ink)" stroke-width="1.2"/>`;
+ const fb=[e2[0]+v[0]*8*k,e2[1]+v[1]*8*k];s+=`<line x1="${f1(e2[0])}" y1="${f1(e2[1])}" x2="${f1(fb[0])}" y2="${f1(fb[1])}" stroke="var(--ink)" stroke-width="1.2"/>`;
+ s+=ySq(e1[0],e1[1],3.6*k,SY.glc)+yCi(e2[0],e2[1],3.8*k,SY.gal)+yTr(fb[0],fb[1],3.8*k,SY.fuc);
+ if(typ=='A'){const t=P(39);s+=`<line x1="${f1(e3[0])}" y1="${f1(e3[1])}" x2="${f1(t[0])}" y2="${f1(t[1])}" stroke="var(--ink)" stroke-width="1.2"/>`+ySq(t[0],t[1],4*k,SY.gal)}
+ else if(typ=='B'){const t=P(39);s+=`<line x1="${f1(e3[0])}" y1="${f1(e3[1])}" x2="${f1(t[0])}" y2="${f1(t[1])}" stroke="var(--ink)" stroke-width="1.2"/>`+yCi(t[0],t[1],4.2*k,SY.gal)}
+ return s}
+const yAb=(x,y,a,c,k=1)=>{const u=[Math.cos(a),Math.sin(a)],P=(d,o)=>[x+(u[0]*d-u[1]*o)*k,y+(u[1]*d+u[0]*o)*k],b=P(0,0),m=P(12,0),l=P(22,-8),r=P(22,8);
+ return `<path d="M${f1(b[0])} ${f1(b[1])}L${f1(m[0])} ${f1(m[1])}M${f1(l[0])} ${f1(l[1])}L${f1(m[0])} ${f1(m[1])}L${f1(r[0])} ${f1(r[1])}" stroke="${c}" stroke-width="${f1(3.4*k)}" stroke-linecap="round" fill="none"/>`};
+function yWhat(){const t=yT;let s='';
+ s+=`<rect x="0" y="0" width="760" height="222" fill="var(--water)" opacity=".55"/><rect x="0" y="300" width="760" height="80" fill="var(--acell)" opacity=".7"/>`;
+ for(let x=10;x<760;x+=20){if(Math.abs(x-380)<46||Math.abs(x-150)<34)continue;if(x==590)s+=`<rect x="576" y="222" width="28" height="18" rx="9" fill="var(--lip)" stroke="var(--hc7)" stroke-width="2"/>`;s+=`<line x1="${x-3}" y1="238" x2="${x-3}" y2="258" stroke="var(--mute)" stroke-width="1.5"/><line x1="${x+3}" y1="238" x2="${x+3}" y2="258" stroke="var(--mute)" stroke-width="1.5"/><line x1="${x-3}" y1="266" x2="${x-3}" y2="286" stroke="var(--mute)" stroke-width="1.5"/><line x1="${x+3}" y1="266" x2="${x+3}" y2="286" stroke="var(--mute)" stroke-width="1.5"/>`+yCi(x,231,7.5,'var(--lip)')+yCi(x,293,7.5,'var(--lip)')}
+ const prot=(cx,w,h0,h1)=>`<path d="M${cx-w} ${h1}C${cx-w-8} ${(h0+h1)/2},${cx-w-8} ${h0+14},${cx-w+6} ${h0}Q${cx} ${h0-12},${cx+w-6} ${h0}C${cx+w+8} ${h0+14},${cx+w+8} ${(h0+h1)/2},${cx+w} ${h1}Q${cx} ${h1+14},${cx-w} ${h1}Z" fill="var(--prot)" stroke="var(--ink)" stroke-width="1.6"/>`;
+ s+=prot(380,40,198,318)+prot(150,28,206,312);
+ const tree=(x0,y0,sc,nodes)=>{let g='';const pos=nodes.map(([dx,dy],i)=>[x0+dx*sc+Math.sin(t*1.4+i)*1.6*sc,y0+dy*sc+Math.cos(t*1.2+i)*1.2]);
+  nodes.forEach(([,, p],i)=>{const a=p<0?[x0,y0+14]:pos[p];g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(pos[i][0])}" y2="${f1(pos[i][1])}" stroke="var(--ink)" stroke-width="2"/>`});
+  nodes.forEach(([,,, sh],i)=>{const [x,y]=pos[i],r=8*sc;g+=sh=='s'?ySq(x,y,r,SY.glc):sh=='c'?yCi(x,y,r*1.05,SY.gal):sh=='t'?yTr(x,y,r*1.1,SY.fuc):yDi(x,y,r*1.15,SY.grn)});return g};
+ s+=tree(380,186,1.15,[[0,0,-1,'s'],[0,-28,0,'s'],[0,-56,1,'c'],[-26,-80,2,'d'],[26,-80,2,'d'],[-38,-106,3,'c'],[38,-106,4,'c'],[-50,-132,5,'t'],[50,-132,6,'t']]);
+ s+=tree(150,196,.9,[[0,0,-1,'s'],[0,-28,0,'c'],[-22,-52,1,'d'],[22,-52,1,'t']]);
+ s+=tree(580,220,.9,[[0,0,-1,'c'],[0,-28,0,'s'],[-20,-52,1,'c'],[20,-52,1,'d']]).replace(/y2="234"/,'');
+ if(yLab){const L=(x1,y1,x2,y2,txt,anc='start',col='var(--ink)')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="1.2"/><text x="${x2+(anc=='end'?-6:6)}" y="${y2}" text-anchor="${anc}" dominant-baseline="central" font-size="13.5" font-weight="700" fill="${col}">${txt}</text>`;
+  s+=L(432,64,470,40,'Carbohydrate chain','start','var(--hc7)')+`<text x="476" y="58" font-size="12.5" fill="var(--mute)">(sugars joined by glycosidic bonds)</text>`;
+  s+=L(418,260,470,170,'Protein','start');s+=L(604,170,630,140,'Glycolipid','start');s+=`<text x="636" y="158" font-size="12" fill="var(--mute)">(chain on a lipid)</text>`;
+  s+=L(460,290,460,326,'Phospholipid bilayer (cell membrane)','start');s+=`<text x="12" y="20" font-size="14" font-weight="700" fill="var(--w)">Outside the cell</text><text x="12" y="368" font-size="14" font-weight="700">Inside the cell (cytoplasm)</text><text x="150" y="342" text-anchor="middle" font-size="12" fill="var(--mute)">glycoprotein</text><text x="380" y="352" text-anchor="middle" font-size="12" fill="var(--mute)">glycoprotein</text>`}
+ return[s,'Glycoproteins are proteins in the cell membrane with <b>carbohydrate chains</b> attached. The chains are made of sugar units joined by glycosidic bonds and always face <b>outside</b> the cell, where other cells can “read” them.']}
+const ABO={A:{ag:['A'],ab:['B']},B:{ag:['B'],ab:['A']},AB:{ag:['A','B'],ab:[]},O:{ag:['O'],ab:['A','B']}};
+const yCells=[[130,130],[250,100],[380,140],[200,250],[330,270],[460,230]],yClump=[[262,170],[318,170],[234,218],[290,218],[346,218],[290,266]];
+function yABO(){const t=yT,D=ABO[yDon],R=ABO[yRec],bad=D.ag.some(a=>R.ab.includes(a)),m=e(Math.min(1,yMix/3));let s='';
+ s+=`<rect x="14" y="30" width="560" height="336" rx="18" fill="var(--plasma)" stroke="var(--line)"/><text x="26" y="22" font-size="14" font-weight="700">Group ${yDon} red blood cells mixed with group ${yRec} plasma</text>`;
+ const cp=yCells.map((c,i)=>{const fl=[c[0]+Math.sin(t*.8+i)*6,c[1]+Math.cos(t*.7+i*2)*5];return bad?[lerp(fl[0],yClump[i][0],m),lerp(fl[1],yClump[i][1],m)]:fl});
+ const abs=[];R.ab.forEach(x=>{for(let j=0;j<7;j++)abs.push(x)});
+ abs.forEach((x,j)=>{const col=x=='A'?'var(--antiA)':'var(--antiB)',fx=40+((j*97+t*25)%500),fy=50+((j*61)%300)+Math.sin(t+j)*6;let px=fx,py=fy,ang=t*.5+j;
+  if(bad&&D.ag.includes(x)){const pr=[[0,1],[1,2],[0,3],[3,4],[1,4],[2,4],[4,5],[3,5],[0,2],[1,3],[2,5],[0,4],[1,5],[3,1]][j%14],A=cp[pr[0]],B=cp[pr[1]],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;px=lerp(fx,mx,m);py=lerp(fy,my,m);ang=lerp(ang,Math.atan2(B[1]-A[1],B[0]-A[0])+Math.PI/2,m)}
+  abs[j]=[px,py,ang,col]});
+ cp.forEach(([x,y],i)=>{s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="27" fill="var(--rbc)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${f1(x)}" cy="${f1(y)}" r="12" fill="#000" opacity=".12"/>`;
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+i*.3,typ=D.ag.length==2?D.ag[k%2]:D.ag[0];s+=yAntigen(x+Math.cos(a)*27,y+Math.sin(a)*27,a,typ,.62)}});
+ abs.forEach(([x,y,a,c])=>s+=yAb(x,y,a,c,.95));
+ if(bad&&m>.6)s+=`<text x="294" y="340" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ox)" opacity="${f1((m-.6)/.4)}">✕ Agglutination: the cells clump together</text>`;
+ if(!bad&&yMix>1.5)s+=`<text x="294" y="340" text-anchor="middle" font-size="18" font-weight="700" fill="var(--st)">✓ Compatible: no clumping</text>`;
+ const bx=592;s+=`<text x="${bx}" y="46" font-size="13.5" font-weight="700">Key</text>`;
+ [['A antigen','A'],['B antigen','B'],['H antigen (group O)','O']].forEach(([l,ty],i)=>{s+=yAntigen(bx+6,100+i*46,-Math.PI/2,ty,.75)+`<text x="${bx+22}" y="${90+i*46}" font-size="12.5" dominant-baseline="central">${l}</text>`});
+ s+=yAb(bx+6,238,-Math.PI/2,'var(--antiA)',.8)+`<text x="${bx+22}" y="226" font-size="12.5" dominant-baseline="central">anti-A antibody</text>`+yAb(bx+6,272,-Math.PI/2,'var(--antiB)',.8)+`<text x="${bx+22}" y="260" font-size="12.5" dominant-baseline="central">anti-B antibody</text>`;
+ s+=`<text x="${bx}" y="292" font-size="12" fill="var(--mute)">Sugars:</text>`+ySq(bx+8,308,4.5,SY.glc)+`<text x="${bx+18}" y="308" font-size="11.5" dominant-baseline="central">GlcNAc</text>`+yCi(bx+82,308,4.8,SY.gal)+`<text x="${bx+92}" y="308" font-size="11.5" dominant-baseline="central">Gal</text>`;
+ s+=yTr(bx+8,328,4.8,SY.fuc)+`<text x="${bx+18}" y="328" font-size="11.5" dominant-baseline="central">Fucose</text>`+ySq(bx+82,328,4.5,SY.gal)+`<text x="${bx+92}" y="328" font-size="11.5" dominant-baseline="central">GalNAc</text>`;
+ s+=`<text x="${bx}" y="354" font-size="11.5" fill="var(--mute)">A adds GalNAc; B adds Gal</text>`;
+ const ex=`Group ${yDon} cells carry ${D.ag[0]=='O'?'no A or B antigens (only the H base chain)':D.ag.map(a=>a+' antigens').join(' and ')}. Group ${yRec} plasma has ${R.ab.length?R.ab.map(a=>'anti-'+a).join(' and ')+' antibodies':'no anti-A or anti-B antibodies'}.`;
+ return[s,ex+(bad?` The antibodies bind to the matching antigens and stick the cells together (<b>agglutination</b>). In a transfusion this would block blood vessels: <b>not compatible</b>.`:' No antibody matches an antigen on these cells, so they stay separate: <b>compatible</b>.')]}
+const ySelfC=[[120,120],[110,270],[300,300],[470,300],[470,110]];
+function ySelf(){const T=14,ph=(yT%T),tr=yFor=='tr';let s='';
+ s+=`<rect x="14" y="14" width="732" height="352" rx="18" fill="var(--water)" opacity=".5"/>`;
+ const selfMark=(x,y,a)=>{const u=[Math.cos(a),Math.sin(a)],p1=[x+u[0]*9,y+u[1]*9],p2=[x+u[0]*18,y+u[1]*18];return `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(p2[0])}" y2="${f1(p2[1])}" stroke="var(--ink)" stroke-width="1.2"/>`+ySq(p1[0],p1[1],3.4,SY.glc)+yCi(p2[0],p2[1],4,SY.gal)};
+ const nonMark=(x,y,a)=>{const u=[Math.cos(a),Math.sin(a)],p1=[x+u[0]*9,y+u[1]*9],p2=[x+u[0]*18,y+u[1]*18];return `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(p2[0])}" y2="${f1(p2[1])}" stroke="var(--ink)" stroke-width="1.2"/>`+yTr(p1[0],p1[1],4,SY.fuc)+yDi(p2[0],p2[1],4.6,SY.grn)};
+ ySelfC.forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="40" fill="var(--acell)" stroke="var(--ink)" stroke-width="1.8"/><circle cx="${x+6}" cy="${y-4}" r="12" fill="var(--nuc)"/>`;for(let k=0;k<10;k++){const a=k*Math.PI/5;s+=selfMark(x+Math.cos(a)*40,y+Math.sin(a)*40,a)}});
+ const F=[640,205],kill=e((ph-10.2)/1.6),fop=1-kill*.85;
+ if(tr){s+=`<g opacity="${f1(fop)}"><circle cx="${F[0]}" cy="${F[1]}" r="40" fill="var(--acell)" stroke="var(--ink)" stroke-width="1.8"/><circle cx="${F[0]+6}" cy="${F[1]-4}" r="12" fill="var(--nuc)"/>`;for(let k=0;k<10;k++){const a=k*Math.PI/5;s+=nonMark(F[0]+Math.cos(a)*40,F[1]+Math.sin(a)*40,a)}s+='</g>';s+=`<text x="${F[0]}" y="${F[1]+76}" text-anchor="middle" font-size="12.5" fill="var(--mute)">transplanted cell</text>`}
+ else{s+=`<g opacity="${f1(fop)}" transform="rotate(-20 ${F[0]} ${F[1]})"><rect x="${F[0]-46}" y="${F[1]-20}" width="92" height="40" rx="20" fill="var(--chl)" opacity=".85" stroke="var(--ink)" stroke-width="1.8"/>`;for(let k=0;k<8;k++){const xx=F[0]-36+k*10.3;s+=nonMark(xx,F[1]-20,-Math.PI/2)+nonMark(xx,F[1]+20,Math.PI/2)}s+='</g>';s+=`<text x="${F[0]}" y="${F[1]+76}" text-anchor="middle" font-size="12.5" fill="var(--mute)">bacterium</text>`}
+ const stops=[[300,195],[180,150],[300,195],[200,250],[390,250],[400,170],[560,205]],seg=[0,1.6,2.6,4.2,5.2,6.8,7.8];
+ const path=[[300,195],[178,140],[178,140],[180,240],[180,240],[410,200],[410,200],[575,205],[575,205]];const tt=[0,1.5,2.7,4.1,5.3,6.9,8.2,9.6,14];
+ let k=0;while(k<tt.length-2&&ph>tt[k+1])k++;const u=e((ph-tt[k])/(tt[k+1]-tt[k])),L=[lerp(path[k][0],path[k+1][0],u),lerp(path[k][1],path[k+1][1],u)];
+ s+=`<circle cx="${f1(L[0])}" cy="${f1(L[1])}" r="36" fill="var(--wbc)" stroke="var(--hc7)" stroke-width="2.5"/><path d="M${f1(L[0]-14)} ${f1(L[1]-6)}q8-12 18-2q10 10 2 18q-10 8-20-4z" fill="var(--hc7)" opacity=".55"/>`;
+ for(let j=0;j<8;j++){const a=j*Math.PI/4+.2;s+=yAb(L[0]+Math.cos(a)*36,L[1]+Math.sin(a)*36,a,'var(--hc7)',.6)}
+ s+=`<text x="${f1(L[0])}" y="${f1(L[1]+54)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--hc7)">white blood cell</text>`;
+ const tag=(x,y,txt,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="700" fill="${c}" paint-order="stroke" stroke="var(--stagebg)" stroke-width="5">${txt}</text>`;
+ let cap='A white blood cell patrols the tissue, checking the glycoproteins on every cell it meets.';
+ if(ph>1.5&&ph<2.7){s+=tag(120,58,'✓ Self: leave alone','var(--st)');cap='It recognises the glycoproteins on this body cell as <b>self</b>, so it leaves the cell alone.'}
+ if(ph>4.1&&ph<5.3){s+=tag(110,345,'✓ Self','var(--st)');cap='Another body cell with the same <b>self</b> glycoproteins: no response.'}
+ if(ph>6.9&&ph<8.2){s+=tag(380,345,'✓ Self','var(--st)');cap='Self again: all of your own cells carry the same markers.'}
+ if(ph>=9.6){s+=tag(F[0],118,tr?'✕ Non-self: rejected!':'✕ Non-self: attack!','var(--ox)');const n=Math.floor(Math.min(1,(ph-9.6)/1)*10);for(let j=0;j<n;j++){const a=j*Math.PI/5+.3,r=58+Math.sin(yT*3+j)*3;s+=yAb(F[0]+Math.cos(a)*r,F[1]+Math.sin(a)*r,a+Math.PI,'var(--hc7)',.8)}
+  cap=tr?'The transplanted cell has <b>different glycoproteins</b> (non-self), so the immune system attacks it. This is why transplanted organs can be <b>rejected</b> unless tissues are closely matched.':'The bacterium’s surface glycoproteins don’t match: it is <b>non-self</b>. Antibodies bind to its antigens and the white blood cells destroy it.'}
+ else if(ph>8.2)cap='Something with <b>different</b> surface glycoproteins…';
+ s+=`<g transform="translate(26 30)">${selfMark(0,10,-Math.PI/2)}<text x="12" y="0" dominant-baseline="central" font-size="12.5">= self glycoprotein</text>${nonMark(160,10,-Math.PI/2)}<text x="172" y="0" dominant-baseline="central" font-size="12.5">= non-self glycoprotein</text>${yAb(340,14,-Math.PI/2,'var(--hc7)',.7)}<text x="352" y="0" dominant-baseline="central" font-size="12.5">= receptor / antibody</text></g>`;
+ return[s,cap]}
+const YC={what:[['Protein + carbohydrate','A glycoprotein is a protein with one or more short carbohydrate chains (a few sugar units) attached by glycosidic bonds. A glycolipid is a lipid with a carbohydrate chain.'],['Facing outward','The carbohydrate chains always point out of the cell, into the surrounding fluid, where other cells and molecules can bind to them.'],['Cell ID tags','Each type of cell has its own pattern of chains. They let cells recognise each other, stick together to form tissues, and act as receptors and antigens.']],
+ abo:[['Antigens on red blood cells','Your blood group depends on the carbohydrate chain on your red blood cells. A and B differ by just one sugar at the end (GalNAc or galactose). Group O has neither; AB has both.'],['Antibodies in plasma','Your plasma contains antibodies against the antigens you do not have: group A has anti-B, group B has anti-A, group O has both, group AB has neither.'],['Transfusions','If donor cells carry an antigen that the recipient has antibodies against, the cells clump (agglutinate) and block blood vessels. Group O is the universal donor; group AB is the universal recipient.']],
+ self:[['Self','All of your body cells carry the same set of glycoproteins. Your immune system learns these as “self” and does not attack them.'],['Non-self','Bacteria, viruses, and cells from another person have different glycoproteins (antigens). White blood cells recognise them as “non-self” and start an immune response.'],['Why it matters','This protects you from pathogens, but it also causes transplant rejection. Doctors match tissue types as closely as possible and give drugs that suppress the immune system.']]};
+function ySetTab(k){yTab=k;$$('#ytabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y==k));const bar=$('#ybar'),ctl=$('#yctl');
+ if(k=='what'){bar.innerHTML='<label class="ck"><input type="checkbox" id="ylab" '+(yLab?'checked':'')+'>Show labels</label>';ctl.innerHTML='';$('#ylab').onchange=ev=>{yLab=ev.target.checked;yDraw()}}
+ else if(k=='abo'){const seg=(id,lab,cur)=>`<span class="lbl2">${lab}</span><div class="seg" id="${id}" role="group" aria-label="${lab}">`+['A','B','AB','O'].map(g=>`<button data-b="${g}" aria-pressed="${g==cur}">${g}</button>`).join('')+'</div>';
+  bar.innerHTML=seg('ydon','Donor red blood cells',yDon)+seg('yrec','Recipient’s blood group',yRec);ctl.innerHTML='<button class="go" id="ymix">Mix again</button><span class="rl" id="ycomp"></span>';
+  const wire=(id,set)=>$$('#'+id+' button').forEach(b=>b.onclick=()=>{set(b.dataset.b);$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x==b));yMix=0;yDraw()});
+  wire('ydon',v=>yDon=v);wire('yrec',v=>yRec=v);$('#ymix').onclick=()=>{yMix=0}}
+ else{bar.innerHTML='<span class="lbl2">Foreign cell</span><div class="seg" id="yfor" role="group" aria-label="Foreign cell"><button data-f="bact">Bacterium</button><button data-f="tr">Transplanted cell</button></div>';ctl.innerHTML='<button id="ypp">'+(yPlay?'Pause':'Play')+'</button><button id="yrst">Restart</button>';
+  $$('#yfor button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f==yFor);b.onclick=()=>{yFor=b.dataset.f;$$('#yfor button').forEach(x=>x.setAttribute('aria-pressed',x==b));yT=0;yDraw()}});
+  $('#ypp').onclick=()=>{yPlay=!yPlay;$('#ypp').textContent=yPlay?'Pause':'Play'};$('#yrst').onclick=()=>{yT=0;yDraw()}}
+ if(k=='self')yT=0;yMix=0;
+ $('#ycards').innerHTML=YC[k].map(([h,p])=>`<div class="stage"><h3>${h}</h3><p>${p}</p></div>`).join('');yDraw()}
+let yCapL='';function yDraw(){const [svg,cap]=yTab=='what'?yWhat():yTab=='abo'?yABO():ySelf();$('#ysvg').innerHTML=svg;if(cap!=yCapL){yCapL=cap;$('#ycap').innerHTML=cap}
+ if(yTab=='abo'&&$('#ycomp')){const bad=ABO[yDon].ag.some(a=>ABO[yRec].ab.includes(a));$('#ycomp').innerHTML=bad?'<b style="color:var(--ox)">✕ Not compatible</b>':'<b style="color:var(--st)">✓ Compatible</b>'}}
+$$('#ytabs button').forEach(b=>b.addEventListener('click',()=>ySetTab(b.dataset.y)));
+new IntersectionObserver(es=>{yVis=es[0].isIntersecting},{rootMargin:'100px'}).observe($('#glyco'));
+(()=>{let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(yVis){if(reduce){if(yTab=='abo')yMix=3;if(yTab=='self'&&yT<11)yT=11.5}else{if(yTab!='self'||yPlay)yT+=dt;yMix+=dt}yDraw()}requestAnimationFrame(loop)};requestAnimationFrame(loop)})();
+ySetTab('what');
+
+/* ---------- boot ---------- */
+$('#tOH').addEventListener('change',drawMono);
+['#tNum','#tH','#tHl'].forEach(id=>$(id).addEventListener('change',()=>{drawMono();drawDi()}));
+$('#miniC').innerHTML=miniSVG(false);$('#miniH').innerHTML=miniSVG(true);drawB();drawMono();renderWork(false);setP('amylose');drawE();drawC();
+const ro=new ResizeObserver(()=>{if(!anim)drawP()});ro.observe($('#pwrap'));
+}
+</script>
+</body></html>

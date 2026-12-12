@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water visualizer</title>
+<meta name="claude:search" content="An interactive water visualizer for biology students, a companion to the carbohydrate, lipid and protein visualizers. It shows why water is polar, how hydrogen bonds form between water molecules, and how hydrogen bonding changes in ice, liquid water and steam.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: clear, exact, friendly
+   IDEA companion to the carbohydrate, lipid and protein visualizers: same wall-chart layout, in sea blue for water
+   COLOUR white ground and ink, deep sea-blue title band; red oxygen, white hydrogen, blue hydrogen bonds
+   TYPE Lexend display + Atkinson Hyperlegible text */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101318);--ink:light-dark(#15181e,#e8ebf0);--mute:light-dark(#5a6170,#9ca5b4);--panel:light-dark(#f4f5f7,#181d25);--line:light-dark(#d8dbe1,#2c333e);--ox:light-dark(#cc1430,#ff6074);--band:light-dark(#1e3a8a,#172c66);--w:light-dark(#1370c8,#66b4ff);--water:light-dark(#dcefff,#16314a);--hex:light-dark(#efeafd,#272340);--hexs:light-dark(#7c6bb5,#b3a6ec);--stagebg:light-dark(#fbfbfc,#2a313d);--hc1:light-dark(#b45309,#fbbf24);--st:light-dark(#3d8a2c,#79cf5c);--oil:#f2c230;--fat:#f3e3b0;--wax:#e8c25a;--ster:#f4f4f4;--head:light-dark(#d9480f,#ff8a4c);--hc2:light-dark(#0f766e,#2dd4bf);--phos:#f5c518;--philic:light-dark(#1d6fd1,#5fb0ff);--phobic:light-dark(#c2410c,#fb923c);--hc3:light-dark(#7c3aed,#b794ff);--db:light-dark(#d6141f,#ff5c66);--hc4:light-dark(#be185d,#f472b6);--good:light-dark(#2f8a1f,#6fd65a);--plaque:#f4d35e;--art:light-dark(#f6c9c9,#5a2a2e);--artw:light-dark(#d98585,#a85a60);--blood:light-dark(#fbe4e4,#3a1d20);--hc5:light-dark(#0369a1,#38bdf8);--cyto:light-dark(#fde8e1,#3b2a2a);--carb:light-dark(#a0522d,#d08a5c);--sky:light-dark(#e3f1fd,#18273a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:19px;letter-spacing:-.01em}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff;padding-bottom:28px}
+header p{max-width:64ch;margin:14px 0 0;font-size:17px;color:#e6edff}
+header a{color:#fff;font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);align-items:center}
+nav a{flex:none;padding:13px 12px;color:var(--ink);text-decoration:none;font-weight:700}
+nav a:hover{color:var(--hc1)}
+nav a.other{margin-left:auto;color:var(--mute);font-weight:400}
+section+section{border-top:1px solid var(--line)}
+#hydro h2{color:var(--hc1)}#tri h2,#tri .cards3 h3{color:var(--hc2)}#tri .pick .seg button[aria-pressed=true]{background:var(--hc2);border-color:var(--hc2)}
+#fa h2,#fa .cards3 h3{color:var(--hc3)}#fa .seg button[aria-pressed=true]{background:var(--hc3);border-color:var(--hc3);color:#fff}#fsvg{display:block;width:100%;height:auto}
+.facard.dim{opacity:.45}.facard dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facard dt{font-weight:700;color:var(--mute)}.facard dd{margin:0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{border:1.5px solid var(--hc3);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+#ct h2,#ct .cards3 h3{color:var(--hc4)}#ct .seg button[aria-pressed=true]{background:var(--hc4);border-color:var(--hc4);color:#fff}#ct button.go{background:var(--hc4);border-color:var(--hc4)}#ct input[type=range]{accent-color:var(--hc4)}#ksvg,#vsvg{display:block;width:100%;height:auto}#ct .ctab thead th{color:var(--hc4)}
+#es h2,#es .cards3 h3{color:var(--hc5)}#es .seg button[aria-pressed=true]{background:var(--hc5);border-color:var(--hc5);color:#fff}#es button.go{background:var(--hc5);border-color:var(--hc5)}#es input[type=range]{accent-color:var(--hc5)}#asvg,#qsvg,#bsvg{display:block;width:100%;height:auto}
+#tsvg,#csvg{display:block;width:100%;height:auto}.badge{display:inline-block;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
+.ctab{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.ctab th,.ctab td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}.ctab thead th{font-family:Lexend,system-ui,sans-serif;color:var(--hc2)}.ctab tbody th{color:var(--mute);white-space:nowrap}.tscroll{overflow-x:auto}
+.lede{color:var(--mute);max-width:70ch;margin:10px 0 0}
+label.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--hc1);margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+button.go{background:var(--hc1);border-color:var(--hc1);color:#fff}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:18px}
+.anim{background:var(--stagebg)}
+.modebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.lbl2{font-weight:700;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg)}
+.ctl input[type=range]{flex:1;min-width:140px;accent-color:var(--hc1)}
+.rl{font-weight:700;color:var(--mute);font-size:15px}
+.cap{margin:0;padding:14px 16px;min-height:3.4em;border-top:1px solid var(--line)}
+svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+#hsvg{display:block;width:100%;height:auto}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px;margin-top:16px}
+.cards3>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.cards3 h3{margin:0 0 8px;color:var(--hc1)}.cards3 p{margin:6px 0 0}
+.cards3 svg{display:block;width:100%;max-width:320px;height:auto;margin:4px auto 6px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:18px}.pick .seg button[aria-pressed=true]{background:var(--hc1);border-color:var(--hc1);color:#fff}.subt{margin-top:12px}.subt button{min-height:40px}
+#mcards{grid-template-columns:repeat(auto-fit,minmax(14em,1fr))}.mcard h3{display:flex;align-items:center;gap:8px}.mcard ul{margin:6px 0 0;padding-left:1.2em}.mcard li{margin:2px 0}.mcard.on{outline:3px solid var(--hc1);outline-offset:-1px}
+.facts{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facts dt{font-weight:700;color:var(--mute)}.facts dd{margin:0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+:root{--band:light-dark(#075985,#0c3a57);--hc1:light-dark(#0369a1,#38bdf8);--O:#e0313f;--Hc:#ffffff;--hbond:light-dark(#2563eb,#60a5fa);--dneg:light-dark(#d6141f,#ff6b74);--dpos:light-dark(#1d4ed8,#7cb7ff)}
+#ph h2,#ph .cards3 h3{color:var(--hc1)}#ph .seg button[aria-pressed=true],#ph button.go{background:var(--hc1);border-color:var(--hc1);color:#fff}#ph input[type=range]{accent-color:var(--hc1)}
+#wsvg{display:block;width:100%;height:auto}#w3d[hidden]{display:none}#w3d:focus:not(:focus-visible){outline:none}#w3d:focus-visible{outline:3px solid var(--w);outline-offset:-3px}
+.wstats{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 16px;border-top:1px solid var(--line);background:var(--bg);font-size:15px}.wstats b{font-family:Lexend,system-ui,sans-serif}
+
+.sx h2,.sx .cards3 h3{color:var(--sc)}.sx .seg button[aria-pressed=true],.sx button.go{background:var(--sc);border-color:var(--sc);color:#fff}.sx input[type=range]{accent-color:var(--sc)}.sx .ck input{accent-color:var(--sc)}
+#co{--sc:light-dark(#0f766e,#2dd4bf)}#ad{--sc:light-dark(#7c3aed,#b794ff)}#so{--sc:light-dark(#c2410c,#fb923c)}#pp{--sc:light-dark(#15803d,#4ade80)}
+.sx svg.main{display:block;width:100%;height:auto}label.ck[hidden]{display:none}
+
+#ppcmp{padding:16px 18px}#ppcmp h3{margin:0 0 4px;color:var(--sc)}#ppcmp .sub{color:var(--mute);margin:0 0 12px}
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.cmp2{grid-template-columns:1fr}}
+.cmpc{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:5px solid var(--cc)}
+.cmpc h4{margin:0;font-family:Lexend,system-ui,sans-serif;font-size:17px;color:var(--cc);display:flex;align-items:center;gap:8px}.cmpc h4 span{font-size:24px}
+.cmpc ul{margin:8px 0 0;padding-left:1.15em}.cmpc li{margin:4px 0}
+.meter{margin-top:auto;padding-top:10px}.meter .lab{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--mute)}.meter .bar{height:14px;border-radius:7px;background:var(--panel);border:1px solid var(--line);overflow:hidden;margin-top:4px}.meter .bar i{display:block;height:100%;border-radius:7px;background:var(--mc);transition:width .5s}
+.cmpex{margin-top:10px;font-size:14px;color:var(--mute)}.cmpex b{color:var(--ink)}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1>Water visualizer</h1>
+<p>Why water is such an unusual and important molecule for life. A companion to the <a href="carbohydrates.html">Carbohydrate</a>, <a href="lipids.html">Lipid</a> and <a href="proteins.html">Protein</a> visualizers.</p>
+</div></header>
+<nav aria-label="Sections"><div class="wrap"><a href="#ph">1 · Polarity &amp; Hydrogen Bonds</a><a href="#co">2 · Cohesion</a><a href="#ad">3 · Adhesion</a><a href="#so">4 · Solvent Properties</a><a href="#pp">5 · Physical Properties</a><a class="other" href="carbohydrates.html">↔ Carbohydrates</a><a class="other" href="lipids.html">↔ Lipids</a><a class="other" href="proteins.html">↔ Proteins</a></div></nav>
+
+<section class="band" id="ph"><div class="wrap">
+<h2>Polarity &amp; hydrogen bonds</h2>
+<p class="lede">In a water molecule, oxygen pulls the shared electrons towards itself, so the oxygen end is slightly negative (<b>δ−</b>) and the hydrogen ends are slightly positive (<b>δ+</b>). Water is <b>polar</b>. Opposite charges on neighbouring molecules attract, forming <b>hydrogen bonds</b>.</p>
+<div class="pick"><span class="lbl2">Molecule view</span><div class="seg" id="wview" role="group" aria-label="Molecule view"><button data-v="2" aria-pressed="true">Flat diagram</button><button data-v="3" aria-pressed="false">3D: drag to spin</button></div><label class="ck"><input type="checkbox" id="wq" checked>Show partial charges (δ+ / δ−)</label><label class="ck"><input type="checkbox" id="we" checked>Show shared electrons</label><label class="ck"><input type="checkbox" id="wn" checked>Show the 4 hydrogen-bond sites</label><label class="ck"><input type="checkbox" id="whb" checked>Show hydrogen bonds</label></div>
+<div class="stage">
+<div style="position:relative"><svg id="wsvg" viewBox="0 0 760 430" role="img" aria-label="One water molecule with its partial charges, beside many water molecules forming hydrogen bonds"></svg><svg id="w3d" viewBox="0 0 276 430" hidden role="img" aria-label="3D water molecule. Drag to spin it." tabindex="0" style="position:absolute;left:0;top:0;width:36.32%;height:100%;touch-action:none;cursor:grab"></svg></div>
+<div class="ctl"><span class="rl">Temperature</span><input type="range" id="wt" min="-20" max="120" value="25" aria-label="Temperature in degrees Celsius"><span class="rl" id="wtl" style="min-width:4.5em">25 °C</span>
+<div class="seg" id="wpre" role="group" aria-label="State"><button data-t="-10" aria-pressed="false">Ice</button><button data-t="25" aria-pressed="true">Liquid</button><button data-t="110" aria-pressed="false">Steam</button></div></div>
+<div class="wstats" id="wst"></div>
+<p class="cap" id="wcap" aria-live="polite"></p>
+</div>
+<div class="cards3">
+<div><h3>Polar covalent bonds</h3><p>Each O–H bond is a covalent bond: a pair of shared electrons. Oxygen is more <b>electronegative</b> than hydrogen, so the electrons sit closer to the oxygen. The bent shape (104.5°) means the charges do not cancel out.</p></div>
+<div><h3>Hydrogen bonds</h3><p>A hydrogen bond is the attraction between the <b>δ+ hydrogen</b> of one water molecule and the <b>δ− oxygen</b> of another. Each one is weak, about 1/20 as strong as a covalent bond, but there are huge numbers of them. Each water molecule can form up to <b>4</b>.</p></div>
+<div><h3>Ice, liquid and steam</h3><p>In <b>ice</b>, every molecule is locked into an open lattice by hydrogen bonds, so ice is less dense than liquid water and floats. In <b>liquid</b> water, hydrogen bonds constantly break and re-form. In <b>steam</b>, molecules move too fast for hydrogen bonds to last.</p></div>
+</div>
+</div></section>
+
+<section class="band sx" id="co"><div class="wrap">
+<h2>Cohesion</h2>
+<p class="lede">Hydrogen bonds hold water molecules together. This attraction between water molecules is called <b>cohesion</b>. It gives water its surface tension and lets plants pull long, unbroken columns of water up their xylem.</p>
+<div class="pick"><div class="seg" id="cotab" role="group" aria-label="Example"><button data-t="st" aria-pressed="true">Surface tension</button><button data-t="xy" aria-pressed="false">Water column in xylem</button></div></div>
+<div class="stage">
+<svg class="main" id="cosv" viewBox="0 0 760 400" role="img" aria-label="Cohesion animation"></svg>
+<div class="ctl"><button class="go" id="coplay">Pause</button><label class="ck" id="codetl"><input type="checkbox" id="codet">Add detergent</label><label class="ck" id="cobubl" hidden><input type="checkbox" id="cobub">Air bubble breaks the column</label><label class="ck"><input type="checkbox" id="cof" checked>Show forces / hydrogen bonds</label></div>
+<p class="cap" id="cocap" aria-live="polite"></p>
+</div>
+<div class="cards3"><div><h3>What cohesion is</h3><p><b>Cohesion</b> is water molecules sticking to <b>each other</b>, because of the hydrogen bonds between them.</p></div><div><h3>Surface tension</h3><p>At the surface, molecules have no water above them, so they are pulled sideways and inwards. The surface behaves like a stretched skin that can support small animals such as pond skaters.</p></div><div><h3>Water transport in plants</h3><p>In xylem, water forms a continuous column. As water evaporates from leaves, cohesion pulls the whole column up from the roots: the <b>cohesion–tension</b> theory.</p></div></div>
+</div></section>
+
+<section class="band sx" id="ad"><div class="wrap">
+<h2>Adhesion</h2>
+<p class="lede">Water is also attracted to other <b>polar</b> substances. This is <b>adhesion</b>. It makes water creep up narrow tubes (<b>capillary action</b>) and spread over polar surfaces, but bead up on non-polar ones.</p>
+<div class="pick"><span class="lbl2">Surface</span><div class="seg" id="adsurf" role="group" aria-label="Surface"><button data-s="g" aria-pressed="true">Glass (polar)</button><button data-s="w" aria-pressed="false">Wax or plastic (non-polar)</button></div></div>
+<div class="stage">
+<svg class="main" id="adsv" viewBox="0 0 760 400" role="img" aria-label="Adhesion animation"></svg>
+<div class="ctl"><button class="go" id="adgo">Fill again</button><label class="ck"><input type="checkbox" id="adz" checked>Show zoomed-in molecules</label></div>
+<p class="cap" id="adcap" aria-live="polite"></p>
+</div>
+<div class="cards3"><div><h3>What adhesion is</h3><p><b>Adhesion</b> is water molecules sticking to <b>other</b> substances. Water forms hydrogen bonds with any polar or charged surface, such as glass or cellulose.</p></div><div><h3>Capillary action</h3><p>Adhesion pulls water up the walls of a narrow tube, and cohesion drags the rest of the water along behind. The narrower the tube, the higher the water climbs.</p></div><div><h3>In plants</h3><p>Xylem vessels are very narrow and their walls contain polar cellulose. Adhesion to the walls helps water climb, working together with cohesion and transpiration.</p></div></div>
+</div></section>
+
+<section class="band sx" id="so"><div class="wrap">
+<h2>Solvent properties</h2>
+<p class="lede">Water is often called the <b>universal solvent</b>. Its polar molecules surround <b>ions</b> and <b>polar</b> molecules and pull them into solution. Non-polar substances do not dissolve.</p>
+<div class="pick"><span class="lbl2">Substance</span><div class="seg" id="sosub" role="group" aria-label="Substance"><button data-s="salt" aria-pressed="true">Salt (NaCl): ionic</button><button data-s="glu" aria-pressed="false">Glucose: polar</button><button data-s="oil" aria-pressed="false">Oil: non-polar</button></div></div>
+<div class="stage">
+<svg class="main" id="sosv" viewBox="0 0 760 400" role="img" aria-label="Solvent properties animation"></svg>
+<div class="ctl"><button class="go" id="soplay">Dissolve</button><input type="range" id="sosl" min="0" max="1000" value="0" aria-label="Time"><span class="rl" id="sorl" style="min-width:7em"></span></div>
+<p class="cap" id="socap" aria-live="polite"></p>
+</div>
+<div class="cards3"><div><h3>Why water dissolves so much</h3><p>Water is polar, so its δ+ and δ− ends are attracted to ions and to other polar molecules. Water molecules cluster round each particle (a <b>hydration shell</b>) and pull it away from the rest.</p></div><div><h3>A medium for life</h3><p>Most reactions in cells happen dissolved in water in the <b>cytoplasm</b>. Blood plasma carries dissolved glucose, amino acids, ions and urea around the body.</p></div><div><h3>What does not dissolve</h3><p><b>Non-polar</b> molecules such as fats and oils are not attracted to water. Water molecules hydrogen bond to each other instead and push them together, so lipids are carried in blood inside lipoproteins.</p></div></div>
+</div></section>
+
+<section class="band sx" id="pp"><div class="wrap">
+<h2>Physical properties</h2>
+<p class="lede">Hydrogen bonding gives water physical properties that make it a good habitat and a good transport medium. Pick a property to investigate.</p>
+<div class="pick"><div class="seg" id="pptab" role="group" aria-label="Property"><button data-t="buoy" aria-pressed="true">Buoyancy</button><button data-t="visc" aria-pressed="false">Viscosity</button><button data-t="cond" aria-pressed="false">Thermal conductivity</button><button data-t="shc" aria-pressed="false">Specific heat capacity</button></div></div>
+<div class="stage">
+<svg class="main" id="ppsv" viewBox="0 0 760 400" role="img" aria-label="Physical properties animation"></svg>
+<div class="ctl"><span id="ppctl" style="display:contents"></span></div>
+<p class="cap" id="ppcap" aria-live="polite"></p>
+</div>
+<div class="stage" id="ppcmp" aria-live="polite"></div>
+<div class="cards3"><div><h3>Buoyancy</h3><p>Water is dense enough to support organisms: whales and seaweeds need far less support than land organisms. Ice is less dense than water, so it floats and insulates the water below.</p></div><div><h3>Viscosity</h3><p>Water has a low viscosity: it flows easily through narrow vessels, so blood and xylem sap move with little resistance.</p></div><div><h3>Thermal conductivity</h3><p>Water conducts heat much better than air, so heat spreads evenly through tissues and blood. It also means animals lose heat much faster in cold water than in cold air.</p></div><div><h3>Specific heat capacity</h3><p>It takes <b>4.2 J</b> to warm 1 g of water by 1 °C, because energy is needed to break hydrogen bonds. Lakes, seas and bodies change temperature slowly: stable habitats and a stable body temperature.</p></div></div>
+</div></section>
+
+<script>
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f1=v=>Math.round(v*10)/10,DEG=Math.PI/180,HA=52*DEG,HL=15;
+let T=25,showQ=true,showE=true,showHB=true,showN=true,vis=false,tm=0;
+// box
+const BX=290,BY=40,BW=452,BH=370,N=56;
+const M=[];let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+// ice lattice: square lattice rotated 45°, each molecule donating to 2 neighbours
+const LAT=[],LED=[];let HEX=null;{const d=40,r3=Math.sqrt(3),c=[];
+ for(let jj=0;jj<9;jj++)for(let ii=-3;ii<10;ii++){const ax=BX+30+ii*r3*d+jj*r3*d/2,ay=BY+BH-24-jj*1.5*d;c.push([ax,ay,'A'],[ax,ay-d,'B'])}
+ const inb=c.filter(q=>q[0]>BX+18&&q[0]<BX+BW-18&&q[1]>BY+18&&q[1]<BY+BH-14).sort((p,q)=>q[1]-p[1]||p[0]-q[0]).slice(0,N);
+ const mx=inb.reduce((t,q)=>t+q[0],0)/inb.length,minx=Math.min(...inb.map(q=>q[0])),maxx=Math.max(...inb.map(q=>q[0])),sh=BX+BW/2-(minx+maxx)/2;
+ inb.forEach(q=>LAT.push([q[0]+sh,q[1],q[2]=='A'?[-90*DEG,30*DEG]:[-30*DEG,null]]));
+ for(let a=0;a<LAT.length;a++)for(let b=0;b<LAT.length;b++){if(a==b)continue;const A=LAT[a],B=LAT[b];for(const an of A[2]){if(an==null)continue;const hx=A[0]+d*Math.cos(an),hy=A[1]+d*Math.sin(an);if(Math.hypot(hx-B[0],hy-B[1])<3)LED.push([a,b,an])}}
+ const cx=BX+BW/2,cy=BY+BH/2+40;let best=1e9;LAT.forEach(A=>{if(A[2][1]==null)return;const hx=A[0]+r3*d/2,hy=A[1]-d/2,ring=LAT.filter(q=>Math.abs(Math.hypot(q[0]-hx,q[1]-hy)-d)<2);const dd=Math.hypot(hx-cx,hy-cy);if(ring.length==6&&dd<best){best=dd;HEX=[hx,hy,ring.map(q=>[q[0],q[1]]).sort((p,q)=>Math.atan2(p[1]-hy,p[0]-hx)-Math.atan2(q[1]-hy,q[0]-hx))]}})}
+for(let i=0;i<N;i++)M.push({x:BX+20+rnd()*(BW-40),y:BY+BH-20-rnd()*140,vx:(rnd()-.5)*60,vy:(rnd()-.5)*60,a:rnd()*7,va:0});
+const Hs=m=>[[m.x+HL*Math.cos(m.a-HA),m.y+HL*Math.sin(m.a-HA)],[m.x+HL*Math.cos(m.a+HA),m.y+HL*Math.sin(m.a+HA)]];
+let bonds=[];
+function step(dt){const ice=T<0,gas=T>=100,vT=gas?230+T*.6:ice?0:50+T*2.1,g=0,coh=0,ceil=gas?BY+12:BY+BH-(150+T*1.9);
+ bonds=[];const H=M.map(Hs);if(ice)LED.forEach(([a,b,an])=>{const m=M[a];bonds.push([[m.x+HL*Math.cos(an),m.y+HL*Math.sin(an)],M[b]])});
+ for(let i=0;i<N;i++){const a=M[i];
+  for(let j=i+1;j<N;j++){const b=M[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+   if(d<27&&!ice){const o=(27-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*o;a.y-=uy*o;b.x+=ux*o;b.y+=uy*o;const rv=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy;if(rv<0){const e=1;a.vx+=rv*ux*e;a.vy+=rv*uy*e;b.vx-=rv*ux*e;b.vy-=rv*uy*e}}
+   if(d<54)for(const [p,q,P] of [[i,j,H[i]],[j,i,H[j]]])for(const h of P){const O=M[q],hd=Math.hypot(O.x-h[0],O.y-h[1]);if(h.u)continue;if(!ice&&hd<(gas?15:27)){h.u=1;bonds.push([h,O])}}}}
+ // attraction along hydrogen bonds (cohesion) + orientation torque toward nearest O
+ if(!ice)for(let i=0;i<N;i++){const a=M[i];let best=null,bd=60;for(let j=0;j<N;j++){if(i==j)continue;const b=M[j],d=Math.hypot(b.x-a.x,b.y-a.y);if(d<bd){bd=d;best=b}}
+  if(best){const ang=Math.atan2(best.y-a.y,best.x-a.x);let diff=[ang-(a.a-HA),ang-(a.a+HA)].map(v=>Math.atan2(Math.sin(v),Math.cos(v))).sort((p,q)=>Math.abs(p)-Math.abs(q))[0];a.va+=diff*(gas?2:9)*dt;
+   if(!gas&&bd>28){const s=(bd-28)*.7*coh*dt;a.vx+=(best.x-a.x)/bd*s*30;a.vy+=(best.y-a.y)/bd*s*30}}}
+ for(let i=0;i<N;i++){const m=M[i];
+  if(ice){const L=LAT[i],jit=(T+21)*.06;m.x+=(L[0]-m.x)*Math.min(1,dt*6);m.y+=(L[1]-m.y)*Math.min(1,dt*6);const ta=L[2][1]==null?L[2][0]+HA:(L[2][0]+L[2][1])/2;let da=Math.atan2(Math.sin(ta-m.a),Math.cos(ta-m.a));m.a+=da*Math.min(1,dt*6);
+   m.x+=Math.sin(tm*13+i*3.1)*jit*.3;m.y+=Math.cos(tm*11+i*2.3)*jit*.3;m.vx=m.vy=m.va=0;continue}
+  m.vy+=g*dt;m.vx+=(rnd()-.5)*vT*1.4*dt*10;m.vy+=(rnd()-.5)*vT*1.4*dt*10;m.va+=(rnd()-.5)*(gas?40:14)*dt;
+  const sp=Math.hypot(m.vx,m.vy)||1,tgt=Math.max(8,vT);const k=1+.08*(tgt/sp-1);m.vx*=k;m.vy*=k;m.va*=.9;
+  m.x+=m.vx*dt;m.y+=m.vy*dt;m.a+=m.va*dt;
+  if(m.x<BX+12){m.x=BX+12;m.vx=Math.abs(m.vx)}if(m.x>BX+BW-12){m.x=BX+BW-12;m.vx=-Math.abs(m.vx)}
+  if(m.y<ceil){m.y=ceil+(ceil-m.y)*.2;m.vy=Math.abs(m.vy)}if(m.y>BY+BH-12){m.y=BY+BH-12;m.vy=-Math.abs(m.vy)*.5}}}
+function mol(x,y,a,s,big){const h=[[x+HL*s*Math.cos(a-HA),y+HL*s*Math.sin(a-HA)],[x+HL*s*Math.cos(a+HA),y+HL*s*Math.sin(a+HA)]];
+ return h.map(p=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(p[0])}" y2="${f1(p[1])}" stroke="var(--mute)" stroke-width="${2*s}"/>`).join('')+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${11*s}" fill="var(--O)"/>`+h.map(p=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${6.5*s}" fill="var(--Hc)" stroke="#8a93a3" stroke-width="${1.2*s}"/>`).join('')+(big?'':'')}
+function bigMol(){const x=140,y=150,L=68,RO=24,RH=15,P=(r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)];
+ const ha=[90*DEG-HA,90*DEG+HA],la=[-90*DEG-HA,-90*DEG+HA],h=ha.map(a=>P(L,a));let s2='';
+ s2+=`<text x="140" y="28" text-anchor="middle" font-size="16" font-weight="700">One water molecule (H₂O)</text>`;
+ const small=(ox,oy,a,num)=>{const hh=[a-HA,a+HA].map(b=>[ox+20*Math.cos(b),oy+20*Math.sin(b)]);return hh.map(q=>`<line x1="${f1(ox)}" y1="${f1(oy)}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--mute)" stroke-width="3"/>`).join('')+`<circle cx="${f1(ox)}" cy="${f1(oy)}" r="14" fill="var(--O)" opacity=".75"/>`+hh.map(q=>`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="9" fill="var(--Hc)" stroke="#8a93a3" stroke-width="1.2" opacity=".85"/>`).join('')};
+ const nb=(a,d,num,lx,ly)=>`<circle cx="${f1(lx)}" cy="${f1(ly)}" r="10" fill="var(--hbond)"/><text x="${f1(lx)}" y="${f1(ly+4.5)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${num}</text>`;
+ let hb='',nbs='',nums='';
+ if(showN){
+  // sites 1,2: neighbour H points at our O's lone pairs
+  la.forEach((a,k)=>{const hp=P(66,a),op=P(66+20,a);const back=a+Math.PI;nbs+=small(op[0],op[1],back+HA,0);hb+=`<line x1="${f1(P(RO+2,a)[0])}" y1="${f1(P(RO+2,a)[1])}" x2="${f1(hp[0]-9*Math.cos(a))}" y2="${f1(hp[1]-9*Math.sin(a))}" stroke="var(--hbond)" stroke-width="3" stroke-dasharray="4 4"/>`;const m=P(46,a),nx=Math.cos(a+Math.PI/2)*(k?-14:14),ny=Math.sin(a+Math.PI/2)*(k?-14:14);nums+=nb(a,0,k+1,m[0]+nx,m[1]+ny)});
+  // sites 3,4: our H points at a neighbour O
+  ha.forEach((a,k)=>{const op=P(L+RH+34,a);nbs+=small(op[0],op[1],a+(k?-1:1)*0.15,0);const h0=P(L+RH+1,a),h1=P(L+RH+34-15,a);hb+=`<line x1="${f1(h0[0])}" y1="${f1(h0[1])}" x2="${f1(h1[0])}" y2="${f1(h1[1])}" stroke="var(--hbond)" stroke-width="3" stroke-dasharray="4 4"/>`;const m=P(L+RH+12,a),nx=Math.cos(a+Math.PI/2)*(k?-16:16),ny=Math.sin(a+Math.PI/2)*(k?-16:16);nums+=nb(a,0,k+3,m[0]+nx,m[1]+ny)})}
+ s2+=nbs+hb;
+ if(showQ)s2+=`<circle cx="${x}" cy="${y-4}" r="44" fill="var(--dneg)" opacity=".12"/>`+h.map(p=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="28" fill="var(--dpos)" opacity=".12"/>`).join('');
+ h.forEach(p=>s2+=`<line x1="${x}" y1="${y}" x2="${f1(p[0])}" y2="${f1(p[1])}" stroke="var(--ink)" stroke-width="8"/>`);
+ s2+=`<circle cx="${x}" cy="${y}" r="${RO}" fill="var(--O)"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">O</text>`;
+ h.forEach(p=>s2+=`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${RH}" fill="var(--Hc)" stroke="#8a93a3" stroke-width="2"/><text x="${f1(p[0])}" y="${f1(p[1]+5.5)}" text-anchor="middle" font-size="15" font-weight="700" fill="#15181e">H</text>`);
+ if(showE){h.forEach((p,k)=>{const t=.5+.02*Math.sin(tm*2.4+k),ex=x+(p[0]-x)*t,ey=y+(p[1]-y)*t,nx=-(p[1]-y)/L*5,ny=(p[0]-x)/L*5;for(const sg of [-1,1])s2+=`<circle cx="${f1(ex+nx*sg)}" cy="${f1(ey+ny*sg)}" r="3.4" fill="#facc15" stroke="#a16207"/>`});
+  la.forEach(a=>{const c=P(RO-6,a),nx=Math.cos(a+Math.PI/2)*4,ny=Math.sin(a+Math.PI/2)*4;for(const sg of [-1,1])s2+=`<circle cx="${f1(c[0]+nx*sg)}" cy="${f1(c[1]+ny*sg)}" r="3.2" fill="#facc15" stroke="#a16207"/>`})}
+ if(showQ){s2+=`<text x="${x}" y="${y-34}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--dneg)">δ−</text>`;h.forEach(p=>s2+=`<text x="${f1(p[0]+(p[0]<x?-6:6))}" y="${f1(p[1]-20)}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--dpos)">δ+</text>`)}
+ s2+=nums;
+ // legend
+ const ly=292;s2+=`<line x1="18" y1="${ly}" x2="50" y2="${ly}" stroke="var(--ink)" stroke-width="8"/><text x="58" y="${ly-3}" font-size="12.5" font-weight="700">Covalent bond (strong)</text><text x="58" y="${ly+12}" font-size="11.5" fill="var(--mute)">intramolecular: inside one molecule</text>`;
+ if(showN)s2+=`<line x1="18" y1="${ly+34}" x2="50" y2="${ly+34}" stroke="var(--hbond)" stroke-width="3" stroke-dasharray="4 4"/><text x="58" y="${ly+31}" font-size="12.5" font-weight="700" fill="var(--hbond)">Hydrogen bond (weak)</text><text x="58" y="${ly+46}" font-size="11.5" fill="var(--mute)">intermolecular: between molecules</text>`+
+  `<text x="18" y="${ly+72}" font-size="12" fill="var(--ink)"><tspan font-weight="700">1, 2:</tspan> lone pairs on δ− O attract a δ+ H</text><text x="18" y="${ly+88}" font-size="12" fill="var(--ink)"><tspan font-weight="700">3, 4:</tspan> each δ+ H attracts a δ− O</text>`;
+ s2+=`<text x="18" y="${ly+(showN?112:40)}" font-size="12" fill="var(--mute)">Bent shape (104.5°) makes the molecule polar.</text>`;
+ return s2}
+function draw(){let s=v3?'':bigMol();if(v3)draw3d();
+ const st=T<0?'Ice':T>=100?'Steam (water vapour)':'Liquid water';
+ s+=`<line x1="276" y1="30" x2="276" y2="410" stroke="var(--line)"/>`;
+ s+=`<text x="${BX+BW/2}" y="28" text-anchor="middle" font-size="16" font-weight="700">${st} at ${T} °C</text>`;
+ s+=`<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" rx="12" fill="${T<0?'light-dark(#eef7ff,#14283a)':T>=100?'var(--bg)':'light-dark(#f2f8ff,#13202c)'}" stroke="var(--line)"/>`;
+ if(T>=0&&T<100){const yy=BY+BH-(150+T*1.9);s+=`<rect x="${BX+1}" y="${f1(yy-10)}" width="${BW-2}" height="${f1(BY+BH-yy+9)}" rx="10" fill="light-dark(#dbeafe,#16314a)" opacity=".55"/><text x="${BX+BW-10}" y="${f1(yy-16)}" text-anchor="end" font-size="12" fill="var(--mute)">water surface</text>`}
+ if(showHB)bonds.forEach(([h,O])=>{s+=`<line x1="${f1(h[0])}" y1="${f1(h[1])}" x2="${f1(O.x)}" y2="${f1(O.y)}" stroke="var(--hbond)" stroke-width="2.4" stroke-dasharray="3 3"/>`});
+ let ICELBL=null;if(T<0&&HEX){s+=`<polygon points="${HEX[2].map(p=>p.map(f1).join(',')).join(' ')}" fill="light-dark(#bae6fd,#0c4a6e)" opacity=".7" stroke="var(--hc1)" stroke-width="2"/>`;
+  const v=HEX[2].reduce((p,q)=>q[1]<p[1]?q:p),r=20,a1=Math.atan2(HEX[1]-v[1],HEX[0]-v[0]);
+  s+=`<path d="M${f1(v[0]+r*Math.cos(a1-60*DEG))} ${f1(v[1]+r*Math.sin(a1-60*DEG))}A${r} ${r} 0 0 1 ${f1(v[0]+r*Math.cos(a1+60*DEG))} ${f1(v[1]+r*Math.sin(a1+60*DEG))}" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${f1(HEX[0])}" y="${f1(HEX[1]+2)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">120°</text>`;
+  ICELBL=[HEX[0],HEX[1]+40+20];}
+ M.forEach((m,i)=>{if(T<0){const L=LAT[i];let g='';const hs=L[2].filter(a=>a!=null).map(a=>[m.x+HL*Math.cos(a),m.y+HL*Math.sin(a)]);
+   hs.forEach(p=>g+=`<line x1="${f1(m.x)}" y1="${f1(m.y)}" x2="${f1(p[0])}" y2="${f1(p[1])}" stroke="var(--mute)" stroke-width="2"/>`);
+   g+=`<circle cx="${f1(m.x)}" cy="${f1(m.y)}" r="11" fill="var(--O)"/>`;hs.forEach(p=>g+=`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="6.5" fill="var(--Hc)" stroke="#8a93a3" stroke-width="1.2"/>`);
+   if(L[2][1]==null)g+=`<circle cx="${f1(m.x-4)}" cy="${f1(m.y+4)}" r="5" fill="var(--Hc)" stroke="#8a93a3" stroke-width="1.2" opacity=".85"/>`;s+=g}else s+=mol(m.x,m.y,m.a,1)});
+ if(ICELBL){const [lx,ly]=ICELBL;s+=`<line x1="${f1(lx)}" y1="${f1(ly-34)}" x2="${f1(lx)}" y2="${f1(ly-10)}" stroke="var(--hc1)" stroke-width="2"/><rect x="${f1(lx-62)}" y="${f1(ly-10)}" width="124" height="24" rx="12" fill="var(--bg)" stroke="var(--hc1)" stroke-width="2"/><text x="${f1(lx)}" y="${f1(ly+7)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--hc1)">hexagonal ring</text>`}
+ if(showQ&&T>=0&&T<100){const m=M.reduce((p,q)=>q.y<p.y?q:p);}
+ $('#wsvg').innerHTML=s;
+ const per=(2*bonds.length/N);
+ $('#wst').innerHTML=(T<0?`<span style="color:var(--mute)">Small faded H = hydrogen pointing out of the page (bonding to the layer above)</span>`:'')+`<span>Hydrogen bonds now: <b>${bonds.length}</b></span><span>Average per molecule: <b>${per.toFixed(1)}</b> (max 4)</span><span>State: <b>${st}</b></span>`;
+ let c;if(T<0)c=`<b>Ice:</b> each molecule's hydrogen bonds spread out <b>as far apart as possible</b>, so the molecules lock into <b>hexagonal rings</b> (120° in this flat view; a tetrahedral 109.5° arrangement in 3D). Every molecule is held in place in this regular, open lattice. The molecules only vibrate. Because the lattice holds them further apart, ice is <b>less dense</b> than liquid water, so it floats.`;
+ else if(T<100)c=`<b>Liquid water:</b> molecules slide past each other. Hydrogen bonds keep <b>breaking and re-forming</b>, millions of times a second, so water holds together (cohesion) but still flows. Heating makes the molecules <b>move faster</b> and <b>collide harder</b>, so they spread further apart (the water expands slightly) and fewer hydrogen bonds last at any moment.`;
+ else c=`<b>Steam:</b> the molecules have enough energy to break free of each other. They move fast and far apart, so hydrogen bonds hardly ever form. Lots of energy is needed to break all those hydrogen bonds when water boils.`;
+ if($('#wcap').dataset.c!=c){$('#wcap').dataset.c=c;$('#wcap').innerHTML=c}}
+function setT(v){T=v;$('#wt').value=v;$('#wtl').textContent=v+' °C';$$('#wpre button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.t<0&&v<0)||(+b.dataset.t==25&&v>=0&&v<100)||(+b.dataset.t>=100&&v>=100)));if(v>=0&&v<100)M.forEach(m=>{if(m.y<BY+BH-170)m.vy+=40});draw()}
+$('#wt').addEventListener('input',ev=>setT(+ev.target.value));
+$$('#wpre button').forEach(b=>b.addEventListener('click',()=>setT(+b.dataset.t)));
+$('#wq').addEventListener('change',ev=>{showQ=ev.target.checked;draw()});$('#we').addEventListener('change',ev=>{showE=ev.target.checked;draw()});$('#whb').addEventListener('change',ev=>{showHB=ev.target.checked;draw()});$('#wn').addEventListener('change',ev=>{showN=ev.target.checked;draw()});
+
+let v3=false,yaw=.6,pitch=-.25,drag=null,autoSpin=true;
+function draw3d(){const cx=138,cy=170,S=70;const cy_=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const pr=v=>{let [x,y,z]=v;let x1=x*cy_+z*sy,z1=-x*sy+z*cy_;let y1=y*cp-z1*sp,z2=y*sp+z1*cp;const k=1+z2*.0018;return [cx+x1*k,cy+y1*k,z2,k]};
+ const a=52.25*DEG,H1=[Math.sin(a),Math.cos(a),0],H2=[-Math.sin(a),Math.cos(a),0],t=54.75*DEG,L1=[0,-Math.cos(t),Math.sin(t)],L2=[0,-Math.cos(t),-Math.sin(t)];
+ const mul=(v,k)=>v.map(q=>q*k);const items=[];
+ const sph=(v,r,fill,lab,lc,op=1)=>{const P=pr(v);items.push([P[2],`<circle cx="${f1(P[0])}" cy="${f1(P[1])}" r="${f1(r*P[3])}" fill="${fill}" opacity="${op}"/>`+(lab?`<text x="${f1(P[0])}" y="${f1(P[1]+r*.32*P[3])}" text-anchor="middle" font-size="${f1(r*.85*P[3])}" font-weight="700" fill="${lc}" opacity="${op}">${lab}</text>`:'')])};
+ const line=(u,v,col,w,dash,op=1)=>{const A=pr(u),B=pr(v);items.push([(A[2]+B[2])/2-1,`<line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="5 5"':''} stroke-linecap="round" opacity="${op}"/>`])};
+ const txt=(v,str,col,size,dx=0,dy=0)=>{const P=pr(v);items.push([P[2]+500,`<text x="${f1(P[0]+dx)}" y="${f1(P[1]+dy)}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${col}">${str}</text>`])};
+ const O=[0,0,0];
+ sph(O,30,'url(#g3O)','O','#fff');
+ [H1,H2].forEach(h=>{line(O,mul(h,S),'var(--ink)',9);sph(mul(h,S),20,'url(#g3H)','H','#15181e');if(showQ)txt(mul(h,S+34),'δ+','var(--dpos)',17,0,6)});
+ [L1,L2].forEach(l=>{const c=mul(l,40);sph(c,15,'#facc15',null,null,.45);if(showE){const P=pr(c);items.push([P[2]+1,`<circle cx="${f1(P[0]-4)}" cy="${f1(P[1])}" r="3.4" fill="#facc15" stroke="#a16207"/><circle cx="${f1(P[0]+4)}" cy="${f1(P[1])}" r="3.4" fill="#facc15" stroke="#a16207"/>`])}});
+ if(showE)[H1,H2].forEach(h=>{const c=mul(h,S*.5),P=pr(c);items.push([P[2]+2,`<circle cx="${f1(P[0]-4)}" cy="${f1(P[1])}" r="3.4" fill="#facc15" stroke="#a16207"/><circle cx="${f1(P[0]+4)}" cy="${f1(P[1])}" r="3.4" fill="#facc15" stroke="#a16207"/>`])});
+ if(showQ)txt(mul([0,-1,0],56),'δ−','var(--dneg)',19,0,0);
+ if(showN){[[L1,1],[L2,2]].forEach(([l,n])=>{line(mul(l,30),mul(l,96),'var(--hbond)',3,true);sph(mul(l,104),12,'url(#g3H)',null,null,.55);txt(mul(l,70),n,'var(--hbond)',14,12,0)});
+  [[H1,3],[H2,4]].forEach(([h,n])=>{line(mul(h,S+20),mul(h,S+58),'var(--hbond)',3,true);sph(mul(h,S+70),16,'url(#g3O)',null,null,.55);txt(mul(h,S+42),n,'var(--hbond)',14,12,-4)})}
+ items.sort((p,q)=>p[0]-q[0]);
+ let o=`<defs><radialGradient id="g3O" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ff9aa2"/><stop offset=".55" stop-color="#e0313f"/><stop offset="1" stop-color="#8f1420"/></radialGradient><radialGradient id="g3H" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e5e7eb"/><stop offset="1" stop-color="#9ca3af"/></radialGradient></defs>`;
+ o+=`<rect width="276" height="430" fill="transparent"/><text x="138" y="28" text-anchor="middle" font-size="16" font-weight="700">Water molecule in 3D</text><text x="138" y="46" text-anchor="middle" font-size="12.5" fill="var(--mute)">drag to spin · ${autoSpin?'spinning slowly':'paused'}</text>`;
+ o+=items.map(i=>i[1]).join('');
+ o+=`<text x="18" y="322" font-size="12.5"><tspan font-weight="700">Tetrahedral shape:</tspan> 2 bonding pairs</text><text x="18" y="338" font-size="12.5">and 2 lone pairs point to the corners</text><text x="18" y="354" font-size="12.5">of a tetrahedron (bond angle 104.5°).</text>`;
+ if(showN)o+=`<line x1="18" y1="376" x2="46" y2="376" stroke="var(--hbond)" stroke-width="3" stroke-dasharray="5 5"/><text x="54" y="380" font-size="12.5" fill="var(--hbond)" font-weight="700">1–4: hydrogen bond sites (weak)</text>`;
+ o+=`<line x1="18" y1="398" x2="46" y2="398" stroke="var(--ink)" stroke-width="8"/><text x="54" y="402" font-size="12.5" font-weight="700">covalent O–H bond (strong)</text>`;
+ $('#w3d').innerHTML=o}
+const w3=$('#w3d');
+w3.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];autoSpin=false;w3.setPointerCapture(e.pointerId);w3.style.cursor='grabbing'});
+w3.addEventListener('pointermove',e=>{if(!drag)return;const r=w3.getBoundingClientRect(),k=276/r.width;yaw=drag[2]+(e.clientX-drag[0])*k*.012;pitch=Math.max(-1.4,Math.min(1.4,drag[3]+(e.clientY-drag[1])*k*.012));draw3d()});
+const endDrag=()=>{drag=null;w3.style.cursor='grab'};w3.addEventListener('pointerup',endDrag);w3.addEventListener('pointercancel',endDrag);
+w3.addEventListener('dblclick',()=>{autoSpin=!autoSpin;draw3d()});
+w3.addEventListener('keydown',e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[e.key];if(k){e.preventDefault();autoSpin=false;yaw+=k[0];pitch=Math.max(-1.4,Math.min(1.4,pitch+k[1]));draw3d()}});
+$$('#wview button').forEach(b=>b.addEventListener('click',()=>{v3=b.dataset.v=='3';$$('#wview button').forEach(x=>x.setAttribute('aria-pressed',x==b));w3.toggleAttribute('hidden',!v3);if(v3)autoSpin=!reduce;draw()}));
+new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe($('#wsvg'));
+for(let k=0;k<240;k++)step(1/60);
+let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(vis&&!reduce){tm+=dt;if(v3&&autoSpin&&!drag)yaw+=dt*.5;step(dt);draw()}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+draw();
+window.__water=()=>({T,bonds:bonds.length});
+}
+</script>
+<script>
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f1=v=>Math.round(v*10)/10,DEG=Math.PI/180,HA=52*DEG,lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ez=t=>{t=cl(t);return t*t*(3-2*t)};
+const wm=(x,y,a,k=1,op=1)=>{const h=[[x+15*k*Math.cos(a-HA),y+15*k*Math.sin(a-HA)],[x+15*k*Math.cos(a+HA),y+15*k*Math.sin(a+HA)]];return `<g opacity="${op}">`+h.map(p=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(p[0])}" y2="${f1(p[1])}" stroke="var(--mute)" stroke-width="${2*k}"/>`).join('')+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${11*k}" fill="var(--O)"/>`+h.map(p=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${6.5*k}" fill="var(--Hc)" stroke="#8a93a3" stroke-width="${1.2*k}"/>`).join('')+'</g>'};
+const Hpos=(x,y,a,k=1)=>[[x+15*k*Math.cos(a-HA),y+15*k*Math.sin(a-HA)],[x+15*k*Math.cos(a+HA),y+15*k*Math.sin(a+HA)]];
+const cap=(id,c)=>{const e=$(id);if(e.dataset.c!=c){e.dataset.c=c;e.innerHTML=c}};
+const seg=(id,cb)=>$$(id+' button').forEach(b=>b.addEventListener('click',()=>{$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x==b));cb(b)}));
+const arrow=(x1,y1,x2,y2,c,w=2.5)=>{const a=Math.atan2(y2-y1,x2-x1),h=7;return `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2-Math.cos(a)*h*.6)}" y2="${f1(y2-Math.sin(a)*h*.6)}" stroke="${c}" stroke-width="${w}"/><path d="M${f1(x2)} ${f1(y2)}L${f1(x2-h*Math.cos(a-.45))} ${f1(y2-h*Math.sin(a-.45))}L${f1(x2-h*Math.cos(a+.45))} ${f1(y2-h*Math.sin(a+.45))}z" fill="${c}"/>`};
+const vis={};['co','ad','so','pp'].forEach(id=>new IntersectionObserver(es=>{vis[id]=es[0].isIntersecting}).observe($('#'+id+'sv')));
+let tm=0;
+
+/* ---------- 2 · Cohesion ---------- */
+let coT='st',coPlay=true,det=0,detOn=false,bub=false,coF=true,xyP=0;
+function drawCo(dt){let s='';
+ if(coT=='st'){det=lerp(det,detOn?1:0,Math.min(1,dt*1.5));const sink=ez((det-.35)/.5);
+  // beaker
+  s+=`<text x="190" y="28" text-anchor="middle" font-size="16" font-weight="700">A pond skater on the water surface</text>`;
+  s+=`<rect x="30" y="150" width="320" height="220" rx="10" fill="var(--water)" stroke="var(--line)"/>`;
+  const sy=150,bx=190,by=sy-14+sink*120,legs=[-70,-44,-18,18,44,70];
+  // surface with dimples
+  let d=`M30 ${sy}`;for(let x=30;x<=350;x+=4){let y=sy;legs.forEach(l=>{const lx=bx+l*1.15;y+=(5+det*9)*(1-sink)*Math.exp(-Math.pow((x-lx)/8,2))});d+=`L${x} ${f1(y)}`}
+  s+=`<path d="${d}" fill="none" stroke="var(--hbond)" stroke-width="3"/>`;
+  legs.forEach((l,k)=>{const fx=bx+l*1.15,fy=sy+(5+det*9)*(1-sink)+sink*120;s+=`<path d="M${bx+l*.25} ${f1(by)}Q${bx+l*.8} ${f1(by-26)} ${f1(fx)} ${f1(fy)}" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`});
+  s+=`<ellipse cx="${bx}" cy="${f1(by)}" rx="34" ry="8" fill="light-dark(#57534e,#a8a29e)"/><circle cx="${bx+36}" cy="${f1(by-2)}" r="6" fill="light-dark(#57534e,#a8a29e)"/>`;
+  if(detOn)for(let k=0;k<14;k++){const x=40+k*22,y=sy+2;s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+14}" stroke="#ca8a04" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="3.5" fill="#facc15" opacity="${f1(det)}"/>`}
+  s+=`<text x="190" y="392" text-anchor="middle" font-size="13" font-weight="700" fill="${sink>.5?'var(--dneg)':'var(--sc)'}">${sink>.5?'Surface tension broken: it sinks':detOn?'Detergent weakens the surface…':'Surface tension supports it'}</text>`;
+  // zoom
+  const zx=575,zy=200,R=150;s+=`<defs><clipPath id="cozc"><circle cx="${zx}" cy="${zy}" r="${R}"/></clipPath></defs><circle cx="${zx}" cy="${zy}" r="${R}" fill="light-dark(#f8fbff,#13202c)" stroke="var(--line)" stroke-width="2"/>`;
+  s+=`<text x="${zx}" y="30" text-anchor="middle" font-size="15" font-weight="700">Zoomed in at the surface</text><g clip-path="url(#cozc)">`;
+  s+=`<rect x="${zx-R}" y="${zy-R}" width="${2*R}" height="88" fill="light-dark(#fff,#0f1720)"/><text x="${zx}" y="${zy-R+60}" text-anchor="middle" font-size="12.5" fill="var(--mute)">air</text>`;
+  const pts=[];for(let r=0;r<4;r++)for(let c=0;c<6;c++){if(detOn&&r==0&&c%2==1)continue;pts.push([zx-150+c*60+(r%2?30:0)+4*Math.sin(tm*2+r*3+c),zy-62+r*58+3*Math.cos(tm*2.3+c*2+r),r])}
+  if(coF){pts.forEach((p,i)=>pts.forEach((q,j)=>{if(j<=i)return;const dd=Math.hypot(p[0]-q[0],p[1]-q[1]);if(dd<72)s+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--hbond)" stroke-width="2" stroke-dasharray="3 4" opacity=".7"/>`}))}
+  pts.forEach((p,i)=>s+=wm(p[0],p[1],(i*1.7+tm*.4)%6.28,1.15));
+  if(detOn)for(let c=0;c<3;c++){const x=zx-90+c*120+(c==0?0:0),y=zy-66;s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-44}" stroke="#ca8a04" stroke-width="5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="9" fill="#facc15" stroke="#a16207"/>`}
+  if(coF){const sp=pts.find(p=>p[2]==0&&Math.abs(p[0]-(zx-30))<40)||pts[1],ip=pts.find(p=>p[2]==2&&Math.abs(p[0]-zx)<40)||pts[14];
+   [[-1,0],[1,0],[0,1]].forEach(([a,b])=>s+=arrow(sp[0],sp[1],sp[0]+a*40,sp[1]+b*40,'var(--sc)',3.5));
+   [[-1,0],[1,0],[0,1],[0,-1]].forEach(([a,b])=>s+=arrow(ip[0],ip[1],ip[0]+a*36,ip[1]+b*36,'var(--sc)',3.5));
+   s+=`<circle cx="${f1(sp[0])}" cy="${f1(sp[1])}" r="17" fill="none" stroke="var(--sc)" stroke-width="2.5"/><text x="${f1(sp[0])}" y="${f1(sp[1]-22)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sc)">A</text><circle cx="${f1(ip[0])}" cy="${f1(ip[1])}" r="17" fill="none" stroke="var(--sc)" stroke-width="2.5"/><text x="${f1(ip[0]+22)}" y="${f1(ip[1]-14)}" font-size="13" font-weight="700" fill="var(--sc)">B</text>`}
+  s+='</g>';if(coF)s+=`<text x="${zx}" y="374" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sc)">A surface molecule: pulled sideways and down</text><text x="${zx}" y="392" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sc)">B inside molecule: pulled equally in all directions</text>`;
+  cap('#cocap',detOn?(sink>.5?'Detergent molecules squeeze between the surface water molecules, so there are fewer hydrogen bonds at the surface. Surface tension falls and the pond skater sinks.':'Detergent molecules are spreading over the surface and getting between the water molecules…'):'<b>Surface tension:</b> molecules at the surface are pulled sideways and inwards by hydrogen bonds, with nothing pulling them up. The surface acts like a stretched skin that holds up the pond skater.');}
+ else{if(coPlay&&!bub)xyP+=dt;const X=150,top=104,bot=350;
+  s+=`<text x="190" y="28" text-anchor="middle" font-size="16" font-weight="700">Water moving up a xylem vessel</text>`;
+  s+=`<path d="M${X-24} ${top+20}Q${X-120} ${top-30} ${X-20} ${top-40}Q${X+90} ${top-50} ${X+150} ${top+10}Q${X+60} ${top+40} ${X+24} ${top+20}Z" fill="light-dark(#86efac,#166534)" stroke="light-dark(#15803d,#4ade80)" stroke-width="2"/>`;
+  s+=`<text x="${X+160}" y="${top+24}" font-size="12.5" fill="var(--mute)">leaf</text><ellipse cx="${X+108}" cy="${top+6}" rx="9" ry="5" fill="var(--bg)" stroke="light-dark(#15803d,#4ade80)"/><text x="${X+124}" y="${top-14}" font-size="12" fill="var(--mute)">stoma</text>`;
+  s+=`<rect x="${X-24}" y="${top+20}" width="48" height="${bot-top-20}" fill="var(--water)" stroke="light-dark(#a16207,#fbbf24)" stroke-width="4"/><text x="${X-34}" y="${(top+bot)/2}" font-size="12.5" fill="var(--mute)" text-anchor="end">xylem</text><text x="${X-34}" y="${(top+bot)/2+16}" font-size="12.5" fill="var(--mute)" text-anchor="end">vessel</text>`;
+  s+=`<path d="M${X-24} ${bot}q-40 20-90 24M${X+24} ${bot}q40 20 90 24M${X} ${bot}v30" fill="none" stroke="light-dark(#a16207,#fbbf24)" stroke-width="3"/><text x="${X}" y="${bot+38}" text-anchor="middle" font-size="12.5" fill="var(--mute)">roots: water enters</text>`;
+  const gap=26,bubY=bot-120,ms=[];for(let k=-1;k<13;k++){let y=bot-((xyP*30)%gap)-k*gap;if(y<top+20||y>bot)continue;ms.push(y)}
+  if(bub)s+=`<ellipse cx="${X}" cy="${bubY}" rx="20" ry="28" fill="var(--bg)" stroke="var(--mute)" stroke-width="2"/><text x="${X+30}" y="${bubY+4}" font-size="12.5" font-weight="700" fill="var(--dneg)">air bubble</text>`;
+  const shown=ms.filter(y=>!bub||Math.abs(y-bubY)>34);
+  if(coF)for(let k=0;k<shown.length-1;k++){if(Math.abs(shown[k]-shown[k+1])<gap+2)s+=`<line x1="${X+4}" y1="${f1(shown[k]-7)}" x2="${X-4}" y2="${f1(shown[k+1]+7)}" stroke="var(--hbond)" stroke-width="2.4" stroke-dasharray="3 3"/>`}
+  shown.forEach((y,k)=>s+=wm(X+(k%2?6:-6),y,-90*DEG+(k%2?.4:-.4),.9));
+  // evaporating molecules
+  for(let k=0;k<4;k++){const t=((xyP*.35+k/4)%1);if(bub&&t<.05)continue;const x=X+lerp(10,140,t),y=lerp(top+16,top-10-60*t,t);s+=wm(x+108*t*0,y,0,.8,bub?.2:1-t)}
+  s+=`<text x="${X+190}" y="${top+70}" font-size="13" font-weight="700" fill="var(--sc)">water evaporates</text><text x="${X+190}" y="${top+86}" font-size="13" fill="var(--sc)">from the leaf</text>`;
+  s+=arrow(X+60,bot-40,X+60,top+110,'var(--sc)',3);s+=`<text x="${X+70}" y="${(top+bot)/2+40}" font-size="13" font-weight="700" fill="var(--sc)">column pulled up</text>`;
+  // explanation panel
+  s+=`<g transform="translate(450 80)"><rect width="290" height="250" rx="14" fill="var(--bg)" stroke="var(--line)"/><text x="16" y="30" font-size="15" font-weight="700">Cohesion–tension</text>`+
+   ['1. Water evaporates from leaf cells','   and leaves through the stomata.','2. Each molecule that leaves pulls','   on the next one through','   hydrogen bonds (cohesion).','3. The whole unbroken column is','   pulled up, like a chain.','4. An air bubble breaks the chain:','   water above it stops moving.'].map((t,i)=>`<text x="16" y="${58+i*21}" font-size="13" ${i>=7?'fill="var(--dneg)"':''}>${t.replace(/ /g,' ')}</text>`).join('')+'</g>';
+  cap('#cocap',bub?'An <b>air bubble</b> (embolism) breaks the column. With no continuous chain of hydrogen-bonded molecules, the pull from the leaf can no longer reach the water below, so transport stops in this vessel.':'Hydrogen bonds link each water molecule to the next, so the column in the xylem is <b>continuous</b>. As water evaporates from the leaf, it pulls the next molecule up, which pulls the next, all the way down to the roots.')}
+ $('#cosv').innerHTML=s}
+seg('#cotab',b=>{coT=b.dataset.t;$('#codetl').hidden=coT!='st';$('#cobubl').hidden=coT=='st';drawCo(0)});
+$('#codet').addEventListener('change',e=>{detOn=e.target.checked});$('#cobub').addEventListener('change',e=>{bub=e.target.checked;drawCo(0)});$('#cof').addEventListener('change',e=>{coF=e.target.checked;drawCo(0)});
+$('#coplay').addEventListener('click',()=>{coPlay=!coPlay;$('#coplay').textContent=coPlay?'Pause':'Play'});
+
+/* ---------- 3 · Adhesion ---------- */
+let adS='g',adT=0,adZ=true;
+function drawAd(){const g=adS=='g',p=ez(adT/2);let s='';
+ s+=`<text x="170" y="28" text-anchor="middle" font-size="16" font-weight="700">Capillary tubes in water</text>`;
+ const lvl=330;s+=`<rect x="20" y="${lvl}" width="300" height="50" fill="var(--water)" stroke="var(--line)"/>`;
+ [[70,30],[160,18],[250,8]].forEach(([x,w],k)=>{const rise=g?p*[34,70,150][k]:-p*[6,10,16][k],top=lvl-rise,tb=110;
+  s+=`<rect x="${x-w/2}" y="${top}" width="${w}" height="${lvl+40-top}" fill="var(--water)"/>`;
+  const m=g?`M${x-w/2} ${top-4}Q${x} ${top+w*.45} ${x+w/2} ${top-4}`:`M${x-w/2} ${top+3}Q${x} ${top-w*.4} ${x+w/2} ${top+3}`;
+  s+=`<path d="${m}L${x+w/2} ${top+6}L${x-w/2} ${top+6}Z" fill="var(--water)"/><path d="${m}" fill="none" stroke="var(--hbond)" stroke-width="2.5"/>`;
+  s+=`<rect x="${x-w/2-3}" y="${tb}" width="${w+6}" height="${lvl+40-tb}" fill="none" stroke="${g?'light-dark(#64748b,#94a3b8)':'light-dark(#ca8a04,#fbbf24)'}" stroke-width="3" rx="2"/>`;
+  s+=`<text x="${x}" y="${tb-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${['wide','medium','narrow'][k]}</text>`});
+ s+=`<text x="170" y="398" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sc)">${g?'Narrower tube → water climbs higher':'Water level drops in the tubes'}</text>`;
+ // droplet
+ const dx=420,dy=330;s+=`<text x="${dx}" y="232" text-anchor="middle" font-size="14" font-weight="700">A drop on the surface</text>`;
+ s+=`<rect x="${dx-80}" y="${dy}" width="160" height="14" fill="${g?'light-dark(#cbd5e1,#475569)':'light-dark(#fde68a,#854d0e)'}"/>`;
+ const sp=g?lerp(26,70,p):26,hh=g?lerp(26,10,p):lerp(26,34,p);s+=g?`<path d="M${dx-sp} ${dy}Q${dx} ${dy-hh*2} ${dx+sp} ${dy}Z" fill="light-dark(#93c5fd,#1d4ed8)" opacity=".85"/>`:`<ellipse cx="${dx}" cy="${dy-hh+2}" rx="${sp+4}" ry="${hh}" fill="light-dark(#93c5fd,#1d4ed8)" opacity=".85"/>`;
+ s+=`<text x="${dx}" y="${dy+34}" text-anchor="middle" font-size="12.5" fill="var(--mute)">${g?'spreads out (adhesion wins)':'beads up (cohesion wins)'}</text>`;
+ // zoom
+ if(adZ){const zx=630,zy=200,R=118;s+=`<defs><clipPath id="adzc"><circle cx="${zx}" cy="${zy}" r="${R}"/></clipPath></defs><circle cx="${zx}" cy="${zy}" r="${R}" fill="light-dark(#f8fbff,#13202c)" stroke="var(--line)" stroke-width="2"/><text x="${zx}" y="66" text-anchor="middle" font-size="14" font-weight="700">Zoomed in at the wall</text><g clip-path="url(#adzc)">`;
+  const wx=zx-80;s+=`<rect x="${zx-R}" y="${zy-R}" width="${wx-(zx-R)}" height="${2*R}" fill="${g?'light-dark(#cbd5e1,#334155)':'light-dark(#fde68a,#713f12)'}"/>`;
+  for(let k=0;k<7;k++){const y=zy-100+k*32;s+=g?`<circle cx="${wx-6}" cy="${y}" r="7" fill="var(--O)"/><text x="${wx-6}" y="${y-10}" font-size="10" text-anchor="middle" fill="var(--dneg)">δ−</text>`:`<text x="${wx-14}" y="${y+4}" font-size="11" font-weight="700" text-anchor="middle" fill="var(--ink)">CH₂</text>`}
+  const ws=[];for(let r=0;r<6;r++)for(let c=0;c<4;c++){const ex=g?-r*6*p:0;const x=wx+26+c*34+(r%2?14:0),y=zy-80+r*34+(g?-14*p*(3-c)*.6:(c==0?18:0));ws.push([x,y,c])}
+  ws.forEach(([x,y,c],i)=>{const a=c==0&&g?Math.PI+.0:i*1.3;s+=wm(x+1.5*Math.sin(tm*2+i),y,a,.85);if(c==0&&g)s+=`<line x1="${f1(x+15*Math.cos(Math.PI-HA)+1.5*Math.sin(tm*2+i))}" y1="${f1(y+15*Math.sin(Math.PI-HA))}" x2="${wx}" y2="${f1(y-6)}" stroke="var(--hbond)" stroke-width="2.2" stroke-dasharray="3 3"/>`});
+  s+=`</g><text x="${zx}" y="${zy+R+20}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${g?'var(--hbond)':'var(--mute)'}">${g?'hydrogen bonds to the polar glass':'no attraction to the non-polar wax'}</text>`}
+ $('#adsv').innerHTML=s;
+ cap('#adcap',g?'<b>Glass is polar:</b> water forms hydrogen bonds with the δ− oxygen atoms in its surface (adhesion). Water creeps up the walls, making a curved-up meniscus, and cohesion pulls the rest of the column along. In the narrowest tube there is the most wall per drop of water, so it climbs highest.':'<b>Wax is non-polar:</b> water cannot hydrogen bond to it, so there is no adhesion. Water molecules stick to each other instead (cohesion), so the water curves downward in the tubes and forms round beads on the surface.')}
+seg('#adsurf',b=>{adS=b.dataset.s;adT=0});$('#adgo').addEventListener('click',()=>{adT=0});$('#adz').addEventListener('change',e=>{adZ=e.target.checked;drawAd()});
+
+/* ---------- 4 · Solvent ---------- */
+let soS='salt',soP=0,soPlay=0;let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const BG=[];for(let i=0;i<34;i++)BG.push([30+rnd()*700,60+rnd()*320,rnd()*6.28]);
+const PART=[];function mkParts(){PART.length=0;seed=11;const cx=380,cy=290;
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=cx-60+c*40,y=cy-60+r*40,edge=Math.min(r,c,3-r,3-c);PART.push({x,y,ion:(r+c)%2?'cl':'na',t0:edge*.28+rnd()*.25,i:r*4+c})}
+ const slots=[];for(let a=0;a<4;a++)for(let b=0;b<4;b++)slots.push([100+b*186+(a%2?60:0)+rnd()*20-10,112+a*76+rnd()*12-6]);for(let k=slots.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[slots[k],slots[j]]=[slots[j],slots[k]]}PART.forEach((q,k)=>{q.tx=slots[k][0];q.ty=slots[k][1]})}
+mkParts();
+function drawSo(){let s='';const P=soP/1000;
+ BG.forEach(([x,y,a],i)=>s+=wm(x+6*Math.sin(tm*.8+i),y+6*Math.cos(tm*.7+i*2),a+tm*.3,.8,.35));
+ let done=0;
+ if(soS=='oil'){const n=8;for(let k=0;k<n;k++){const sx=120+k*72,sy=320-(k%3)*40,t=ez(P*1.3-k*.04),x=lerp(sx,380+(k-3.5)*44,t),y=lerp(sy,92,t),r=lerp(16,24,t);s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#facc15" stroke="#a16207" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+4)}" font-size="10.5" text-anchor="middle" font-weight="700" fill="#713f12">oil</text>`}
+  if(P>.85)s+=`<text x="380" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sc)">oil forms a separate layer on top</text>`;
+  s+=`<text x="380" y="30" text-anchor="middle" font-size="16" font-weight="700">Oil in water: does not dissolve</text>`;$('#sorl').textContent=P>.85?'separated':'';}
+ else{PART.forEach(q=>{const t=ez((P*1.6-q.t0)/.6);if(t>.98)done++;const x=lerp(q.x,q.tx,t)+(t>0?4*Math.sin(tm*1.5+q.i):0),y=lerp(q.y,q.ty,t)+(t>0?4*Math.cos(tm*1.3+q.i):0);
+   if(t>0){const nW=soS=='salt'?6:5;for(let k=0;k<nW;k++){const a=k/nW*6.28+q.i,rr=soS=='salt'?(q.ion=='na'?34:40):38,wx=x+rr*Math.cos(a),wy=y+rr*Math.sin(a);
+     const face=soS=='glu'?a+Math.PI+HA:q.ion=='na'?a:a+Math.PI;s+=wm(wx,wy,soS=='salt'&&q.ion=='na'?a:face,.85,t);
+     if(soS=='glu')s+=`<line x1="${f1(x+14*Math.cos(a))}" y1="${f1(y+14*Math.sin(a))}" x2="${f1(wx-8*Math.cos(a))}" y2="${f1(wy-8*Math.sin(a))}" stroke="var(--hbond)" stroke-width="2" stroke-dasharray="3 3" opacity="${f1(t)}"/>`}}
+   if(soS=='salt'){const na=q.ion=='na';s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${na?13:17}" fill="${na?'#a78bfa':'#4ade80'}" stroke="${na?'#5b21b6':'#15803d'}" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+4.5)}" font-size="${na?11:12}" font-weight="700" text-anchor="middle" fill="#15181e">${na?'Na⁺':'Cl⁻'}</text>`}
+   else{let hx='';for(let k=0;k<6;k++){const a=k*60*DEG+30*DEG;hx+=(k?'L':'M')+f1(x+14*Math.cos(a))+' '+f1(y+14*Math.sin(a))}s+=`<path d="${hx}Z" fill="light-dark(#fde68a,#a16207)" stroke="#a16207" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+4)}" font-size="9" font-weight="700" text-anchor="middle" fill="#15181e">Glc</text>`}});
+  s+=`<text x="380" y="30" text-anchor="middle" font-size="16" font-weight="700">${soS=='salt'?'Salt (NaCl) dissolving':'Glucose dissolving'}</text>`;
+  if(P>.2&&soS=='salt'){s+=`<g transform="translate(14 40)"><rect width="186" height="58" rx="10" fill="var(--bg)" stroke="var(--line)"/><text x="10" y="22" font-size="12">δ− O faces <tspan font-weight="700" fill="#7c3aed">Na⁺</tspan></text><text x="10" y="42" font-size="12">δ+ H faces <tspan font-weight="700" fill="#15803d">Cl⁻</tspan></text></g>`}
+  $('#sorl').textContent=`${done} of 16 dissolved`}
+ $('#sosv').innerHTML=s;
+ const c=soS=='salt'?(P<.05?'A salt crystal is a lattice of Na⁺ and Cl⁻ ions held by ionic bonds. Press <b>Dissolve</b>.':'Water molecules surround each ion. Their <b>δ− oxygen</b> ends face the positive Na⁺ ions and their <b>δ+ hydrogen</b> ends face the negative Cl⁻ ions. These attractions pull the ions out of the crystal, and each ion stays wrapped in a <b>hydration shell</b>.')
+  :soS=='glu'?(P<.05?'Glucose molecules have many polar –OH groups. Press <b>Dissolve</b>.':'Water molecules form <b>hydrogen bonds</b> with the –OH groups of each glucose molecule and pull it away from the others. Glucose dissolves, which is why it can be carried in blood plasma.')
+  :(P<.05?'Oil molecules are non-polar. Press <b>Dissolve</b> to stir them in.':'Oil molecules have no charges to attract water. Water molecules hydrogen bond to <b>each other</b> instead, pushing the oil droplets together until they form a separate layer. Oil is <b>insoluble</b> in water.');
+ cap('#socap',c)}
+seg('#sosub',b=>{soS=b.dataset.s;soP=0;soPlay=0;$('#sosl').value=0;mkParts();drawSo()});
+$('#soplay').addEventListener('click',()=>{if(soP>=1000)soP=0;soPlay=1;if(reduce){soP=1000;soPlay=0;drawSo()}});
+$('#sosl').addEventListener('input',e=>{soP=+e.target.value;soPlay=0;drawSo()});
+
+/* ---------- 5 · Physical properties ---------- */
+let shv='heat',st=0,stPlay=0;const SUB={heat:'<button class="go" id="ppsh">Heat all three</button><input type="range" id="ppe" min="0" max="200" value="0" aria-label="Energy supplied"><span class="rl" id="ppel" style="min-width:9em">0 kJ supplied</span>',cool:['Start cooling',60,.5,'Time cooling'],sweat:['Start sweating',100,1,'Sweat evaporated'],city:['Play the year',11.95,.05,'Month']},SRATE={cool:6,sweat:10,city:1},MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function setSub(v){shv=v;st=0;stPlay=0;E=0;heatPlay=0;const S=SUB[v];$('#ppsub').innerHTML=v=='heat'?S:`<button class="go" id="ppsp">${S[0]}</button><input type="range" id="pps" min="0" max="${S[1]}" step="${S[2]}" value="0" aria-label="${S[3]}"><span class="rl" id="ppsl" style="min-width:9em"></span>`;
+ if(v=='heat'){$('#ppsh').addEventListener('click',()=>{if(E>=200)E=0;heatPlay=1});$('#ppe').addEventListener('input',e=>{E=+e.target.value;heatPlay=0;drawPP()})}
+ else{$('#ppsp').addEventListener('click',()=>{if(st>=S[1])st=0;stPlay=1});$('#pps').addEventListener('input',e=>{st=+e.target.value;stPlay=0;drawPP()})}
+ drawPP()}
+let ppT='buoy',dens=.92,med='w',vt=0,cond=[],heatOn=false,E=0,heatPlay=0;
+const CTL={buoy:'<span class="rl">Object density</span><input type="range" id="ppd" min="0.2" max="3" step="0.02" value="0.92" aria-label="Object density"><span class="rl" id="ppdl" style="min-width:6.5em">0.92 g/cm³</span><div class="seg" id="ppobj" role="group" aria-label="Objects"><button data-d="0.92">Ice</button><button data-d="0.6">Wood</button><button data-d="1.01">Human body</button><button data-d="2.6">Rock</button></div><div class="seg" id="ppmed" role="group" aria-label="Surrounding"><button data-m="w" aria-pressed="true">In water</button><button data-m="a" aria-pressed="false">In air</button></div>',
+ visc:'<button class="go" id="ppdrop">Drop the balls</button>',
+ cond:'<button class="go" id="ppheat">Heat the left end</button><button id="ppreset">Reset</button>',
+ shc:'<div class="seg" id="ppshv" role="group" aria-label="Specific heat examples"><button data-v="heat" aria-pressed="true">Heating up</button><button data-v="cool" aria-pressed="false">Cooling down</button><button data-v="sweat" aria-pressed="false">Sweating</button><button data-v="city" aria-pressed="false">Coastal vs inland cities</button></div><span id="ppsub" style="display:contents"></span>'};
+
+const CMP={
+buoy:{t:'Supporting the body',w:{a:'🐋',x:['Upthrust carries most of the body\'s weight, so little energy is spent just staying up.','Animals can grow huge: a blue whale (about 150 tonnes) could not support itself on land.','Skeletons can be lighter. Many fish have a swim bladder to stay neutrally buoyant and hover with almost no effort.'],m:18,ml:'low'},
+ a:{a:'🦌',x:['Air gives almost no upthrust, so muscles and bones must hold the whole body up against gravity.','Land animals need strong skeletons and legs; size is limited.','Flying is very costly: birds have hollow bones and powerful flight muscles to stay airborne.'],m:85,ml:'high'},e:'<b>Example:</b> a stranded whale can be crushed by its own weight, because air cannot support it the way water does.'},
+visc:{t:'Moving through the surroundings',w:{a:'🐬',x:['Water is about 55 times more viscous and 800 times denser than air, so it causes much more drag.','Swimming fast takes a lot of energy, so fast swimmers (tuna, dolphins, penguins) are streamlined.','The thick medium also helps: small food particles stay suspended, so filter feeders can sieve them out.'],m:80,ml:'high'},
+ a:{a:'🐆',x:['Air causes very little drag, so moving fast costs much less energy per metre.','Runners and fliers can reach high speeds (a cheetah about 100 km/h, a peregrine falcon over 300 km/h in a dive).','But air gives little grip: wings need a large area to push against it.'],m:25,ml:'low'},e:'<b>Example:</b> the fastest fish swim at about 100 km/h only in short bursts; in water, doubling speed needs about eight times the power.'},
+cond:{t:'Keeping warm',w:{a:'🦭',x:['Water conducts heat about 23 times better than air, so a warm body loses heat very quickly.','Most aquatic animals are ectotherms: their body temperature simply matches the water.','Warm-blooded swimmers need thick blubber, a large body size and countercurrent blood flow in their flippers, and they must eat a lot to make heat.'],m:85,ml:'high'},
+ a:{a:'🐻',x:['Still air is a good insulator, so heat is lost much more slowly.','Fur and feathers trap a layer of air next to the skin, cutting heat loss further.','Less food energy is needed to stay warm than for the same animal in water.'],m:35,ml:'lower'},e:'<b>Example:</b> a person in 10 °C water can become dangerously cold within an hour; in 10 °C air, with clothes on, they can stay comfortable all day.'},
+shc:{t:'Coping with temperature changes',w:{a:'🐟',x:['Water warms and cools slowly, so lakes and oceans change by only a few °C between day and night.','Aquatic animals live in a stable environment and rarely need energy to cope with sudden heat or cold.','The water inside their bodies also buffers temperature changes.'],m:20,ml:'low'},
+ a:{a:'🦎',x:['Air temperature can swing by 20 °C or more between day and night, and much more between seasons.','Land animals spend energy on sweating, panting, shivering or migrating, or change behaviour: basking, burrowing or hibernating.','Evaporating sweat cools well because water needs a lot of energy to turn into vapour (high latent heat).'],m:75,ml:'high'},e:'<b>Example:</b> desert lizards bask in the morning and hide in burrows at midday, while fish in a nearby oasis pool barely notice the change.'}};
+function renderCmp(t){const c=CMP[t],side=(o,cc,name,lab)=>`<div class="cmpc" style="--cc:${cc}"><h4><span aria-hidden="true">${o.a}</span>${name}</h4><ul>${o.x.map(x=>`<li>${x}</li>`).join('')}</ul><div class="meter" style="--mc:${cc}"><div class="lab"><span>Energy cost: ${lab}</span><span>${o.ml}</span></div><div class="bar" role="img" aria-label="Energy cost ${o.ml}"><i style="width:${o.m}%"></i></div></div></div>`;
+ const lab=c.t.toLowerCase();
+ $('#ppcmp').innerHTML=`<h3>Living in water vs living in air</h3><p class="sub">${c.t}: how this property affects animals, and the energy it costs them.</p><div class="cmp2">${side(c.w,'var(--hbond)','Animals in water',lab)}${side(c.a,'light-dark(#b45309,#fbbf24)','Animals on land and in air',lab)}</div><p class="cmpex">${c.e}</p>`}
+
+
+const VMOL=(k,cx,cy,R,mu,bg)=>{const id='vm'+k;let g=`<rect x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" fill="${bg}" opacity=".35"/>`;const v=22/Math.pow(mu,.38),rows=[-1,0,1];
+ const sh=r=>(tm*v*(1+r*.6))%30;
+ if(k<2){const P=[];rows.forEach((r,ri)=>{for(let c=-1;c<5;c++)P.push([cx-R+c*30+sh(ri)+(ri%2?15:0),cy+r*30,ri])});
+  P.forEach(a=>P.forEach(b=>{if(b[2]!=a[2]+1)return;if(Math.abs(b[0]-a[0])<12)g+=`<line x1="${f1(a[0])}" y1="${f1(a[1]+7)}" x2="${f1(b[0])}" y2="${f1(b[1]-7)}" stroke="var(--hbond)" stroke-width="1.8" stroke-dasharray="3 3"/>`}));
+  P.forEach((a,i)=>g+=wm(a[0],a[1],1.57+(i%3)*.4,.52));
+  if(k==1){const rx=cx-R+((tm*v*.5)%(2*R+60))-30;g+=`<ellipse cx="${f1(rx)}" cy="${cy-6}" rx="26" ry="12" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><ellipse cx="${f1(rx)}" cy="${cy-6}" rx="11" ry="4" fill="#b91c1c" opacity=".6"/>`;
+   const px=cx+R-((tm*v*.7)%(2*R+40))+20;g+=`<path d="M${f1(px-12)} ${cy+26}q6 -14 14 -4q8 -12 12 4q-6 12 -14 6q-8 8 -12 -6z" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.5"/>`}}
+ else if(k==2){for(let r=0;r<4;r++){const ox=cx-R+((tm*v*(1+r*.4)+r*23)%(2*R+50))-25,oy=cy-38+r*24;let d=`M${f1(ox)} ${f1(oy)}`;for(let q=1;q<10;q++)d+=`L${f1(ox+q*9)} ${f1(oy+(q%2?6:-2)+Math.sin(q*.9+r)*5)}`;
+   g+=`<path d="${d}" fill="none" stroke="#a16207" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${f1(ox)}" cy="${f1(oy)}" r="4" fill="var(--O)"/>`}}
+ else{const P=[];for(let r=0;r<4;r++)for(let c=-1;c<5;c++)P.push([cx-R+c*24+((tm*v*(1+r*.3))%24)+(r%2?12:0),cy-36+r*24]);
+  P.forEach((a,i)=>P.forEach((b,j)=>{if(j<=i)return;const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<30)g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="var(--hbond)" stroke-width="1.6" stroke-dasharray="2 3"/>`}));
+  P.forEach(a=>{let hx='';for(let q=0;q<6;q++){const an=q*60*DEG+30*DEG;hx+=(q?'L':'M')+f1(a[0]+8*Math.cos(an))+' '+f1(a[1]+8*Math.sin(an))}g+=`<path d="${hx}Z" fill="#fde68a" stroke="#a16207" stroke-width="1.5"/>`})}
+ return `<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="light-dark(#f8fbff,#13202c)" stroke="var(--sc)" stroke-width="2.5"/><g clip-path="url(#${id})">${g}</g>`};
+
+const CMOL=(k,cx,cy,R,c)=>{const id='cm'+k,Tat=x=>c[Math.max(0,Math.min(c.length-1,Math.floor((x-(cx-R))/(2*R)*c.length)))],jig=(T,i)=>(T-20)/80;let g='';
+ if(k==0){for(let i=0;i<5;i++){const ph=i*1.7,x=cx-R+8+((i*19+tm*(14+i*3))%(2*R-16)),y=cy-26+((i*23+tm*(9+i*2))%52),T=Tat(x);g+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="5" fill="${tcol(T)}" stroke="var(--ink)" stroke-width="1"/>`}}
+ else if(k==1){for(let r=0;r<3;r++)for(let i=0;i<5;i++){const bx=cx-R+12+i*19+(r%2?9:0),by=cy-20+r*20,T=Tat(bx),a=1+jig(T)*4;const x=bx+Math.sin(tm*18+i*2.1+r)*a,y=by+Math.cos(tm*21+i*1.3+r*2)*a;
+   if(i<4)g+=`<line x1="${f1(x+5)}" y1="${f1(y)}" x2="${f1(bx+19)}" y2="${f1(by)}" stroke="var(--hbond)" stroke-width="1.4" stroke-dasharray="2 3"/>`;
+   g+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="${tcol(T)}" stroke="var(--O)" stroke-width="1.6"/><circle cx="${f1(x-5)}" cy="${f1(y+4)}" r="2.6" fill="#fff" stroke="var(--ink)" stroke-width=".8"/><circle cx="${f1(x+5)}" cy="${f1(y+4)}" r="2.6" fill="#fff" stroke="var(--ink)" stroke-width=".8"/>`}}
+ else{for(let r=0;r<4;r++)for(let i=0;i<5;i++){const bx=cx-R+12+i*19,by=cy-27+r*18,T=Tat(bx),a=jig(T)*2.2,x=bx+Math.sin(tm*25+i+r*2)*a,y=by+Math.cos(tm*23+i*2+r)*a;g+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="${tcol(T)}" stroke="#b45309" stroke-width="1.6"/><text x="${f1(x)}" y="${f1(y+3)}" text-anchor="middle" font-size="7" font-weight="700" fill="var(--ink)">Cu</text>`}
+  for(let e=0;e<8;e++){const x=cx-R+((e*29+tm*(70+e*9))%(2*R)),y=cy-34+((e*17+tm*(40+e*5))%68);g+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="2.6" fill="#2563eb"/>`}}
+ const why=['far apart: rarely collide,','close together: bump','free electrons (blue)'],why2=['so heat passes slowly','neighbours, pass heat on','carry heat very fast'];
+ return `<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="light-dark(#f8fbff,#13202c)" stroke="var(--sc)" stroke-width="2.5"/><g clip-path="url(#${id})">${g}</g><text x="${cx-R+2}" y="${cy+R+2}" font-size="9.5" fill="var(--mute)">hot →</text><text x="${cx+R+8}" y="${cy-4}" font-size="11.5" fill="var(--ink)">${why[k]}</text><text x="${cx+R+8}" y="${cy+11}" font-size="11.5" fill="var(--ink)">${why2[k]}</text>`};
+
+const SMOL=(k,cx,cy,R,T,E,cool)=>{const id='sm'+k,hs=i=>((Math.sin(i*12.9898+k*7.1)*43758.5453)%1+1)%1,a=.6+(Math.min(T,120)-20)/100*3.4;let g='',nb=0,br=0;
+ const jx=(i,s)=>Math.sin(tm*(16+s)+i*2.3)*a,jy=(i,s)=>Math.cos(tm*(19+s)+i*1.7)*a;
+ if(k<2){const P=[];const cols=k?3:4,rows=3,dx=k?30:23,dy=k?28:26;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const bx=cx-(cols-1)*dx/2+c*dx+(r%2?dx/4:-dx/4),by=cy-(rows-1)*dy/2+r*dy;P.push([bx+jx(P.length,0),by+jy(P.length,0)])}
+  const frac=Math.min(1,E/200)*(k?1:.85);
+  P.forEach((p,i)=>P.forEach((q,j)=>{if(j<=i)return;const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>(k?36:30))return;if(k&&hs(i*31+j)<.45)return;nb++;const broken=hs(i*17+j*3)<frac;if(broken){br++;return}g+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--hbond)" stroke-width="1.6" stroke-dasharray="2 3"/>`}));
+  P.forEach((p,i)=>{if(!k)g+=`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="6" fill="var(--O)"/><circle cx="${f1(p[0]-5)}" cy="${f1(p[1]+4)}" r="2.8" fill="#fff" stroke="var(--ink)" stroke-width=".8"/><circle cx="${f1(p[0]+5)}" cy="${f1(p[1]+4)}" r="2.8" fill="#fff" stroke="var(--ink)" stroke-width=".8"/>`;
+   else g+=`<line x1="${f1(p[0]-11)}" y1="${f1(p[1]-3)}" x2="${f1(p[0]+6)}" y2="${f1(p[1])}" stroke="var(--ink)" stroke-width="2"/><circle cx="${f1(p[0]-11)}" cy="${f1(p[1]-3)}" r="5" fill="#6b7280"/><circle cx="${f1(p[0]-2)}" cy="${f1(p[1]+1)}" r="5" fill="#6b7280"/><circle cx="${f1(p[0]+6)}" cy="${f1(p[1])}" r="4.5" fill="var(--O)"/><circle cx="${f1(p[0]+10)}" cy="${f1(p[1]+3)}" r="2.4" fill="#fff" stroke="var(--ink)" stroke-width=".8"/>`})}
+ else{const P=[];for(let r=0;r<5;r++)for(let c=0;c<6;c++){const bx=cx-R+12+c*16,by=cy-32+r*16;P.push([bx+jx(P.length,6)*1.4,by+jy(P.length,6)*1.4,(r+c)%2])}
+  P.forEach((p,i)=>{const c=i%6;if(c<5){const q=P[i+1];g+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--line)" stroke-width="2"/>`}if(i+6<P.length){const q=P[i+6];g+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--line)" stroke-width="2"/>`}});
+  P.forEach(p=>g+=p[2]?`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5.5" fill="#ca8a04" stroke="#713f12" stroke-width="1"/>`:`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4.2" fill="var(--O)"/>`)}
+ const pc=cool?`H-bonds re-formed: ${nb?100-Math.round(br/nb*100):0}%`:`H-bonds broken: ${nb?Math.round(br/nb*100):0}%`,L=cool?[['H-bonds re-form as it cools,','releasing lots of energy slowly',pc],['fewer H-bonds to re-form,','so it cools faster',pc],['no H-bonds: little energy','stored, so it cools fastest','']]:[['many H-bonds: energy breaks','them first, so it heats slowly',pc],['fewer H-bonds (one –OH each),','so it heats faster',pc],['SiO₂ lattice, no H-bonds:','energy goes straight into','vibration, so it heats fastest']];
+ return `<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="light-dark(#f8fbff,#13202c)" stroke="var(--sc)" stroke-width="2.5"/><g clip-path="url(#${id})">${g}</g>`+L[k].map((t,i)=>`<text x="${cx}" y="${cy+R+17+i*15}" text-anchor="middle" font-size="12" ${i==2&&k<2?'font-weight="700" fill="var(--sc)"':'fill="var(--ink)"'}>${t}</text>`).join('')};
+
+const SUBS=[['Water',4.18],['Ethanol',2.44],['Sand',0.83]],ccol=['#0284c7','#db2777','#ea580c'];
+const thermo=(x,top,bot,T,lo,hi,step,fill)=>{const y=bot-(bot-top)*Math.max(0,Math.min(1,(T-lo)/(hi-lo)));let g=`<rect x="${x-12}" y="${top}" width="24" height="${bot-top+6}" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><rect x="${x-6}" y="${f1(y)}" width="12" height="${f1(bot-y+8)}" rx="6" fill="${fill}"/><circle cx="${x}" cy="${bot+14}" r="15" fill="${fill}" stroke="var(--line)" stroke-width="2"/>`;
+ for(let v=lo;v<=hi;v+=step){const yy=bot-(bot-top)*((v-lo)/(hi-lo));g+=`<line x1="${x+14}" y1="${f1(yy)}" x2="${x+21}" y2="${f1(yy)}" stroke="var(--mute)"/><text x="${x+24}" y="${f1(yy+4)}" font-size="10.5" fill="var(--mute)">${v}</text>`}return g};
+function drawSHC(dt){let s='';const S=SUB[shv];
+ if(shv!='heat'&&stPlay&&dt>0){st=Math.min(S[1],st+dt*SRATE[shv]);if(st>=S[1])stPlay=0;$('#pps').value=st}
+ if(shv=='heat'){if(heatPlay&&dt>0){E=Math.min(200,E+dt*40);if(E>=200)heatPlay=0;$('#ppe').value=E}$('#ppel').textContent=Math.round(E)+' kJ supplied';
+  s+=`<text x="380" y="22" text-anchor="middle" font-size="15" font-weight="700">The same energy supplied to 1 kg of each</text>`;
+  SUBS.forEach(([n,c],k)=>{const x=130+k*250,T=Math.min(120,20+E/c);s+=thermo(x,40,172,T,0,120,40,tcol(T));
+   s+=`<text x="${x}" y="${214}" text-anchor="middle" font-size="14" font-weight="700">${n}: ${T>=120?'over 120':Math.round(T)} °C</text><text x="${x}" y="${229}" text-anchor="middle" font-size="11.5" fill="var(--mute)">${c} kJ/kg·°C</text>`+SMOL(k,x,284,44,T,E)});
+  cap('#ppcap','Water has a <b>high specific heat capacity</b> (4.18 kJ per kg per °C). Much of the energy supplied goes into breaking hydrogen bonds before the molecules speed up, so the temperature rises slowly. Ethanol has fewer hydrogen bonds, and sand has none, so the same energy makes their particles vibrate faster sooner. Oceans, lakes and the water inside organisms stay at a stable temperature, giving stable habitats and helping to keep body temperature steady.')}
+ else if(shv=='cool'){$('#ppsl').textContent=Math.round(st)+' min';s+=`<text x="380" y="22" text-anchor="middle" font-size="15" font-weight="700">1 kg of each cools from 80 °C in a 10 °C room</text>`;
+  SUBS.forEach(([n,c],k)=>{const x=130+k*250,T=10+70*Math.exp(-st*.06/c),Q=c*(80-T),tx=x-34,bx=x+40,top=40,bot=186,h=(bot-top)*Q/300;
+   s+=thermo(tx,top,172,T,0,80,20,tcol(T));
+   s+=`<rect x="${bx-11}" y="${top}" width="22" height="${bot-top}" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="${bx-11}" y="${f1(bot-h)}" width="22" height="${f1(h)}" rx="4" fill="#f97316"/><text x="${bx}" y="${top-6}" text-anchor="middle" font-size="10.5" fill="var(--mute)">heat out</text>`;
+   const pw=c*(T-10)*.06/c;for(let w=0;w<3;w++){const ph=(tm*.8+w/3)%1,yy=bot-h-6-ph*26,op=Math.min(1,pw/2.5)*(1-ph);if(stPlay||st>0&&st<60)s+=`<path d="M${bx-6} ${f1(yy)}q3 -4 6 0t6 0" fill="none" stroke="#ea580c" stroke-width="2" opacity="${op.toFixed(2)}"/>`}
+   s+=`<text x="${x}" y="214" text-anchor="middle" font-size="14" font-weight="700">${n}: ${Math.round(T)} °C</text><text x="${x}" y="229" text-anchor="middle" font-size="11.5" fill="var(--mute)">heat released: ${Math.round(Q)} kJ</text>`+SMOL(k,x,284,44,T,200*(T-10)/70,1)});
+  cap('#ppcap','<b>Cooling down:</b> water stores a lot of energy, so as it cools it releases <b>lots of heat, slowly</b>. Its temperature falls gently while it gives out far more heat than ethanol or sand (up to 293 kJ for 1 kg cooling from 80 °C to 10 °C, compared with 58 kJ for sand). Hydrogen bonds re-form as water cools, releasing energy. This is why seas and lakes stay warm into autumn and protect aquatic life from sudden cold.')}
+ else if(shv=='sweat'){const g=st,Tb=39-2*g/100,Q=g*2.4,act=stPlay||(g>0&&g<100),hot=(Tb-37)/2;$('#ppsl').textContent=Math.round(g)+' g evaporated';
+  s+=`<text x="380" y="22" text-anchor="middle" font-size="15" font-weight="700">Sweating: evaporating water carries heat away from the body</text>`;
+  const px=120;s+=`<ellipse cx="${px}" cy="200" rx="80" ry="150" fill="#ef4444" opacity="${(hot*.25).toFixed(2)}"/><circle cx="${px}" cy="88" r="26" fill="#fdba74" stroke="#9a3412" stroke-width="2"/><rect x="${px-34}" y="120" width="68" height="120" rx="22" fill="#fdba74" stroke="#9a3412" stroke-width="2"/><path d="M${px-34} 140l-26 76M${px+34} 140l26 76M${px-16} 238l-6 98M${px+16} 238l6 98" stroke="#fdba74" stroke-width="16" stroke-linecap="round"/>`;
+  [[px-12,78],[px+14,84],[px-18,150],[px+12,176],[px-6,205]].forEach(([x,y],i)=>s+=`<path d="M${x} ${y-7}q5 7 0 10q-5 -3 0 -10z" fill="var(--water)" stroke="#0284c7" stroke-width="1.2"/>`);
+  s+=`<text x="${px}" y="364" text-anchor="middle" font-size="12" fill="var(--mute)">sweat on the skin</text><line x1="${px+20}" y1="178" x2="282" y2="200" stroke="var(--sc)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  const cx=390,cy=200,R=110;let z=`<rect x="${cx-R}" y="${cy+40}" width="${2*R}" height="${R}" fill="#fbcfa8"/><rect x="${cx-R}" y="${cy-4}" width="${2*R}" height="44" fill="var(--water)" opacity=".7"/>`;
+  const P=[];for(let r=0;r<2;r++)for(let c=0;c<7;c++)P.push([cx-90+c*30+(r?15:0)+Math.sin(tm*6+c+r)*1.5,cy+8+r*20]);
+  P.forEach((p,i)=>{if(i%7<6&&i<13)z+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(P[i+1][0])}" y2="${f1(P[i+1][1])}" stroke="var(--hbond)" stroke-width="1.5" stroke-dasharray="2 3"/>`});P.forEach((p,i)=>z+=wm(p[0],p[1],1.57,.55));
+  for(let w=0;w<4;w++){const x=cx-75+w*50,ph=(tm*.9+w*.25)%1;if(act)z+=`<path d="M${x} ${f1(cy+R-10-ph*50)}q5 -6 0 -12t0 -12" fill="none" stroke="#ef4444" stroke-width="2.5" opacity="${(1-ph).toFixed(2)}"/>`}
+  if(act)for(let i=0;i<5;i++){const ph=(tm*.45+i/5)%1,x=cx-80+i*40+Math.sin(ph*6+i)*8,y=cy-6-ph*100;z+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="11" fill="#f97316" opacity="${(.35*(1-ph)).toFixed(2)}"/>`+wm(x,y,ph*5+i,.55,1-ph*.6)}
+  s+=`<defs><clipPath id="swz"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="light-dark(#f8fbff,#13202c)" stroke="var(--sc)" stroke-width="2.5"/><g clip-path="url(#swz)">${z}</g>`;
+  s+=`<text x="${cx}" y="${cy+R-14}" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">skin</text><text x="${cx+R-14}" y="${cy-10}" text-anchor="end" font-size="12" font-weight="700" fill="#0369a1">sweat ↓</text><text x="${cx}" y="${cy+R+18}" text-anchor="middle" font-size="12" fill="var(--ink)">heat from the body breaks H-bonds; molecules escape</text><text x="${cx}" y="${cy+R+33}" text-anchor="middle" font-size="12" fill="var(--ink)">as vapour and carry that energy away</text><text x="${cx}" y="${cy-R-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--sc)">Molecular level</text>`;
+  const tx=600;s+=thermo(tx,60,240,Tb,35,41,1,Tb>38?'#ef4444':Tb>37.4?'#f97316':'#22c55e')+`<text x="${tx+10}" y="${290}" text-anchor="middle" font-size="14" font-weight="700">Body: ${Tb.toFixed(1)} °C</text><text x="${tx+10}" y="${312}" text-anchor="middle" font-size="12.5" fill="var(--ink)">Sweat evaporated: ${Math.round(g)} g</text><text x="${tx+10}" y="${330}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ea580c">Heat removed: ${Math.round(Q)} kJ</text>`;
+  cap('#ppcap','<b>Sweating:</b> for sweat to evaporate, the hydrogen bonds holding each water molecule to its neighbours must be broken. The energy for this comes from the skin, so <b>heat is absorbed from the body</b> and carried away with the vapour. Because water needs so much energy to evaporate (about 2.4 kJ per gram), 100 g of sweat removes about 240 kJ, enough to bring body temperature down after exercise.')}
+ else{const m=st,V=[4.1,4.9,6.9,9.4,12.8,15.7,18,18.1,15.1,10.4,6.4,3.6],Tk=[5.4,6.1,9.4,14.3,18.8,21.9,25.7,26.9,23.3,18,12.5,7.7],W=[-16.4,-13.2,-5.8,4.4,11.6,17,19.7,18.8,12.7,5,-4.9,-13.2],at=(A,m)=>{const i=Math.floor(m)%12,u=m-Math.floor(m);return A[i]*(1-u)+A[(i+1)%12]*u};
+  const C=[['Vancouver',V],['Tokyo',Tk],['Winnipeg',W]],vals=C.map(c=>at(c[1],m)),mi=Math.round(m)%12,sum=[4,5,6,7,8].includes(mi),win=[10,11,0,1,2].includes(mi);$('#ppsl').textContent=MON[Math.floor(m)%12];
+  s+=`<text x="380" y="22" text-anchor="middle" font-size="15" font-weight="700">Coastal cities vs an inland city: average monthly temperature</text>`;
+  const land=W.length&&vals[2]<0?'light-dark(#f1f5f9,#cbd5e1)':'light-dark(#bbf7d0,#166534)';
+  s+=`<rect x="20" y="50" width="300" height="270" rx="10" fill="${land}" stroke="var(--line)"/><path d="M20 60q0 -10 10 -10h70q-22 40 -8 80t-6 90t10 90h-66q-10 0 -10 -10z" fill="var(--water)"/><text x="46" y="188" font-size="13" font-weight="700" fill="#0369a1" transform="rotate(-90 46 188)">OCEAN</text>`;
+  const pts=[[112,110,0],[104,240,1],[262,175,2]];pts.forEach(([x,y,k])=>{s+=`<circle cx="${x}" cy="${y}" r="8" fill="${ccol[k]}" stroke="#fff" stroke-width="2"/><text x="${x+(k==2?0:14)}" y="${y+(k==2?-14:4)}" text-anchor="${k==2?'middle':'start'}" font-size="13" font-weight="700" fill="var(--ink)">${C[k][0]} ${Math.round(vals[k])} °C</text>`});
+  s+=`<text x="262" y="198" text-anchor="middle" font-size="11" fill="var(--mute)">far from the sea</text><text x="170" y="312" text-anchor="middle" font-size="10.5" fill="var(--mute)">schematic, not to scale</text>`;
+  const ar=(sum?'ocean absorbs heat: cool summer':win?'ocean releases stored heat: mild winter':'');if(ar){for(let i=0;i<3;i++){const y=90+i*85,o=(tm*.8+i*.3)%1;s+=sum?arrow(150-o*10,y,105-o*10,y,'#ef4444',2.5):arrow(80+o*10,y,128+o*10,y,'#ef4444',2.5)}s+=`<text x="170" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">${ar}</text>`}
+  const gx0=380,gx1=740,gy0=50,gy1=300,X=mm=>gx0+(gx1-gx0)*mm/11,Y=T=>gy1-(gy1-gy0)*(T+20)/50;
+  for(let T=-20;T<=30;T+=10)s+=`<line x1="${gx0}" y1="${Y(T)}" x2="${gx1}" y2="${Y(T)}" stroke="var(--line)" stroke-width="${T?1:1.8}" opacity=".6"/><text x="${gx0-6}" y="${Y(T)+4}" text-anchor="end" font-size="10.5" fill="var(--mute)">${T}</text>`;
+  MON.forEach((n,i)=>s+=`<text x="${X(i)}" y="${gy1+16}" text-anchor="middle" font-size="10.5" fill="var(--mute)">${n[0]}</text>`);s+=`<text x="${gx0-30}" y="${(gy0+gy1)/2}" text-anchor="middle" font-size="11" fill="var(--mute)" transform="rotate(-90 ${gx0-30} ${(gy0+gy1)/2})">°C</text>`;
+  C.forEach(([n,A],k)=>{s+=`<polyline points="${A.map((T,i)=>f1(X(i))+','+f1(Y(T))).join(' ')}" fill="none" stroke="${ccol[k]}" stroke-width="3" stroke-linejoin="round"/>`});
+  const cxm=X(Math.min(11,m));s+=`<line x1="${f1(cxm)}" y1="${gy0}" x2="${f1(cxm)}" y2="${gy1}" stroke="var(--ink)" stroke-dasharray="4 3"/>`;C.forEach(([n,A],k)=>s+=`<circle cx="${f1(cxm)}" cy="${f1(Y(at(A,Math.min(11,m))))}" r="6" fill="${ccol[k]}" stroke="#fff" stroke-width="2"/>`);
+  C.forEach(([n,A],k)=>{const r=Math.max(...A)-Math.min(...A);s+=`<text x="${gx0+k*125}" y="350" font-size="12.5" font-weight="700" fill="${ccol[k]}">${n}</text><text x="${gx0+k*125}" y="367" font-size="11.5" fill="var(--ink)">yearly range ${Math.round(r)} °C</text>`});
+  s+=`<text x="${gx0}" y="390" font-size="11" fill="var(--mute)">Winnipeg has recorded below −40 °C in winter and above 40 °C in summer.</text>`;
+  cap('#ppcap','<b>Coastal vs inland:</b> the ocean has a huge specific heat capacity. In summer it absorbs heat without warming much, keeping coastal cities like <b>Vancouver</b> and <b>Tokyo</b> cooler; in winter it slowly releases that stored heat, keeping them mild (average January above 0 °C). <b>Winnipeg</b> is far from any sea. Land has a low specific heat capacity, so it heats up and cools down quickly, giving hot summers and very cold winters (a yearly range of about 36 °C, compared with about 14 °C in Vancouver).')}
+ return s}
+const insetC=(cx,cy,R,title,inner,c1,c2)=>{const id='ic'+Math.round(cx)+Math.round(cy);return `<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="light-dark(#f8fbff,#13202c)" stroke="var(--sc)" stroke-width="2.5"/><g clip-path="url(#${id})">${inner}</g><text x="${cx}" y="${cy-R-10}" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--sc)">${title}</text>`+(c1?`<text x="${cx}" y="${cy+R+18}" text-anchor="middle" font-size="12" fill="var(--ink)">${c1}</text>`:'')+(c2?`<text x="${cx}" y="${cy+R+33}" text-anchor="middle" font-size="12" fill="var(--ink)">${c2}</text>`:'')};
+const air=(x,y,k=1)=>`<line x1="${f1(x-6*k)}" y1="${f1(y)}" x2="${f1(x+6*k)}" y2="${f1(y)}" stroke="var(--mute)" stroke-width="${3*k}"/><circle cx="${f1(x-7*k)}" cy="${f1(y)}" r="${7*k}" fill="light-dark(#94a3b8,#64748b)"/><circle cx="${f1(x+7*k)}" cy="${f1(y)}" r="${7*k}" fill="light-dark(#94a3b8,#64748b)"/>`;
+const INS={
+buoy(W,d){const cx=610,cy=112,R=74;let g=`<rect x="${cx-R}" y="${cy-R}" width="${2*R}" height="${R*.62}" fill="${d<.95?'light-dark(#e0f2fe,#155e75)':d<1.2?'light-dark(#fecaca,#7f1d1d)':'light-dark(#a8a29e,#57534e)'}"/><text x="${cx}" y="${cy-R*.62}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">underside of object</text>`;const yb=cy-R+R*.62;
+ if(W){for(let r=0;r<4;r++)for(let c=0;c<6;c++){const x=cx-R+14+c*26+(r%2?13:0)+2*Math.sin(tm*4+r*2+c),y=yb+16+r*24+2*Math.cos(tm*3.6+c+r);g+=wm(x,y,(r*3+c)*1.3+tm*.6,.62)}
+  for(let c=0;c<5;c++){const ph=(tm*1.8+c*.37)%1;if(ph<.5){const x=cx-R+26+c*26;g+=arrow(x,yb+18,x,yb+3,'var(--sc)',2.4)}}
+  return insetC(cx,cy,R,'Molecular level',g,'Closely packed water molecules hit','the underside and push it up (upthrust)')}
+ for(let k=0;k<3;k++){const x=cx-50+((tm*30+k*61)%110),y=yb+22+k*22+6*Math.sin(tm+k);g+=air(x,y,.7)}
+ return insetC(cx,cy,R,'Molecular level',g,'Air molecules are far apart:','very few push up on the object')},
+visc(){const cx=652,cy=178,R=84;let g='';const rows=[0,1,2,3],sh=r=>((tm*(6+r*9))%34);const P=[];
+ rows.forEach(r=>{for(let c=-1;c<7;c++){const x=cx-R+c*34+sh(r),y=cy-54+r*36;P.push([x,y,r])}});
+ P.forEach(a=>P.forEach(b=>{if(b[2]!=a[2]+1)return;const dx=Math.abs(b[0]-a[0]);if(dx<16)g+=`<line x1="${f1(a[0])}" y1="${f1(a[1]+8)}" x2="${f1(b[0])}" y2="${f1(b[1]-8)}" stroke="var(--hbond)" stroke-width="2" stroke-dasharray="3 3"/>`}));
+ P.forEach((a,i)=>g+=wm(a[0],a[1],1.57+(i%3)*.4,.66));
+ rows.forEach(r=>g+=arrow(cx-R+8,cy-54+r*36+14,cx-R+8+10+r*9,cy-54+r*36+14,'var(--sc)',1.8));
+ return insetC(cx,cy,R,'Molecular level',g,'Layers slide; hydrogen bonds','break and re-form easily')},
+cond(){const cx=668,cy=180,R=74;let g=`<line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="var(--line)" stroke-width="2"/><text x="${cx}" y="${cy-54}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--hbond)">water</text><text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--mute)">air</text>`;
+ const pulse=(tm*1.3)%1;for(let c=0;c<6;c++){const x=cx-62+c*25,heat=Math.max(0,1-Math.abs(c/5-pulse)*3),j=1+heat*3;g+=`<circle cx="${f1(x)}" cy="${cy-24}" r="13" fill="${tcol(20+80*heat)}" opacity=".45"/>`+wm(x+j*Math.sin(tm*30+c),cy-24+j*Math.cos(tm*27+c),1.57,.66)}
+ for(let k=0;k<2;k++){const x=cx-44+k*80+8*Math.sin(tm*1.4+k*2),y=cy+40+5*Math.cos(tm+k);g+=air(x,y,.7)}
+ return insetC(cx,cy,R,'Molecular level',g,'Water: close molecules pass','vibrations on. Air: rarely touch')},
+shc(E){const cx=630,cy=170,R=90;let g='';const br=Math.min(1,E/200*1.3),P=[];for(let r=0;r<4;r++)for(let c=0;c<5;c++)P.push([cx-62+c*31+(r%2?15:0)+(1+br*2)*Math.sin(tm*6+r+c*2),cy-50+r*32+(1+br*2)*Math.cos(tm*5+c+r),r*5+c]);
+ let n=0,tot=0;P.forEach((a,i)=>P.forEach((b,j)=>{if(j<=i)return;const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>40)return;tot++;const broken=((i*7+j*13)%100)/100<br;if(broken){n++;if(((i+j)%5)==0&&E>0&&E<200&&Math.sin(tm*5+i)>.6)g+=`<text x="${f1((a[0]+b[0])/2)}" y="${f1((a[1]+b[1])/2+5)}" text-anchor="middle" font-size="14">⚡</text>`;return}g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="var(--hbond)" stroke-width="2" stroke-dasharray="3 3"/>`}));
+ P.forEach((a,i)=>g+=wm(a[0],a[1],i*1.3+tm*.3*br,.62));
+ return insetC(cx,cy,R,'Molecular level: water',g,`Energy breaks H-bonds first (${Math.round(n/tot*100)}% broken),`,'so the temperature rises slowly')}};
+function setPP(t){ppT=t;renderCmp(t);$('#ppctl').innerHTML=CTL[t];vt=0;heatOn=false;cond=[0,0,0].map(()=>Array(40).fill(20));E=0;heatPlay=0;
+ if(t=='buoy'){$('#ppd').addEventListener('input',e=>{dens=+e.target.value;drawPP()});seg('#ppobj',b=>{dens=+b.dataset.d;$('#ppd').value=dens;drawPP()});seg('#ppmed',b=>{med=b.dataset.m;drawPP()});}
+ if(t=='visc')$('#ppdrop').addEventListener('click',()=>{vt=0.001});
+ if(t=='cond'){$('#ppheat').addEventListener('click',()=>{heatOn=true});$('#ppreset').addEventListener('click',()=>{heatOn=false;cond=[0,0,0].map(()=>Array(40).fill(20))})}
+ if(t=='shc'){seg('#ppshv',b=>setSub(b.dataset.v));setSub('heat');return}
+ drawPP()}
+const tcol=T=>{const t=cl((T-20)/80);return `hsl(${f1(220-220*t)} 85% ${f1(58-8*t)}%)`};
+function drawPP(dt=0){let s='';
+ if(ppT=='buoy'){const W=med=='w',lvl=150,bw=90,bh=70,cx=260;s+=`<text x="${cx}" y="28" text-anchor="middle" font-size="16" font-weight="700">${W?'An object in water':'An object in air'}</text>`;
+  s+=`<rect x="80" y="70" width="360" height="300" rx="10" fill="${W?'none':'light-dark(#f8fafc,#0f1720)'}" stroke="var(--line)"/>`;if(W)s+=`<rect x="81" y="${lvl}" width="358" height="219" fill="var(--water)"/><line x1="81" y1="${lvl}" x2="439" y2="${lvl}" stroke="var(--hbond)" stroke-width="2.5"/>`;
+  const fl=W&&dens<1,sub=fl?dens:1,top=W?(fl?lvl-bh*(1-sub):370-bh):370-bh,up=W?sub*1:0.0012;
+  s+=`<rect x="${cx-bw/2}" y="${f1(top)}" width="${bw}" height="${bh}" rx="6" fill="${dens<.95?'light-dark(#e0f2fe,#155e75)':dens<1.2?'light-dark(#fecaca,#7f1d1d)':'light-dark(#a8a29e,#57534e)'}" stroke="var(--ink)" stroke-width="2"/><text x="${cx}" y="${f1(top+bh/2+5)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${dens.toFixed(2)} g/cm³</text>`;
+  const sc=60,wl=dens*sc,ul=Math.min(dens,W?(dens<1?dens:1):0)*sc;
+  s+=arrow(cx-bw/2-16,top+bh/2,cx-bw/2-16,top+bh/2+wl,'var(--dneg)',4)+`<text x="${cx-bw/2-24}" y="${f1(top+bh/2+wl+16)}" text-anchor="end" font-size="13" font-weight="700" fill="var(--dneg)">weight</text>`;
+  if(W)s+=arrow(cx+bw/2+16,top+bh/2,cx+bw/2+16,top+bh/2-ul,'var(--sc)',4)+`<text x="${cx+bw/2+24}" y="${f1(top+bh/2-ul-6)}" font-size="13" font-weight="700" fill="var(--sc)">upthrust</text>`;
+  const res=!W?'Almost no upthrust in air: it needs support':dens<1?`Floats: ${Math.round(dens*100)}% below the surface`:Math.abs(dens-1)<.04?'Nearly neutral: hardly any support needed':'Sinks, but upthrust still takes some of its weight';
+  s+=`<text x="${cx}" y="392" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sc)">${res}</text>`;
+  s+=INS.buoy(W,dens);s+=`<g transform="translate(478 226)"><rect width="266" height="164" rx="14" fill="var(--bg)" stroke="var(--line)"/><text x="14" y="24" font-size="14" font-weight="700">Density (g/cm³)</text>`+[['Water (liquid)','1.00'],['Ice','0.92'],['Wood','about 0.6'],['Human body','about 1.0'],['Rock','about 2.6'],['Air','0.0012']].map((r,i)=>`<text x="${i<3?14:140}" y="${52+(i%3)*22}" font-size="13">${r[0]}</text><text x="${i<3?128:252}" y="${52+(i%3)*22}" font-size="13" text-anchor="end" font-weight="700">${r[1].replace('about ','~')}</text>`).join('')+`<text x="14" y="130" font-size="11.5" fill="var(--mute)">Less dense than water (below 1.00)</text><text x="14" y="146" font-size="11.5" fill="var(--mute)">floats; more dense sinks.</text></g>`;
+  cap('#ppcap',W?(dens<1&&dens>.9?'<b>Ice floats</b> because the hydrogen-bonded lattice holds its molecules further apart than in liquid water. Floating ice insulates the water below, so ponds freeze from the top and organisms survive underneath.':'Water is dense, so it gives a large <b>upthrust</b>. Aquatic organisms are supported by the water: a blue whale could not support its own weight on land, and seaweeds need no woody stems.'):'Air is about 800 times less dense than water and gives almost no upthrust. Land organisms need skeletons or woody tissue to hold themselves up.')}
+ else if(ppT=='visc'){const L=[['Water','1',1,'var(--water)','hydrogen bonds break easily'],['Blood','3–4',3.5,'light-dark(#fecaca,#7f1d1d)','cells and proteins add drag'],['Cooking oil','about 60',60,'light-dark(#fef08a,#713f12)','long chains get tangled'],['Honey','about 5000',5000,'light-dark(#fcd34d,#92400e)','sugars held by many H-bonds']];
+  if(vt>0)vt+=dt;s+=`<text x="380" y="24" text-anchor="middle" font-size="16" font-weight="700">Balls falling through four liquids, and what the molecules are doing</text>`;
+  L.forEach(([n,v,mu,c,why],k)=>{const x=95+k*190,top=40,bot=200,sp=150/Math.pow(mu,.55),y=vt>0?Math.min(bot-14,top+14+sp*vt*1.2):top+14;
+   s+=`<rect x="${x-30}" y="${top}" width="60" height="${bot-top}" rx="8" fill="${c}" stroke="var(--line)" stroke-width="2"/><circle cx="${x}" cy="${f1(y)}" r="10" fill="var(--ink)"/>`;
+   s+=`<text x="${x}" y="${bot+20}" text-anchor="middle" font-size="14" font-weight="700">${n}</text><text x="${x}" y="${bot+36}" text-anchor="middle" font-size="12" fill="var(--mute)">${v} mPa·s</text>`;
+   const arr=(bot-28-top)/(sp*1.2);if(y>=bot-14&&vt>0)s+=`<text x="${x}" y="${bot-30}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--sc)">✓ ${arr.toFixed(1)} s</text>`;
+   s+=VMOL(k,x,300,56,mu,c)+`<text x="${x}" y="${300+56+18}" text-anchor="middle" font-size="12" fill="var(--ink)">${why}</text>`});
+  cap('#ppcap','<b>Viscosity</b> is how much a liquid resists flowing. Water molecules are small and their hydrogen bonds constantly break and re-form, so layers slide easily (<b>low viscosity</b>). Blood is thicker because of its cells and proteins; oil\'s long chains tangle; honey\'s sugars are held by many hydrogen bonds. Water, plasma and xylem sap therefore flow through narrow vessels with little resistance.')}
+ else if(ppT=='cond'){const R=[['Air',.03,0.026],['Water',.35,0.6],['Copper (metal, for comparison)',1,400]];s+=`<text x="320" y="28" text-anchor="middle" font-size="16" font-weight="700">Heating one end of each material</text>`;
+  if(heatOn&&dt>0){for(let it=0;it<6;it++)R.forEach(([n,a],k)=>{const c=cond[k];c[0]=100;const nc=c.slice();for(let i=1;i<c.length-1;i++)nc[i]=c[i]+a*.45*(c[i-1]-2*c[i]+c[i+1]);nc[c.length-1]=nc[c.length-2];cond[k]=nc})}
+  R.forEach(([n,a,kv],k)=>{const y=80+k*100,x0=96,w=330,c=cond[k];
+   s+=`<text x="${x0}" y="${y-10}" font-size="14" font-weight="700">${n}</text><text x="${x0+w}" y="${y-10}" text-anchor="end" font-size="12.5" fill="var(--mute)">${kv} W/m·K</text>`;
+   c.forEach((T,i)=>s+=`<rect x="${f1(x0+i*w/c.length)}" y="${y}" width="${f1(w/c.length+.6)}" height="44" fill="${tcol(T)}"/>`);
+   s+=`<rect x="${x0}" y="${y}" width="${w}" height="44" fill="none" stroke="var(--line)" stroke-width="2"/>`;if(heatOn)s+=`<text x="${x0-12}" y="${y+30}" text-anchor="end" font-size="22">🔥</text>`;
+   const far=c[Math.floor(c.length/2)];s+=`<text x="${x0+w+12}" y="${y+28}" font-size="13" font-weight="700">${Math.round(far)} °C</text>`});
+  R.forEach((r,k)=>s+=CMOL(k,548,102+k*100,44,cond[k]));s+=`<text x="590" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sc)">Molecular level</text><text x="${96+165}" y="392" text-anchor="middle" font-size="12.5" fill="var(--mute)">numbers show the temperature halfway along · blue = 20 °C, red = 100 °C</text>`;
+  cap('#ppcap','Heat moves along water about <b>20 times faster</b> than along air, though far slower than through a metal. Heat from busy organs spreads through watery tissues and blood, keeping the body at an even temperature. It also explains why you cool down much faster in cold water than in cold air. <b>At the molecular level:</b> air molecules are far apart and rarely collide; water molecules are close and pass vibrations to their neighbours; in copper, free electrons carry heat very quickly.')}
+ else s+=drawSHC(dt);
+ $('#ppsv').innerHTML=s}
+seg('#pptab',b=>setPP(b.dataset.t));setPP('buoy');
+
+let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(!reduce)tm+=dt;
+ if(vis.co&&!reduce)drawCo(dt);
+ if(vis.ad){adT=Math.min(2.2,adT+dt);drawAd()}
+ if(vis.so){if(soPlay){soP=Math.min(1000,soP+dt*130);if(soP>=1000)soPlay=0;$('#sosl').value=soP}drawSo()}
+ if(vis.pp)drawPP(dt);
+ requestAnimationFrame(loop)};requestAnimationFrame(loop);
+drawCo(0);drawAd();drawSo();
+window.__w2=()=>({coT,det,adT,soP,ppT,E});
+}
+
+</script>
+</body></html>
