@@ -35,7 +35,7 @@ section+section{border-top:1px solid var(--line)}
 #tsvg,#csvg{display:block;width:100%;height:auto}.badge{display:inline-block;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
 .ctab{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.ctab th,.ctab td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}.ctab thead th{font-family:Lexend,system-ui,sans-serif;color:var(--hc2)}.ctab tbody th{color:var(--mute);white-space:nowrap}.tscroll{overflow-x:auto}
 .lede{color:var(--mute);max-width:70ch;margin:10px 0 0}
-label.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+label.ck.off{opacity:.45;cursor:not-allowed}.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .ck input{width:20px;height:20px;accent-color:var(--hc1);margin:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -107,7 +107,7 @@ nav a.other+a.other{margin-left:0}
 <p class="lede">Every amino acid has the same backbone: a central carbon joined to an <b style="color:var(--amine)">amine group</b>, a <b style="color:var(--carbx)">carboxyl group</b>, a hydrogen atom and an <b style="color:var(--rg)">R group</b>. There are 20 amino acids in proteins, and only the R group differs between them.</p>
 <div class="stage">
 <div class="modebar aalist" id="aalist"></div>
-<div class="modebar"><button id="aaprev" aria-label="Previous amino acid">◀</button><span class="rl" id="aacount" style="min-width:6.5em;text-align:center"></span><button id="aanext" aria-label="Next amino acid">▶</button><label class="ck" style="margin-left:auto"><input type="checkbox" id="aahl" checked>Highlight the groups</label><label class="ck"><input type="checkbox" id="aafade" checked>Fade the identical backbone</label></div>
+<div class="modebar"><button id="aaprev" aria-label="Previous amino acid">◀</button><span class="rl" id="aacount" style="min-width:6.5em;text-align:center"></span><button id="aanext" aria-label="Next amino acid">▶</button><label class="ck" style="margin-left:auto"><input type="checkbox" id="aahl" checked>Highlight the groups</label><label class="ck" id="aafadel"><input type="checkbox" id="aafade" checked>Fade the identical backbone</label></div>
 <div class="anim"><svg id="asv" viewBox="0 0 760 380" role="img" aria-label="Structure of an amino acid"></svg><div id="aaall" hidden></div></div>
 <p class="cap" id="acap"></p>
 </div>
@@ -250,7 +250,7 @@ function drawList(){const chip=(k,t,c)=>`<button class="aachip${aaK==k?' on':''}
  document.querySelectorAll('#aalist .aachip').forEach(b=>b.addEventListener('click',()=>goAA(b.dataset.k)))}
 function drawAll(){$('#aaall').innerHTML=['np','po','pos','neg'].map(c=>`<div class="quad" style="--cc:${CO(c)}"><h4>${CAT[c]} <span>(${AA.filter(a=>a.c==c).length})</span></h4><div class="qgrid">${AA.filter(a=>a.c==c).map(a=>`<button class="aacard" data-k="${a.k}" style="--cc:${CO(a.c)}"><span class="nm">${a.n}</span><span class="ab">${a.ab} · ${a.one}</span>${miniSVG(a)}</button>`).join('')}</div></div>`).join('');
  document.querySelectorAll('#aaall .aacard').forEach(b=>b.addEventListener('click',()=>goAA(b.dataset.k)))}
-function goAA(k){aaK=k;const all=k=='ALL';$('#asv').toggleAttribute('hidden',all);$('#aaall').toggleAttribute('hidden',!all);drawList();if(all){drawAll();$('#aacount').textContent='All 20';$('#acap').innerHTML='All 20 amino acids, grouped by their R group. The backbone (H₂N–CH–COOH) is identical in every one; only the coloured <b>R group</b> differs. Click any card to see it in detail.'}else{drawAA();const i=ORDER.indexOf(k);$('#aacount').textContent=i?`${i} of 20`:'General'}}
+function goAA(k){aaK=k;const all=k=='ALL';$('#aafade').disabled=!all;$('#aafadel').classList.toggle('off',!all);$('#aafadel').title=all?'':'Available when “All amino acids” is selected';$('#asv').toggleAttribute('hidden',all);$('#aaall').toggleAttribute('hidden',!all);drawList();if(all){drawAll();$('#aacount').textContent='All 20';$('#acap').innerHTML='All 20 amino acids, grouped by their R group. The backbone (H₂N–CH–COOH) is identical in every one; only the coloured <b>R group</b> differs. Click any card to see it in detail.'}else{drawAA();const i=ORDER.indexOf(k);$('#aacount').textContent=i?`${i} of 20`:'General'}}
 function stepAA(d){let i=aaK=='ALL'?(d>0?-1:ORDER.length):ORDER.indexOf(aaK);i=(i+d+ORDER.length)%ORDER.length;goAA(ORDER[i])}
 $('#aaprev').addEventListener('click',()=>stepAA(-1));$('#aanext').addEventListener('click',()=>stepAA(1));
 $('#aa .stage').addEventListener('keydown',ev=>{if(ev.target.closest('input'))return;if(ev.key=='ArrowRight'){stepAA(1);ev.preventDefault()}if(ev.key=='ArrowLeft'){stepAA(-1);ev.preventDefault()}});

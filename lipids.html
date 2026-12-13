@@ -9,7 +9,8 @@
    IDEA companion to the carbohydrate visualizer: same model-kit wall chart, in amber for lipids
    COLOUR white ground and ink, amber title band; blue water, lavender non-polar solvent, golden lipids
    TYPE Lexend display + Atkinson Hyperlegible text */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101318);--ink:light-dark(#15181e,#e8ebf0);--mute:light-dark(#5a6170,#9ca5b4);--panel:light-dark(#f4f5f7,#181d25);--line:light-dark(#d8dbe1,#2c333e);--ox:light-dark(#cc1430,#ff6074);--band:light-dark(#92400e,#6b3006);--w:light-dark(#1370c8,#66b4ff);--water:light-dark(#dcefff,#16314a);--hex:light-dark(#efeafd,#272340);--hexs:light-dark(#7c6bb5,#b3a6ec);--stagebg:light-dark(#fbfbfc,#2a313d);--hc1:light-dark(#b45309,#fbbf24);--st:light-dark(#3d8a2c,#79cf5c);--oil:#f2c230;--fat:#f3e3b0;--wax:#e8c25a;--ster:#f4f4f4;--head:light-dark(#d9480f,#ff8a4c);--hc2:light-dark(#0f766e,#2dd4bf);--phos:#f5c518;--philic:light-dark(#1d6fd1,#5fb0ff);--phobic:light-dark(#c2410c,#fb923c);--hc3:light-dark(#7c3aed,#b794ff);--db:light-dark(#d6141f,#ff5c66);--hc4:light-dark(#be185d,#f472b6);--good:light-dark(#2f8a1f,#6fd65a);--plaque:#f4d35e;--art:light-dark(#f6c9c9,#5a2a2e);--artw:light-dark(#d98585,#a85a60);--blood:light-dark(#fbe4e4,#3a1d20);--hc5:light-dark(#0369a1,#38bdf8);--hc6:light-dark(#15803d,#4ade80);--cyto:light-dark(#fde8e1,#3b2a2a);--carb:light-dark(#a0522d,#d08a5c);--sky:light-dark(#e3f1fd,#18273a)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101318);--ink:light-dark(#15181e,#e8ebf0);--mute:light-dark(#5a6170,#9ca5b4);--panel:light-dark(#f4f5f7,#181d25);--line:light-dark(#d8dbe1,#2c333e);--ox:light-dark(#cc1430,#ff6074);--band:light-dark(#92400e,#6b3006);--w:light-dark(#1370c8,#66b4ff);--water:light-dark(#dcefff,#16314a);--hex:light-dark(#efeafd,#272340);--hexs:light-dark(#7c6bb5,#b3a6ec);--stagebg:light-dark(#fbfbfc,#2a313d);--hc1:light-dark(#b45309,#fbbf24);--st:light-dark(#3d8a2c,#79cf5c);--oil:#f2c230;--fat:#f3e3b0;--wax:#e8c25a;--ster:#f4f4f4;--head:light-dark(#d9480f,#ff8a4c);--hc2:light-dark(#0f766e,#2dd4bf);--phos:#f5c518;--philic:light-dark(#1d6fd1,#5fb0ff);--phobic:light-dark(#c2410c,#fb923c);--hc3:light-dark(#7c3aed,#b794ff);--db:light-dark(#d6141f,#ff5c66);--hc4:light-dark(#be185d,#f472b6);--good:light-dark(#2f8a1f,#6fd65a);--plaque:#f4d35e;--art:light-dark(#f6c9c9,#5a2a2e);--artw:light-dark(#d98585,#a85a60);--blood:light-dark(#fbe4e4,#3a1d20);--hc5:light-dark(#0369a1,#38bdf8);--hc6:light-dark(#15803d,#4ade80);
+--hc7:light-dark(#b91c1c,#f87171);--cyto:light-dark(#fde8e1,#3b2a2a);--carb:light-dark(#a0522d,#d08a5c);--sky:light-dark(#e3f1fd,#18273a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:60px}
@@ -62,7 +63,16 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 #mcards{grid-template-columns:repeat(auto-fit,minmax(14em,1fr))}.mcard h3{display:flex;align-items:center;gap:8px}.mcard ul{margin:6px 0 0;padding-left:1.2em}.mcard li{margin:2px 0}.mcard.on{outline:3px solid var(--hc1);outline-offset:-1px}
 .facts{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facts dt{font-weight:700;color:var(--mute)}.facts dd{margin:0}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-#bl h2,#bl .cards3 h3{color:var(--hc6)}#bl .seg button[aria-pressed=true]{background:var(--hc6);border-color:var(--hc6);color:#fff}#bl button.go{background:var(--hc6);border-color:var(--hc6)}#bl input[type=range],#bl .ck input{accent-color:var(--hc6)}#bl svg{display:block;width:100%;height:auto}
+#bl h2,#bl .cards3 h3{color:var(--hc6)}#bl .seg button[aria-pressed=true]{background:var(--hc6);border-color:var(--hc6);color:#fff}#bl button.go{background:var(--hc6);border-color:var(--hc6)}
+#st h2,#st .cards3 h3,#st .ctab thead th{color:var(--hc7)}
+#st button.go{background:var(--hc7);border-color:var(--hc7)}
+#stsvg{display:block;width:100%;height:auto}
+.stinfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px 22px;padding:14px 16px;border-top:1px solid var(--line)}
+@media (max-width:640px){.stinfo{grid-template-columns:1fr}}
+.stinfo h3{margin:0 0 4px;font-size:18px;color:var(--hc7)}.stinfo .fm{color:var(--mute);font-weight:700}
+.stinfo ul{margin:4px 0 0;padding-left:0;list-style:none}.stinfo li{margin:5px 0;padding-left:22px;position:relative}
+.stinfo li i{position:absolute;left:0;top:.35em;width:13px;height:13px;border-radius:4px}
+.stinfo p{margin:4px 0}#bl input[type=range],#bl .ck input{accent-color:var(--hc6)}#bl svg{display:block;width:100%;height:auto}
 .vbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.vbar a{display:inline-block;background:var(--vc);color:#fff!important;font-weight:700;font-size:15.5px;text-decoration:none;border:2px solid rgba(255,255,255,.85);border-radius:999px;padding:7px 16px;line-height:1.2}.vbar a:hover{filter:brightness(1.15)}.vbar a:focus-visible{outline:3px solid #fff;outline-offset:2px}.vbar a[aria-current=page]{background:#fff;color:var(--vc)!important;border-color:#fff}
 </style></head><body>
 <header class="band"><div class="wrap">
@@ -70,7 +80,7 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 <h1>Lipid visualizer</h1>
 <p>How oils, fats, waxes and steroids behave, and why. Lipids are made mostly of carbon and hydrogen, which makes them non-polar.</p>
 </div></header>
-<nav aria-label="Sections"><div class="wrap"><a href="#hydro">1 · Hydrophobic Properties</a><a href="#tri">2 · Triglycerides</a><a href="#fa">3 · Fatty Acids</a><a href="#ct">4 · Cis &amp; Trans</a><a href="#es">5 · Energy Storage</a><a href="#bl">6 · Lipid Bilayer</a></div></nav>
+<nav aria-label="Sections"><div class="wrap"><a href="#hydro">1 · Hydrophobic Properties</a><a href="#tri">2 · Triglycerides</a><a href="#fa">3 · Fatty Acids</a><a href="#ct">4 · Cis &amp; Trans</a><a href="#es">5 · Energy Storage</a><a href="#bl">6 · Lipid Bilayer</a><a href="#st">7 · Steroids</a></div></nav>
 
 <section class="band" id="hydro"><div class="wrap">
 <h2>Hydrophobic properties: lipids in polar and non-polar liquids</h2>
@@ -243,6 +253,27 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 </tbody></table></div>
 </div>
 <div class="cards3"><div><h3>Amphipathic</h3><p>A phospholipid has a <b>hydrophilic head</b> (a charged phosphate group on glycerol) and two <b>hydrophobic tails</b> (non-polar fatty acid chains). One molecule, two opposite attitudes to water.</p></div><div><h3>Why a bilayer forms</h3><p>Heads face the water on both sides: the watery fluid outside the cell and the cytoplasm inside. Tails turn inward, away from water, creating a <b>hydrophobic core</b>. No energy is needed: it happens on its own.</p></div><div><h3>Who gets through?</h3><p>Small, non-polar molecules such as steroid hormones, O₂ and CO₂ dissolve through the core. Ions and polar or large molecules cannot, so they need protein channels, carriers or surface receptors.</p></div></div>
+</div></section>
+<section class="band" id="st"><div class="wrap">
+<h2>Steroids</h2>
+<p class="lede">Steroids are lipids that contain <b>no fatty acids and no glycerol</b>. Instead, every steroid is built on the same core of <b>four fused carbon rings</b>: three six-carbon rings (hexagons) and one five-carbon ring (a pentagon). Different steroids differ only in the small groups attached to that core.</p>
+<div class="stage">
+<div class="modebar"><div class="seg" id="stview" role="group" aria-label="Molecule"><button data-v="gen" aria-pressed="true">Generic steroid</button><button data-v="chol" aria-pressed="false">Cholesterol</button><button data-v="test" aria-pressed="false">Testosterone</button><button data-v="estr" aria-pressed="false">Estrogen (estradiol)</button><button data-v="cmp" aria-pressed="false">Compare all</button></div>
+<label class="ck" style="margin-left:auto"><input type="checkbox" id="sthl" checked>Highlight groups</label><label class="ck"><input type="checkbox" id="stnum">Carbon numbers</label></div>
+<div class="anim"><svg id="stsvg" viewBox="0 0 760 330" role="img" aria-label="Steroid ring structure"></svg></div>
+<div class="ctl" id="stctl"><button class="go" id="stbuild">▶ Build the rings</button><span class="rl">Each corner of a ring is a carbon atom. Hydrogen atoms are not drawn.</span></div>
+<div class="stinfo" id="stinfo"></div>
+</div>
+<div class="tscroll"><table class="ctab"><thead><tr><th></th><th>Cholesterol</th><th>Testosterone</th><th>Estrogen (estradiol)</th></tr></thead><tbody>
+<tr><th>Formula</th><td>C₂₇H₄₆O</td><td>C₁₉H₂₈O₂</td><td>C₁₈H₂₄O₂</td></tr>
+<tr><th>Group at carbon 3</th><td>–OH (hydroxyl)</td><td>=O (ketone)</td><td>–OH on an aromatic ring</td></tr>
+<tr><th>C=C double bonds</th><td>1, in ring B</td><td>1, in ring A</td><td>3, ring A is aromatic</td></tr>
+<tr><th>Group at carbon 17</th><td>Long hydrocarbon tail (8 C)</td><td>–OH</td><td>–OH</td></tr>
+<tr><th>Methyl (–CH₃) groups on the rings</th><td>2</td><td>2</td><td>1</td></tr>
+<tr><th>Made in</th><td>Liver (and most body cells)</td><td>Testes (small amounts in ovaries and adrenal glands)</td><td>Ovaries (small amounts in testes and fat tissue)</td></tr>
+<tr><th>Role</th><td>Part of animal cell membranes; raw material for steroid hormones, vitamin D and bile</td><td>Male sex hormone</td><td>Female sex hormone</td></tr>
+</tbody></table></div>
+<div class="cards3"><div><h3>Lipids without fatty acids</h3><p>Steroids look nothing like triglycerides or phospholipids, but they are still <b>lipids</b>: they are built almost entirely of carbon and hydrogen, so they are <b>non-polar and hydrophobic</b>, and they dissolve in non-polar solvents rather than water.</p></div><div><h3>Same core, different jobs</h3><p>The four rings are always the same. Swapping a few groups (–OH, =O, a C=C double bond, a methyl group or a hydrocarbon tail) gives molecules with completely different effects in the body.</p></div><div><h3>Made from cholesterol</h3><p>The body makes testosterone, estrogen and other steroid hormones from <b>cholesterol</b>. Because they are hydrophobic, these hormones pass straight through the lipid bilayer to receptors inside cells (see section 6).</p></div></div>
 </div></section>
 <script>
 {
@@ -810,6 +841,73 @@ $$('#blsub button').forEach(b=>b.addEventListener('click',()=>{$$('#blsub button
 new IntersectionObserver(es=>{bvis=es[0].isIntersecting}).observe($('#bl'));
 let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(bvis){if(!reduce)tm+=dt;if(bsub=='amp'){if(bPlay){bA=cl(bA+bPlay*dt/10);if(bA<=0||bA>=1)bPlay=0}drawAmp()}else{if(pPlay){pT=Math.min(10,pT+dt);if(pT>=10)pPlay=0}drawPass()}}requestAnimationFrame(loop)};
 drawAmp();drawPass();requestAnimationFrame(loop);
+}
+</script>
+<script>
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],f1=v=>Math.round(v*10)/10,cl=v=>Math.max(0,Math.min(1,v));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S3=Math.sqrt(3),R=Math.PI/180,v=(c,a,r=1)=>[c[0]+r*Math.cos(a*R),c[1]+r*Math.sin(a*R)];
+const CA=[0,0],CB=[S3,0],CC=[1.5*S3,-1.5],a5=.5/Math.tan(36*R),r5=.5/Math.sin(36*R),CD=[1.5*S3+S3/2+a5,-1.5];
+const G={1:v(CA,-90),2:v(CA,210),3:v(CA,150),4:v(CA,90),5:v(CA,30),10:v(CA,-30),6:v(CB,90),7:v(CB,30),8:v(CB,-30),9:v(CB,-90),11:v(CC,210),12:v(CC,-90),13:v(CC,-30),14:v(CC,30),17:v(CD,288,r5),16:v(CD,0,r5),15:v(CD,72,r5)};
+const ad=(p,d)=>[p[0]+d[0],p[1]+d[1]];
+G[20]=ad(G[17],[.5,-.866]);G[21]=ad(G[20],[-.5,-.866]);G[22]=ad(G[20],[.866,.5]);G[23]=ad(G[22],[.866,-.5]);G[24]=ad(G[23],[.866,.5]);G[25]=ad(G[24],[.866,-.5]);G[26]=ad(G[25],[.866,.5]);G[27]=ad(G[25],[0,-1]);
+const RINGS=[{k:'A',c:CA,at:[1,2,3,4,5,10],e:[[1,2],[2,3],[3,4],[4,5],[5,10],[10,1]]},{k:'B',c:CB,at:[5,6,7,8,9,10],e:[[5,6],[6,7],[7,8],[8,9],[9,10]]},{k:'C',c:CC,at:[8,9,11,12,13,14],e:[[8,14],[14,13],[13,12],[12,11],[11,9]]},{k:'D',c:CD,at:[13,17,16,15,14],e:[[13,17],[17,16],[16,15],[15,14]]}];
+const HEXF='light-dark(#e0f2fe,#0c2a3d)',PENF='light-dark(#fef3c7,#3a2a07)';
+const COL={oh:'var(--ox)',db:'var(--hc1)',me:'var(--hc3)',tail:'var(--hc2)'};
+const MOL={
+ gen:{n:'Generic steroid',f:'17 carbons in 4 fused rings',db:[],me:[],c3:null,c17:null,tail:false},
+ chol:{n:'Cholesterol',f:'C₂₇H₄₆O',db:[[5,6,CB]],me:[10,13],c3:'oh',c17:null,tail:true},
+ test:{n:'Testosterone',f:'C₁₉H₂₈O₂',db:[[4,5,CA]],me:[10,13],c3:'ket',c17:'oh',tail:false},
+ estr:{n:'Estrogen (estradiol)',f:'C₁₈H₂₄O₂',db:[[1,2,CA],[3,4,CA],[5,10,CA]],me:[13],c3:'oh',c17:'oh',tail:false}};
+let view='gen',hl=true,num=false,fade=1,build=4,bPlay=0,svis=false;
+function mol(type,ox,oy,L,o){const m=MOL[type],P=k=>[ox+G[k][0]*L,oy+G[k][1]*L],fs=L*.36,t=o.t,H=o.hl&&type!='gen';let g='',fg='',hg='';
+ const line=(a,b,c='var(--ink)',w=L*.05,op=1)=>`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" opacity="${op}"/>`;
+ const txt=(p,tx,c,f=fs,an='middle')=>`<text x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${an}" dominant-baseline="central" font-size="${f1(f)}" font-weight="700" fill="${c}">${tx}</text>`;
+ const glow=(p,r,c)=>H?`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="${c}" opacity="${f1(.2*t*100)/100}"/>`:'';
+ RINGS.forEach((rg,k)=>{const op=cl(o.build-k);if(op<=0)return;const pts=rg.at.map(P);
+  hg=`<polygon points="${pts.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="${rg.k=='D'?PENF:HEXF}" opacity="${op}"/>`+hg;
+  rg.e.forEach(([a,b])=>{g+=line(P(a),P(b),'var(--ink)',L*.055,op)});
+  if(o.rings){const c=[ox+rg.c[0]*L,oy+rg.c[1]*L];g+=`<g opacity="${op}">`+txt([c[0],c[1]-fs*.3],rg.k,'var(--mute)',fs*1.15)+(type=='gen'?txt([c[0],c[1]+fs*.75],rg.k=='D'?'5 C':'6 C','var(--mute)',fs*.62):'')+'</g>'}});
+ // double bonds
+ m.db.forEach(([a,b,c])=>{const p=P(a),q=P(b),cc=[ox+c[0]*L,oy+c[1]*L],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=cc[0]-mx,dy=cc[1]-my,d=Math.hypot(dx,dy),ux=dx/d*L*.17,uy=dy/d*L*.17,ex=(q[0]-p[0])*.17,ey=(q[1]-p[1])*.17;
+  hg+=glow([mx+ux,my+uy],L*.34,COL.db);fg+=line([p[0]+ux+ex,p[1]+uy+ey],[q[0]+ux-ex,q[1]+uy-ey],H?COL.db:'var(--ink)',L*.055,t)});
+ // methyl groups
+ m.me.forEach(k=>{const p=P(k),e=[p[0],p[1]-L*.78];hg+=glow([e[0],e[1]-fs*.45],L*.36,COL.me);fg+=line(p,e,H?COL.me:'var(--ink)',L*.055,t)+`<g opacity="${t}">${txt([e[0],e[1]-fs*.6],'CH₃',H?COL.me:'var(--ink)',fs*.82)}</g>`});
+ // carbon 3
+ if(m.c3){const p=P(3),d=[Math.cos(150*R),Math.sin(150*R)],e=[p[0]+d[0]*L*.62,p[1]+d[1]*L*.62],lp=[p[0]+d[0]*L*.98,p[1]+d[1]*L*.98];hg+=glow(lp,L*.42,COL.oh);
+  if(m.c3=='oh')fg+=line(p,e,H?COL.oh:'var(--ink)',L*.055,t)+`<g opacity="${t}">${txt([lp[0]-fs*.25,lp[1]],'HO','var(--ox)')}</g>`;
+  else{const n=[-d[1]*L*.07,d[0]*L*.07];fg+=line([p[0]+n[0],p[1]+n[1]],[e[0]+n[0],e[1]+n[1]],H?COL.oh:'var(--ink)',L*.05,t)+line([p[0]-n[0],p[1]-n[1]],[e[0]-n[0],e[1]-n[1]],H?COL.oh:'var(--ink)',L*.05,t)+`<g opacity="${t}">${txt(lp,'O','var(--ox)')}</g>`}}
+ // carbon 17
+ if(m.c17){const p=P(17),d=[Math.cos(288*R),Math.sin(288*R)],e=[p[0]+d[0]*L*.6,p[1]+d[1]*L*.6],lp=[p[0]+d[0]*L*.95,p[1]+d[1]*L*.95];hg+=glow([lp[0]+fs*.2,lp[1]],L*.42,COL.oh);fg+=line(p,e,H?COL.oh:'var(--ink)',L*.055,t)+`<g opacity="${t}">${txt([lp[0]+fs*.3,lp[1]],'OH','var(--ox)')}</g>`}
+ // hydrocarbon tail
+ if(m.tail){const ch=[[17,20],[20,21],[20,22],[22,23],[23,24],[24,25],[25,26],[25,27]];if(H)hg+=`<polyline points="${[17,20,22,23,24,25,26].map(k=>P(k).map(f1).join(',')).join(' ')}" fill="none" stroke="${COL.tail}" stroke-width="${f1(L*.55)}" stroke-linejoin="round" stroke-linecap="round" opacity="${f1(.18*t*100)/100}"/>`;
+  ch.forEach(([a,b])=>{fg+=line(P(a),P(b),H?COL.tail:'var(--ink)',L*.055,t)});
+  if(H&&o.lab)fg+=`<g opacity="${t}">${txt([P(24)[0],P(24)[1]+L*.75],'hydrocarbon tail',COL.tail,fs*.75)}</g>`}
+ // carbon numbers
+ let ng='';if(o.num){for(let k=1;k<=17;k++){const rs=RINGS.filter(r=>r.at.includes(k)),c=rs.reduce((a,r)=>[a[0]+r.c[0]/rs.length,a[1]+r.c[1]/rs.length],[0,0]),dx=G[k][0]-c[0],dy=G[k][1]-c[1],d=Math.hypot(dx,dy)||1,q=[ox+(G[k][0]+dx/d*.34)*L,oy+(G[k][1]+dy/d*.34)*L];if(cl(o.build-RINGS.findIndex(r=>r.at.includes(k)))>0)ng+=txt(q,k,'var(--mute)',fs*.62)}}
+ return hg+g+fg+ng}
+const INFO={
+ gen:`<div><h3>The steroid core</h3><p class="fm">17 carbon atoms, 4 fused rings</p><p>Every steroid shares this ring system. The rings are <b>fused</b>: neighbouring rings share two carbon atoms (one bond).</p></div><div><ul><li><i style="background:${HEXF};border:1.5px solid var(--ink)"></i><b>Rings A, B and C:</b> hexagons, each with 6 carbon atoms</li><li><i style="background:${PENF};border:1.5px solid var(--ink)"></i><b>Ring D:</b> a pentagon with 5 carbon atoms</li><li><i style="background:var(--mute)"></i>Different steroids add different groups to this core. Pick an example above to see them.</li></ul></div>`,
+ chol:`<div><h3>Cholesterol</h3><p class="fm">C₂₇H₄₆O</p><p>Found in <b>animal cell membranes</b>, where it sits between the phospholipids and controls how fluid the membrane is. Made mainly in the liver; it is the raw material for steroid hormones, vitamin D and bile.</p></div><div><ul><li><i style="background:${COL.oh}"></i><b>–OH at carbon 3:</b> the only polar part. It faces the water at the membrane surface</li><li><i style="background:${COL.db}"></i><b>One C=C double bond</b> in ring B</li><li><i style="background:${COL.tail}"></i><b>Hydrocarbon tail</b> (8 carbons) at carbon 17: very non-polar</li><li><i style="background:${COL.me}"></i><b>Two methyl groups</b> (–CH₃) on the rings</li></ul></div>`,
+ test:`<div><h3>Testosterone</h3><p class="fm">C₁₉H₂₈O₂</p><p>The main <b>male sex hormone</b>, made in the testes. It drives sperm production, muscle and bone growth, and male secondary sexual characteristics such as a deeper voice and facial hair.</p></div><div><ul><li><i style="background:${COL.oh}"></i><b>=O (ketone) at carbon 3</b> and <b>–OH at carbon 17</b></li><li><i style="background:${COL.db}"></i><b>One C=C double bond</b> in ring A</li><li><i style="background:${COL.me}"></i><b>Two methyl groups</b> (–CH₃) on the rings</li><li><i style="background:var(--mute)"></i>No hydrocarbon tail</li></ul></div>`,
+ estr:`<div><h3>Estrogen (estradiol)</h3><p class="fm">C₁₈H₂₄O₂</p><p>The main <b>female sex hormone</b>, made in the ovaries. It controls the menstrual cycle, female secondary sexual characteristics such as breast development, and helps keep bones strong.</p></div><div><ul><li><i style="background:${COL.oh}"></i><b>–OH at carbon 3</b> and <b>–OH at carbon 17</b></li><li><i style="background:${COL.db}"></i><b>Ring A is aromatic:</b> three alternating C=C double bonds</li><li><i style="background:${COL.me}"></i><b>Only one methyl group</b> (–CH₃)</li><li><i style="background:var(--mute)"></i>No hydrocarbon tail</li></ul></div>`,
+ cmp:`<div><h3>Same core, different groups</h3><p>All three share the four-ring core. The coloured groups are the only differences, yet they make a membrane component, a male hormone and a female hormone.</p></div><div><ul><li><i style="background:${COL.oh}"></i>–OH or =O groups (polar)</li><li><i style="background:${COL.db}"></i>C=C double bonds</li><li><i style="background:${COL.me}"></i>Methyl groups (–CH₃)</li><li><i style="background:${COL.tail}"></i>Hydrocarbon tail</li><li><i style="background:var(--mute)"></i>In the body, the enzyme <b>aromatase</b> turns testosterone into estradiol: it removes one methyl group and makes ring A aromatic.</li></ul></div>`};
+function draw(){let s='';
+ if(view=='cmp'){const L=24,sl=[['chol',65],['test',355],['estr',585]];sl.forEach(([k,ox],i)=>{s+=mol(k,ox,146,L,{t:fade,hl,num:false,build:4,rings:false,lab:false});const cx=[150,415,645][i];
+   s+=`<text x="${cx}" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="var(--hc7)">${MOL[k].n}</text><text x="${cx}" y="244" text-anchor="middle" font-size="13" fill="var(--mute)">${MOL[k].f}</text><text x="${cx}" y="270" text-anchor="middle" font-size="13">${['cell membranes','male sex hormone','female sex hormone'][i]}</text>`});
+   s+=`<line x1="300" y1="40" x2="300" y2="290" stroke="var(--line)"/><line x1="530" y1="40" x2="530" y2="290" stroke="var(--line)"/>`}
+ else{const L=view=='gen'?54:44,ox=view=='gen'?250:150,oy=view=='gen'?228:236;s+=mol(view,ox,oy,L,{t:fade,hl,num,build:view=='gen'?build:4,rings:true,lab:true});
+  s+=`<text x="20" y="32" font-size="18" font-weight="700" fill="var(--hc7)">${MOL[view].n}</text><text x="20" y="54" font-size="13.5" fill="var(--mute)">${MOL[view].f}</text>`;
+  if(view=='gen'&&build>=4)s+=`<text x="740" y="296" text-anchor="end" font-size="13" fill="var(--mute)">3 hexagons (6 C) + 1 pentagon (5 C)</text>`}
+ $('#stsvg').innerHTML=s;$('#stctl').style.display=view=='gen'?'':'none';$('#stbuild').textContent=bPlay?'Building…':'▶ Build the rings'}
+function setInfo(){$('#stinfo').innerHTML=INFO[view]}
+$$('#stview button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;$$('#stview button').forEach(x=>x.setAttribute('aria-pressed',x==b));fade=reduce?1:0;setInfo();draw()}));
+$('#sthl').addEventListener('change',e=>{hl=e.target.checked;draw()});$('#stnum').addEventListener('change',e=>{num=e.target.checked;draw()});
+$('#stbuild').addEventListener('click',()=>{if(reduce){build=4;draw();return}build=0;bPlay=1;draw()});
+new IntersectionObserver(es=>{svis=es[0].isIntersecting}).observe($('#st'));
+let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(svis){let ch=false;if(fade<1){fade=Math.min(1,fade+dt/.6);ch=true}if(bPlay){build=Math.min(4,build+dt/.7);if(build>=4)bPlay=0;ch=true}if(ch)draw()}requestAnimationFrame(loop)};
+setInfo();draw();requestAnimationFrame(loop);
 }
 </script>
 <script data-goatcounter="https://biologyvisualizer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
