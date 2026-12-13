@@ -1274,13 +1274,15 @@ function yAntigen(x,y,a,typ,k=1){const u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]
  else if(typ=='B'){const b1=P(13,6),b2=P(13,-6),c1=P(21,6),c2=P(21,-6);s+=`<path d="M${f1(b1[0])} ${f1(b1[1])}C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(b2[0])} ${f1(b2[1])}Z" fill="${AGF.B[0]}" stroke="${AGF.B[1]}" stroke-width="${f1(1.6*k)}"/>`}
  else s+=`<circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${f1(2.6*k)}" fill="var(--mute)"/>`;
  return s}
-const yAb=(x,y,a,c,k=1,typ)=>{const u=[Math.cos(a),Math.sin(a)],P=(d,o)=>[x+(u[0]*d-u[1]*o)*k,y+(u[1]*d+u[0]*o)*k],b=P(0,0),m=P(12,0),l=P(24,-10),r=P(24,10);
- typ=typ||(c=='var(--antiA)'?'A':c=='var(--antiB)'?'B':'');
- let g=`<path d="M${f1(b[0])} ${f1(b[1])}L${f1(m[0])} ${f1(m[1])}M${f1(l[0])} ${f1(l[1])}L${f1(m[0])} ${f1(m[1])}L${f1(r[0])} ${f1(r[1])}" stroke="${c}" stroke-width="${f1(3.4*k)}" stroke-linecap="round" fill="none"/>`;
- if(typ){[l,r].forEach(t=>{const dx=t[0]-m[0],dy=t[1]-m[1],L=Math.hypot(dx,dy),d=[dx/L,dy/L],pp=[-d[1],d[0]],Q=(f,o)=>[t[0]+(d[0]*f+pp[0]*o)*k,t[1]+(d[1]*f+pp[1]*o)*k],L1=Q(9,7),L2=Q(9,-7);
-  if(typ=='A'){const vx=Q(-2,0);g+=`<path d="M${f1(L1[0])} ${f1(L1[1])}L${f1(vx[0])} ${f1(vx[1])}L${f1(L2[0])} ${f1(L2[1])}" stroke="${c}" stroke-width="${f1(3*k)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`}
-  else{const c1=Q(-1,7),c2=Q(-1,-7);g+=`<path d="M${f1(L1[0])} ${f1(L1[1])}C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(L2[0])} ${f1(L2[1])}" stroke="${c}" stroke-width="${f1(3*k)}" stroke-linecap="round" fill="none"/>`}})}
+const nrm=v=>{const L=Math.hypot(v[0],v[1])||1;return[v[0]/L,v[1]/L]},lp2=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
+const abPose=(P,c,typ,k=1)=>{const {B,J,T}=P;let g=`<path d="M${f1(B[0])} ${f1(B[1])}L${f1(J[0])} ${f1(J[1])}${T.map(([V])=>`M${f1(J[0])} ${f1(J[1])}L${f1(V[0])} ${f1(V[1])}`).join('')}" stroke="${c}" stroke-width="${f1(3.4*k)}" stroke-linecap="round" fill="none"/>`;
+ if(typ)T.forEach(([V,d])=>{const p=[-d[1],d[0]],Q=(f,o)=>f1(V[0]+(d[0]*f+p[0]*o)*k)+' '+f1(V[1]+(d[1]*f+p[1]*o)*k);
+  g+=typ=='B'?`<path d="M${Q(11,7)}C${Q(1,7)} ${Q(1,-7)} ${Q(11,-7)}" stroke="${c}" stroke-width="${f1(3*k)}" stroke-linecap="round" fill="none"/>`
+   :`<path d="M${Q(11,7)}L${Q(0,0)}L${Q(11,-7)}" stroke="${c}" stroke-width="${f1(3*k)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`});
  return g};
+const freePose=(x,y,a,k=1)=>{const u=[Math.cos(a),Math.sin(a)],P=(d,o)=>[x+(u[0]*d-u[1]*o)*k,y+(u[1]*d+u[0]*o)*k],m=P(12,0),T=[P(24,-10),P(24,10)].map(t=>{const d=nrm([t[0]-m[0],t[1]-m[1]]);return[[t[0]-d[0]*2*k,t[1]-d[1]*2*k],d]});return{B:P(0,0),J:m,T}};
+const lerpPose=(P,Q,t)=>({B:lp2(P.B,Q.B,t),J:lp2(P.J,Q.J,t),T:P.T.map((a,i)=>[lp2(a[0],Q.T[i][0],t),nrm(lp2(a[1],Q.T[i][1],t))])});
+const yAb=(x,y,a,c,k=1,typ)=>abPose(freePose(x,y,a,k),c,typ||(c=='var(--antiA)'?'A':c=='var(--antiB)'?'B':''),k);
 function yWhat(){const t=yT;let s='';
  s+=`<rect x="0" y="0" width="760" height="222" fill="var(--water)" opacity=".55"/><rect x="0" y="300" width="760" height="80" fill="var(--acell)" opacity=".7"/>`;
  for(let x=10;x<760;x+=20){if(Math.abs(x-380)<46||Math.abs(x-150)<34)continue;if(x==590)s+=`<rect x="576" y="222" width="28" height="18" rx="9" fill="var(--lip)" stroke="var(--hc7)" stroke-width="2"/>`;s+=`<line x1="${x-3}" y1="238" x2="${x-3}" y2="258" stroke="var(--mute)" stroke-width="1.5"/><line x1="${x+3}" y1="238" x2="${x+3}" y2="258" stroke="var(--mute)" stroke-width="1.5"/><line x1="${x-3}" y1="266" x2="${x-3}" y2="286" stroke="var(--mute)" stroke-width="1.5"/><line x1="${x+3}" y1="266" x2="${x+3}" y2="286" stroke="var(--mute)" stroke-width="1.5"/>`+yCi(x,231,7.5,'var(--lip)')+yCi(x,293,7.5,'var(--lip)')}
@@ -1298,17 +1300,25 @@ function yWhat(){const t=yT;let s='';
   s+=L(460,290,460,326,'Phospholipid bilayer (cell membrane)','start');s+=`<text x="12" y="20" font-size="14" font-weight="700" fill="var(--w)">Outside the cell</text><text x="12" y="368" font-size="14" font-weight="700">Inside the cell (cytoplasm)</text><text x="150" y="342" text-anchor="middle" font-size="12" fill="var(--mute)">glycoprotein</text><text x="380" y="352" text-anchor="middle" font-size="12" fill="var(--mute)">glycoprotein</text>`}
  return[s,'Glycoproteins are proteins in the cell membrane with <b>carbohydrate chains</b> attached. The chains are made of sugar units joined by glycosidic bonds and always face <b>outside</b> the cell, where other cells can “read” them.']}
 const ABO={A:{ag:['A'],ab:['B']},B:{ag:['B'],ab:['A']},AB:{ag:['A','B'],ab:[]},O:{ag:['O'],ab:['A','B']}};
-const yCells=[[130,130],[250,100],[380,140],[200,250],[330,270],[460,230]],yClump=[[262,170],[318,170],[234,218],[290,218],[346,218],[290,266]];
-function yABO(){const t=yT,D=ABO[yDon],R=ABO[yRec],bad=D.ag.some(a=>R.ab.includes(a)),m=e(Math.min(1,yMix/3));let s='';
+const yCells=[[130,130],[250,100],[380,140],[200,250],[330,270],[460,230]],yClump=[[176,140],[294,140],[412,140],[235,242],[353,242],[471,242]],YBR=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,3],[1,4],[2,4],[2,5]];
+function yABO(){const t=yT,D=ABO[yDon],R=ABO[yRec],bad=D.ag.some(a=>R.ab.includes(a)),m1=e(Math.min(1,yMix/2)),m=e(Math.min(1,Math.max(0,(yMix-2)/2.5)));let s='';
  s+=`<rect x="14" y="30" width="560" height="336" rx="18" fill="var(--plasma)" stroke="var(--line)"/><text x="26" y="22" font-size="14" font-weight="700">Group ${yDon} red blood cells mixed with group ${yRec} plasma</text>`;
  const cp=yCells.map((c,i)=>{const fl=[c[0]+Math.sin(t*.8+i)*6,c[1]+Math.cos(t*.7+i*2)*5];return bad?[lerp(fl[0],yClump[i][0],m),lerp(fl[1],yClump[i][1],m)]:fl});
- const abs=[];R.ab.forEach(x=>{for(let j=0;j<7;j++)abs.push(x)});
- abs.forEach((x,j)=>{const col=x=='A'?'var(--antiA)':'var(--antiB)',fx=40+((j*97+t*25)%500),fy=50+((j*61)%300)+Math.sin(t+j)*6;let px=fx,py=fy,ang=t*.5+j;
-  if(bad&&D.ag.includes(x)){const pr=[[0,1],[1,2],[0,3],[3,4],[1,4],[2,4],[4,5],[3,5],[0,2],[1,3],[2,5],[0,4],[1,5],[3,1]][j%14],A=cp[pr[0]],B=cp[pr[1]],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;px=lerp(fx,mx,m);py=lerp(fy,my,m);ang=lerp(ang,Math.atan2(B[1]-A[1],B[0]-A[0])+Math.PI/2,m)}
-  abs[j]=[px,py,ang,col]});
- cp.forEach(([x,y],i)=>{s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="27" fill="var(--rbc)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${f1(x)}" cy="${f1(y)}" r="12" fill="#000" opacity=".12"/>`;
-  for(let k=0;k<8;k++){const a=k*Math.PI/4+i*.3,typ=D.ag.length==2?D.ag[k%2]:D.ag[0];s+=yAntigen(x+Math.cos(a)*27,y+Math.sin(a)*27,a,typ,.85)}});
- abs.forEach(([x,y,a,c])=>s+=yAb(x,y,a,c,.95));
+ const KA=.85,KB=.95,RC=27,AG=cp.map((c,i)=>Array.from({length:8},(_,k)=>({a:k*Math.PI/4+i*.3,typ:D.ag.length==2?D.ag[k%2]:D.ag[0],used:0})));
+ const binders=bad?R.ab.filter(x=>D.ag.includes(x)):[],bonds=[];
+ if(bad)YBR.forEach(([i,j],n)=>{const T=binders[n%binders.length],ang=Math.atan2(yClump[j][1]-yClump[i][1],yClump[j][0]-yClump[i][0]);
+  const pick=(ci,a)=>{let best=0,bd=9;AG[ci].forEach((g,k)=>{if(g.used)return;const d=Math.abs(Math.atan2(Math.sin(g.a-a),Math.cos(g.a-a)));if(d<bd){bd=d;best=k}});const g=AG[ci][best];g.used=1;g.a+=Math.atan2(Math.sin(a-g.a),Math.cos(a-g.a))*m1;g.typ=T;return best};
+  bonds.push({i,j,ki:pick(i,ang),kj:pick(j,ang+Math.PI),T})});
+ cp.forEach(([x,y],i)=>{s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${RC}" fill="var(--rbc)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${f1(x)}" cy="${f1(y)}" r="12" fill="#000" opacity=".12"/>`;
+  AG[i].forEach(g=>{s+=yAntigen(x+Math.cos(g.a)*RC,y+Math.sin(g.a)*RC,g.a,g.typ,KA)})});
+ const apex=(ci,k,T)=>{const g=AG[ci][k],u=[Math.cos(g.a),Math.sin(g.a)],r=RC+(T=='A'?24:19)*KA+(T=='A'?1:3.5)*KB;return[[cp[ci][0]+u[0]*r,cp[ci][1]+u[1]*r],[-u[0],-u[1]]]};
+ const used={A:0,B:0},bridge=(A,Bq)=>{const mid=lp2(A[0],Bq[0],.5),pp=[A[1][1],-A[1][0]],J=[mid[0]+pp[0]*14,mid[1]+pp[1]*14];return{B:[J[0]+pp[0]*14,J[1]+pp[1]*14],J,T:[A,Bq]}};
+ R.ab.forEach(x=>{for(let j=0;j<9;j++){const col=x=='A'?'var(--antiA)':'var(--antiB)',fx=40+((j*97+(x=='B'?45:0)+t*18)%500),fy=50+((j*61+(x=='B'?30:0))%300)+Math.sin(t*.6+j)*6;
+  const bi=bonds.filter(b=>b.T==x)[used[x]];
+  if(bi&&j==used[x]){used[x]++;const A=apex(bi.i,bi.ki,x),u=[-A[1][0],-A[1][1]],S=bridge(A,[[A[0][0]+u[0]*21,A[0][1]+u[1]*21],u]),P=lerpPose(S,bridge(A,apex(bi.j,bi.kj,x)),m);
+   const sx=(1-m1)*(fx-S.J[0]),sy=(1-m1)*(fy-S.J[1]),sh=q=>[q[0]+sx,q[1]+sy];
+   s+=abPose({B:sh(P.B),J:sh(P.J),T:P.T.map(([q,d])=>[sh(q),d])},col,x,KB)}
+  else s+=abPose(freePose(fx,fy,j*1.3+(x=='B'?.7:0),KB),col,x,KB)}});
  if(bad&&m>.6)s+=`<text x="294" y="340" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ox)" opacity="${f1((m-.6)/.4)}">✕ Agglutination: the cells clump together</text>`;
  if(!bad&&yMix>1.5)s+=`<text x="294" y="340" text-anchor="middle" font-size="18" font-weight="700" fill="var(--st)">✓ Compatible: no clumping</text>`;
  const bx=592;s+=`<text x="${bx}" y="46" font-size="13.5" font-weight="700">Key</text>`;
@@ -1320,27 +1330,30 @@ function yABO(){const t=yT,D=ABO[yDon],R=ABO[yRec],bad=D.ag.some(a=>R.ab.include
 const ySelfC=[[120,120],[110,270],[300,300],[470,300],[470,110]];
 function ySelf(){const T=14,ph=(yT%T),tr=yFor=='tr';let s='';
  s+=`<rect x="14" y="14" width="732" height="352" rx="18" fill="var(--water)" opacity=".5"/>`;
- const selfMark=(x,y,a)=>{const u=[Math.cos(a),Math.sin(a)],p1=[x+u[0]*9,y+u[1]*9],p2=[x+u[0]*18,y+u[1]*18];return `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(p2[0])}" y2="${f1(p2[1])}" stroke="var(--ink)" stroke-width="1.2"/>`+ySq(p1[0],p1[1],3.4,SY.glc)+yCi(p2[0],p2[1],4,SY.gal)};
- const nonMark=(x,y,a)=>{const u=[Math.cos(a),Math.sin(a)],p1=[x+u[0]*9,y+u[1]*9],p2=[x+u[0]*18,y+u[1]*18];return `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(p2[0])}" y2="${f1(p2[1])}" stroke="var(--ink)" stroke-width="1.2"/>`+yTr(p1[0],p1[1],4,SY.fuc)+yDi(p2[0],p2[1],4.6,SY.grn)};
+ const selfMark=(x,y,a)=>{const u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]],P=(d,o=0)=>f1(x+u[0]*d+v[0]*o)+','+f1(y+u[1]*d+v[1]*o);return `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x+u[0]*10)}" y2="${f1(y+u[1]*10)}" stroke="var(--ink)" stroke-width="1.4"/><polygon points="${P(10,5.5)} ${P(21,5.5)} ${P(21,-5.5)} ${P(10,-5.5)}" fill="light-dark(#99f6e4,#115e59)" stroke="light-dark(#0d9488,#2dd4bf)" stroke-width="1.5"/>`};
+ const nonMark=(x,y,a)=>{const u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]],P=(d,o=0)=>f1(x+u[0]*d+v[0]*o)+','+f1(y+u[1]*d+v[1]*o);return `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x+u[0]*10)}" y2="${f1(y+u[1]*10)}" stroke="var(--ink)" stroke-width="1.4"/><polygon points="${P(10)} ${P(16.5,6)} ${P(23)} ${P(16.5,-6)}" fill="light-dark(#fecaca,#7f1d1d)" stroke="var(--ox)" stroke-width="1.5" stroke-linejoin="round"/>`};
+ const KAB=.8,boundAb=(x,y,a,pj,j)=>{const u=[Math.cos(a),Math.sin(a)],pp=[-u[1],u[0]],V=[x+u[0]*24,y+u[1]*24],J=[V[0]+u[0]*14+pp[0]*7,V[1]+u[1]*14+pp[1]*7],d2=nrm([u[0]*.5+pp[0],u[1]*.5+pp[1]]),V2=[J[0]+d2[0]*15,J[1]+d2[1]*15],P={B:[J[0]+u[0]*13,J[1]+u[1]*13],J,T:[[V,[-u[0],-u[1]]],[V2,d2]]};
+  const far=40*(1-e(pj)),sh=q=>[q[0]+u[0]*far,q[1]+u[1]*far];return abPose({B:sh(P.B),J:sh(P.J),T:P.T.map(([q,d])=>[sh(q),d])},'var(--hc7)','A',KAB)};
+ const atk=ph>=9.6;
  ySelfC.forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="40" fill="var(--acell)" stroke="var(--ink)" stroke-width="1.8"/><circle cx="${x+6}" cy="${y-4}" r="12" fill="var(--nuc)"/>`;for(let k=0;k<10;k++){const a=k*Math.PI/5;s+=selfMark(x+Math.cos(a)*40,y+Math.sin(a)*40,a)}});
  const F=[640,205],kill=e((ph-10.2)/1.6),fop=1-kill*.85;
- if(tr){s+=`<g opacity="${f1(fop)}"><circle cx="${F[0]}" cy="${F[1]}" r="40" fill="var(--acell)" stroke="var(--ink)" stroke-width="1.8"/><circle cx="${F[0]+6}" cy="${F[1]-4}" r="12" fill="var(--nuc)"/>`;for(let k=0;k<10;k++){const a=k*Math.PI/5;s+=nonMark(F[0]+Math.cos(a)*40,F[1]+Math.sin(a)*40,a)}s+='</g>';s+=`<text x="${F[0]}" y="${F[1]+76}" text-anchor="middle" font-size="12.5" fill="var(--mute)">transplanted cell</text>`}
- else{s+=`<g opacity="${f1(fop)}" transform="rotate(-20 ${F[0]} ${F[1]})"><rect x="${F[0]-46}" y="${F[1]-20}" width="92" height="40" rx="20" fill="var(--chl)" opacity=".85" stroke="var(--ink)" stroke-width="1.8"/>`;for(let k=0;k<8;k++){const xx=F[0]-36+k*10.3;s+=nonMark(xx,F[1]-20,-Math.PI/2)+nonMark(xx,F[1]+20,Math.PI/2)}s+='</g>';s+=`<text x="${F[0]}" y="${F[1]+76}" text-anchor="middle" font-size="12.5" fill="var(--mute)">bacterium</text>`}
+ if(tr){s+=`<g opacity="${f1(fop)}"><circle cx="${F[0]}" cy="${F[1]}" r="40" fill="var(--acell)" stroke="var(--ink)" stroke-width="1.8"/><circle cx="${F[0]+6}" cy="${F[1]-4}" r="12" fill="var(--nuc)"/>`;for(let k=0;k<10;k++){const a=k*Math.PI/5;s+=nonMark(F[0]+Math.cos(a)*40,F[1]+Math.sin(a)*40,a)}if(atk)for(let k=0;k<10;k++){const a=k*Math.PI/5,pj=Math.min(1,(ph-9.6)*1.6-k*.1);if(pj>0)s+=boundAb(F[0]+Math.cos(a)*40,F[1]+Math.sin(a)*40,a,pj,k)}s+='</g>';s+=`<text x="${F[0]}" y="${F[1]+76}" text-anchor="middle" font-size="12.5" fill="var(--mute)">transplanted cell</text>`}
+ else{s+=`<g opacity="${f1(fop)}" transform="rotate(-20 ${F[0]} ${F[1]})"><rect x="${F[0]-46}" y="${F[1]-20}" width="92" height="40" rx="20" fill="var(--chl)" opacity=".85" stroke="var(--ink)" stroke-width="1.8"/>`;for(let k=0;k<5;k++){const xx=F[0]-32+k*16;s+=nonMark(xx,F[1]-20,-Math.PI/2)+nonMark(xx,F[1]+20,Math.PI/2)}if(atk)for(let k=0;k<10;k++){const xx=F[0]-32+(k%5)*16,top=k<5,pj=Math.min(1,(ph-9.6)*1.6-k*.1);if(pj>0)s+=boundAb(xx,F[1]+(top?-20:20),top?-Math.PI/2:Math.PI/2,pj,k)}s+='</g>';s+=`<text x="${F[0]}" y="${F[1]+76}" text-anchor="middle" font-size="12.5" fill="var(--mute)">bacterium</text>`}
  const stops=[[300,195],[180,150],[300,195],[200,250],[390,250],[400,170],[560,205]],seg=[0,1.6,2.6,4.2,5.2,6.8,7.8];
  const path=[[300,195],[178,140],[178,140],[180,240],[180,240],[410,200],[410,200],[575,205],[575,205]];const tt=[0,1.5,2.7,4.1,5.3,6.9,8.2,9.6,14];
  let k=0;while(k<tt.length-2&&ph>tt[k+1])k++;const u=e((ph-tt[k])/(tt[k+1]-tt[k])),L=[lerp(path[k][0],path[k+1][0],u),lerp(path[k][1],path[k+1][1],u)];
  s+=`<circle cx="${f1(L[0])}" cy="${f1(L[1])}" r="36" fill="var(--wbc)" stroke="var(--hc7)" stroke-width="2.5"/><path d="M${f1(L[0]-14)} ${f1(L[1]-6)}q8-12 18-2q10 10 2 18q-10 8-20-4z" fill="var(--hc7)" opacity=".55"/>`;
- for(let j=0;j<8;j++){const a=j*Math.PI/4+.2;s+=yAb(L[0]+Math.cos(a)*36,L[1]+Math.sin(a)*36,a,'var(--hc7)',.6)}
+ for(let j=0;j<8;j++){const a=j*Math.PI/4+.2;s+=yAb(L[0]+Math.cos(a)*36,L[1]+Math.sin(a)*36,a,'var(--hc7)',.6,'A')}
  s+=`<text x="${f1(L[0])}" y="${f1(L[1]+54)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--hc7)">white blood cell</text>`;
  const tag=(x,y,txt,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="700" fill="${c}" paint-order="stroke" stroke="var(--stagebg)" stroke-width="5">${txt}</text>`;
  let cap='A white blood cell patrols the tissue, checking the glycoproteins on every cell it meets.';
- if(ph>1.5&&ph<2.7){s+=tag(120,58,'✓ Self: leave alone','var(--st)');cap='It recognises the glycoproteins on this body cell as <b>self</b>, so it leaves the cell alone.'}
+ if(ph>1.5&&ph<2.7){s+=tag(120,58,'✓ Self: leave alone','var(--st)');cap='Its receptors don’t fit the square <b>self</b> markers on this body cell, so it recognises the cell as self and leaves it alone.'}
  if(ph>4.1&&ph<5.3){s+=tag(110,345,'✓ Self','var(--st)');cap='Another body cell with the same <b>self</b> glycoproteins: no response.'}
  if(ph>6.9&&ph<8.2){s+=tag(380,345,'✓ Self','var(--st)');cap='Self again: all of your own cells carry the same markers.'}
- if(ph>=9.6){s+=tag(F[0],118,tr?'✕ Non-self: rejected!':'✕ Non-self: attack!','var(--ox)');const n=Math.floor(Math.min(1,(ph-9.6)/1)*10);for(let j=0;j<n;j++){const a=j*Math.PI/5+.3,r=58+Math.sin(yT*3+j)*3;s+=yAb(F[0]+Math.cos(a)*r,F[1]+Math.sin(a)*r,a+Math.PI,'var(--hc7)',.8)}
-  cap=tr?'The transplanted cell has <b>different glycoproteins</b> (non-self), so the immune system attacks it. This is why transplanted organs can be <b>rejected</b> unless tissues are closely matched.':'The bacterium’s surface glycoproteins don’t match: it is <b>non-self</b>. Antibodies bind to its antigens and the white blood cells destroy it.'}
+ if(ph>=9.6){s+=tag(F[0],118,tr?'✕ Non-self: rejected!':'✕ Non-self: attack!','var(--ox)');
+  cap=tr?'The transplanted cell has <b>different glycoproteins</b> (non-self). Antibodies lock onto these antigens because their shapes match, and the immune system attacks the cell. This is why transplanted organs can be <b>rejected</b> unless tissues are closely matched.':'The bacterium’s diamond-shaped antigens are <b>non-self</b>. Antibodies have binding sites that fit them exactly, so they lock onto the antigens, marking the bacterium for white blood cells to destroy.'}
  else if(ph>8.2)cap='Something with <b>different</b> surface glycoproteins…';
- s+=`<g transform="translate(26 30)">${selfMark(0,10,-Math.PI/2)}<text x="12" y="0" dominant-baseline="central" font-size="12.5">= self glycoprotein</text>${nonMark(160,10,-Math.PI/2)}<text x="172" y="0" dominant-baseline="central" font-size="12.5">= non-self glycoprotein</text>${yAb(340,14,-Math.PI/2,'var(--hc7)',.7)}<text x="352" y="0" dominant-baseline="central" font-size="12.5">= receptor / antibody</text></g>`;
+ s+=`<g transform="translate(26 30)">${selfMark(0,10,-Math.PI/2)}<text x="14" y="0" dominant-baseline="central" font-size="12.5">= self marker</text>${nonMark(140,10,-Math.PI/2)}<text x="154" y="0" dominant-baseline="central" font-size="12.5">= non-self antigen</text>${yAb(300,16,-Math.PI/2,'var(--hc7)',.7,'A')}<text x="322" y="0" dominant-baseline="central" font-size="12.5">= antibody / receptor (fits the diamond)</text></g>`;
  return[s,cap]}
 const YC={what:[['Protein + carbohydrate','A glycoprotein is a protein with one or more short carbohydrate chains (a few sugar units) attached by glycosidic bonds. A glycolipid is a lipid with a carbohydrate chain.'],['Facing outward','The carbohydrate chains always point out of the cell, into the surrounding fluid, where other cells and molecules can bind to them.'],['Cell ID tags','Each type of cell has its own pattern of chains. They let cells recognise each other, stick together to form tissues, and act as receptors and antigens.']],
  abo:[['Antigens on red blood cells','Your blood group depends on the carbohydrate chains (antigens) on your red blood cells. Here the A antigen is drawn as a triangle and the B antigen as a rounded semicircle. Group O has neither; AB has both.'],['Antibodies in plasma','Your plasma contains antibodies against the antigens you do not have: group A has anti-B, group B has anti-A, group O has both, group AB has neither. Each antibody’s binding sites have a shape that fits only its own antigen, like a lock and key.'],['Transfusions','If donor cells carry an antigen that the recipient has antibodies against, the cells clump (agglutinate) and block blood vessels. Group O is the universal donor; group AB is the universal recipient.']],
