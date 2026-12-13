@@ -1261,7 +1261,7 @@ new IntersectionObserver(es=>{gVis=es[0].isIntersecting},{rootMargin:'100px'}).o
 gSetTab('sol');
 
 /* ---------- glycoproteins ---------- */
-let yTab='what',yT=0,yLab=true,yDon='A',yRec='B',yMix=0,yFor='bact',yPlay=true,yVis=false;
+let yTab='what',yT=0,yLab=true,yDon='A',yRec='B',yMix=0,yInj=false,yFor='bact',yPlay=true,yVis=false;
 const ySq=(x,y,r,c)=>`<rect x="${f1(x-r)}" y="${f1(y-r)}" width="${f1(2*r)}" height="${f1(2*r)}" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`;
 const yCi=(x,y,r,c)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`;
 const yTr=(x,y,r,c)=>`<polygon points="${f1(x)},${f1(y-r)} ${f1(x+r)},${f1(y+r*.8)} ${f1(x-r)},${f1(y+r*.8)}" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`;
@@ -1301,16 +1301,18 @@ function yWhat(){const t=yT;let s='';
  return[s,'Glycoproteins are proteins in the cell membrane with <b>carbohydrate chains</b> attached. The chains are made of sugar units joined by glycosidic bonds and always face <b>outside</b> the cell, where other cells can “read” them.']}
 const ABO={A:{ag:['A'],ab:['B']},B:{ag:['B'],ab:['A']},AB:{ag:['A','B'],ab:[]},O:{ag:['O'],ab:['A','B']}};
 const yCells=[[130,130],[250,100],[380,140],[200,250],[330,270],[460,230]],yClump=[[176,140],[294,140],[412,140],[235,242],[353,242],[471,242]],YBR=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,3],[1,4],[2,4],[2,5]];
-function yABO(){const t=yT,D=ABO[yDon],R=ABO[yRec],bad=D.ag.some(a=>R.ab.includes(a)),m1=e(Math.min(1,yMix/2)),m=e(Math.min(1,Math.max(0,(yMix-2)/2.5)));let s='';
- s+=`<rect x="14" y="30" width="560" height="336" rx="18" fill="var(--plasma)" stroke="var(--line)"/><text x="26" y="22" font-size="14" font-weight="700">Group ${yDon} red blood cells mixed with group ${yRec} plasma</text>`;
- const cp=yCells.map((c,i)=>{const fl=[c[0]+Math.sin(t*.8+i)*6,c[1]+Math.cos(t*.7+i*2)*5];return bad?[lerp(fl[0],yClump[i][0],m),lerp(fl[1],yClump[i][1],m)]:fl});
+function yABO(){const t=yT,D=ABO[yDon],R=ABO[yRec],bad=D.ag.some(a=>R.ab.includes(a)),NE=[40,200],ent=i=>yInj?e(Math.min(1,Math.max(0,(yMix-i*.3)/1.5))):1,mx=yInj?Math.max(0,yMix-3.5):yMix,m1=e(Math.min(1,mx/2)),m=e(Math.min(1,Math.max(0,(mx-2)/2.5)));let s='';
+ s+=`<rect x="14" y="30" width="560" height="336" rx="18" fill="var(--plasma)" stroke="var(--line)"/><text x="26" y="22" font-size="14" font-weight="700">${yInj?`Group ${yDon} donor blood injected into group ${yRec} plasma`:`Group ${yDon} red blood cells mixed with group ${yRec} plasma`}</text>`;
+ const cp=yCells.map((c,i)=>{let fl=[c[0]+Math.sin(t*.8+i)*6,c[1]+Math.cos(t*.7+i*2)*5];fl=lp2(NE,fl,ent(i));return bad?[lerp(fl[0],yClump[i][0],m),lerp(fl[1],yClump[i][1],m)]:fl});
  const KA=.85,KB=.95,RC=27,AG=cp.map((c,i)=>Array.from({length:8},(_,k)=>({a:k*Math.PI/4+i*.3,typ:D.ag.length==2?D.ag[k%2]:D.ag[0],used:0})));
  const binders=bad?R.ab.filter(x=>D.ag.includes(x)):[],bonds=[];
  if(bad)YBR.forEach(([i,j],n)=>{const T=binders[n%binders.length],ang=Math.atan2(yClump[j][1]-yClump[i][1],yClump[j][0]-yClump[i][0]);
   const pick=(ci,a)=>{let best=0,bd=9;AG[ci].forEach((g,k)=>{if(g.used)return;const d=Math.abs(Math.atan2(Math.sin(g.a-a),Math.cos(g.a-a)));if(d<bd){bd=d;best=k}});const g=AG[ci][best];g.used=1;g.a+=Math.atan2(Math.sin(a-g.a),Math.cos(a-g.a))*m1;g.typ=T;return best};
   bonds.push({i,j,ki:pick(i,ang),kj:pick(j,ang+Math.PI),T})});
- cp.forEach(([x,y],i)=>{s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${RC}" fill="var(--rbc)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${f1(x)}" cy="${f1(y)}" r="12" fill="#000" opacity=".12"/>`;
-  AG[i].forEach(g=>{s+=yAntigen(x+Math.cos(g.a)*RC,y+Math.sin(g.a)*RC,g.a,g.typ,KA)})});
+ cp.forEach(([x,y],i)=>{const op=Math.min(1,ent(i)*4);if(op<=0)return;s+=`<g opacity="${f1(op)}"><circle cx="${f1(x)}" cy="${f1(y)}" r="${RC}" fill="var(--rbc)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${f1(x)}" cy="${f1(y)}" r="12" fill="#000" opacity=".12"/>`;
+  AG[i].forEach(g=>{s+=yAntigen(x+Math.cos(g.a)*RC,y+Math.sin(g.a)*RC,g.a,g.typ,KA)});s+='</g>'});
+ if(yInj&&yMix<5){const so=f1(Math.min(1,(5-yMix)/1));const pl=Math.min(1,yMix/2.2);s+=`<g opacity="${so}"><rect x="${f1(3+pl*26)}" y="186" width="${f1(29-pl*26)}" height="28" fill="var(--rbc)" opacity=".75"/><rect x="2" y="182" width="31" height="36" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${f1(3+pl*26)}" y1="184" x2="${f1(3+pl*26)}" y2="216" stroke="var(--ink)" stroke-width="3"/><line x1="32" y1="200" x2="${NE[0]}" y2="${NE[1]}" stroke="var(--mute)" stroke-width="2.5"/><text x="8" y="236" font-size="12.5" font-weight="700" fill="var(--ox)">donor blood</text><text x="8" y="251" font-size="12.5" font-weight="700" fill="var(--ox)">injected →</text></g>`;
+  if(yMix>2&&yMix<3.5)s+=`<text x="294" y="340" text-anchor="middle" font-size="15" font-weight="700" fill="var(--mute)">Watch the recipient’s antibodies…</text>`}
  const apex=(ci,k,T)=>{const g=AG[ci][k],u=[Math.cos(g.a),Math.sin(g.a)],r=RC+(T=='A'?24:19)*KA+(T=='A'?1:3.5)*KB;return[[cp[ci][0]+u[0]*r,cp[ci][1]+u[1]*r],[-u[0],-u[1]]]};
  const used={A:0,B:0},bridge=(A,Bq)=>{const mid=lp2(A[0],Bq[0],.5),pp=[A[1][1],-A[1][0]],J=[mid[0]+pp[0]*14,mid[1]+pp[1]*14];return{B:[J[0]+pp[0]*14,J[1]+pp[1]*14],J,T:[A,Bq]}};
  R.ab.forEach(x=>{for(let j=0;j<9;j++){const col=x=='A'?'var(--antiA)':'var(--antiB)',fx=40+((j*97+(x=='B'?45:0)+t*18)%500),fy=50+((j*61+(x=='B'?30:0))%300)+Math.sin(t*.6+j)*6;
@@ -1319,8 +1321,8 @@ function yABO(){const t=yT,D=ABO[yDon],R=ABO[yRec],bad=D.ag.some(a=>R.ab.include
    const sx=(1-m1)*(fx-S.J[0]),sy=(1-m1)*(fy-S.J[1]),sh=q=>[q[0]+sx,q[1]+sy];
    s+=abPose({B:sh(P.B),J:sh(P.J),T:P.T.map(([q,d])=>[sh(q),d])},col,x,KB)}
   else s+=abPose(freePose(fx,fy,j*1.3+(x=='B'?.7:0),KB),col,x,KB)}});
- if(bad&&m>.6)s+=`<text x="294" y="340" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ox)" opacity="${f1((m-.6)/.4)}">✕ Agglutination: the cells clump together</text>`;
- if(!bad&&yMix>1.5)s+=`<text x="294" y="340" text-anchor="middle" font-size="18" font-weight="700" fill="var(--st)">✓ Compatible: no clumping</text>`;
+ if(bad&&m>.6&&(!yInj||mx>0))s+=`<text x="294" y="340" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ox)" opacity="${f1((m-.6)/.4)}">✕ Agglutination: the cells clump together</text>`;
+ if(!bad&&mx>1.5)s+=`<text x="294" y="340" text-anchor="middle" font-size="18" font-weight="700" fill="var(--st)">✓ Compatible: no clumping</text>`;
  const bx=592;s+=`<text x="${bx}" y="46" font-size="13.5" font-weight="700">Key</text>`;
  [['A antigen (triangle)','A'],['B antigen (rounded)','B'],['Group O: no A or B','O']].forEach(([l,ty],i)=>{s+=yAntigen(bx+8,100+i*40,-Math.PI/2,ty,1.25)+`<text x="${bx+30}" y="${84+i*40}" font-size="12.5" dominant-baseline="central">${l}</text>`});
  s+=yAb(bx+10,232,-Math.PI/2,'var(--antiA)',.9)+`<text x="${bx+42}" y="216" font-size="12.5" dominant-baseline="central">anti-A antibody</text>`+yAb(bx+10,282,-Math.PI/2,'var(--antiB)',.9)+`<text x="${bx+42}" y="266" font-size="12.5" dominant-baseline="central">anti-B antibody</text>`;
@@ -1361,9 +1363,9 @@ const YC={what:[['Protein + carbohydrate','A glycoprotein is a protein with one 
 function ySetTab(k){yTab=k;$$('#ytabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y==k));const bar=$('#ybar'),ctl=$('#yctl');
  if(k=='what'){bar.innerHTML='<label class="ck"><input type="checkbox" id="ylab" '+(yLab?'checked':'')+'>Show labels</label>';ctl.innerHTML='';$('#ylab').onchange=ev=>{yLab=ev.target.checked;yDraw()}}
  else if(k=='abo'){const seg=(id,lab,cur)=>`<span class="lbl2">${lab}</span><div class="seg" id="${id}" role="group" aria-label="${lab}">`+['A','B','AB','O'].map(g=>`<button data-b="${g}" aria-pressed="${g==cur}">${g}</button>`).join('')+'</div>';
-  bar.innerHTML=seg('ydon','Donor red blood cells',yDon)+seg('yrec','Recipient’s blood group',yRec);ctl.innerHTML='<button class="go" id="ymix">Mix again</button><span class="rl" id="ycomp"></span>';
-  const wire=(id,set)=>$$('#'+id+' button').forEach(b=>b.onclick=()=>{set(b.dataset.b);$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x==b));yMix=0;yDraw()});
-  wire('ydon',v=>yDon=v);wire('yrec',v=>yRec=v);$('#ymix').onclick=()=>{yMix=0}}
+  bar.innerHTML=seg('ydon','Donor red blood cells',yDon)+seg('yrec','Recipient’s blood group',yRec);ctl.innerHTML='<button class="go" id="ymix">Mix again</button><button class="go" id="yinj">Inject donor blood</button><span class="rl" id="ycomp"></span>';
+  const wire=(id,set)=>$$('#'+id+' button').forEach(b=>b.onclick=()=>{set(b.dataset.b);$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x==b));yMix=0;yInj=false;yDraw()});
+  wire('ydon',v=>yDon=v);wire('yrec',v=>yRec=v);$('#ymix').onclick=()=>{yMix=0;yInj=false};$('#yinj').onclick=()=>{yMix=0;yInj=true}}
  else{bar.innerHTML='<span class="lbl2">Foreign cell</span><div class="seg" id="yfor" role="group" aria-label="Foreign cell"><button data-f="bact">Bacterium</button><button data-f="tr">Transplanted cell</button></div>';ctl.innerHTML='<button id="ypp">'+(yPlay?'Pause':'Play')+'</button><button id="yrst">Restart</button>';
   $$('#yfor button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f==yFor);b.onclick=()=>{yFor=b.dataset.f;$$('#yfor button').forEach(x=>x.setAttribute('aria-pressed',x==b));yT=0;yDraw()}});
   $('#ypp').onclick=()=>{yPlay=!yPlay;$('#ypp').textContent=yPlay?'Pause':'Play'};$('#yrst').onclick=()=>{yT=0;yDraw()}}
