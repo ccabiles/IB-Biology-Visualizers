@@ -90,7 +90,7 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 <section class="band" id="ph"><div class="wrap">
 <h2>Polarity &amp; hydrogen bonds</h2>
 <p class="lede">In a water molecule, oxygen pulls the shared electrons towards itself, so the oxygen end is slightly negative (<b>δ−</b>) and the hydrogen ends are slightly positive (<b>δ+</b>). Water is <b>polar</b>. Opposite charges on neighbouring molecules attract, forming <b>hydrogen bonds</b>.</p>
-<div class="pick"><span class="lbl2">Molecule view</span><div class="seg" id="wview" role="group" aria-label="Molecule view"><button data-v="2" aria-pressed="true">Flat diagram</button><button data-v="3" aria-pressed="false">3D: drag to spin</button></div></div><div class="pick" style="margin-top:8px"><label class="ck"><input type="checkbox" id="wq" checked>Show partial charges (δ+ / δ−)</label><label class="ck"><input type="checkbox" id="we" checked>Show shared electrons</label><label class="ck"><input type="checkbox" id="wn" checked>Show the 4 hydrogen-bond sites</label><label class="ck"><input type="checkbox" id="whb" checked>Show hydrogen bonds</label></div>
+<div class="pick"><span class="lbl2">Molecule view</span><div class="seg" id="wview" role="group" aria-label="Molecule view"><button data-v="2" aria-pressed="true">Flat diagram</button><button data-v="3" aria-pressed="false">3D: drag to spin</button></div></div><div class="pick" style="margin-top:8px"><label class="ck"><input type="checkbox" id="wq">Show partial charges (δ+ / δ−)</label><label class="ck"><input type="checkbox" id="we">Show shared electrons</label><label class="ck"><input type="checkbox" id="wn">Show the 4 hydrogen-bond sites</label><label class="ck"><input type="checkbox" id="whb">Show hydrogen bonds</label></div>
 <div class="stage">
 <div style="position:relative"><svg id="wsvg" viewBox="0 0 760 430" role="img" aria-label="One water molecule with its partial charges, beside many water molecules forming hydrogen bonds"></svg><svg id="w3d" viewBox="0 0 276 430" hidden role="img" aria-label="3D water molecule. Drag to spin it." tabindex="0" style="position:absolute;left:0;top:0;width:36.32%;height:100%;touch-action:none;cursor:grab"></svg></div>
 <div class="ctl"><span class="rl">Temperature</span><input type="range" id="wt" min="-20" max="120" value="25" aria-label="Temperature in degrees Celsius"><span class="rl" id="wtl" style="min-width:4.5em">25 °C</span>
@@ -159,7 +159,7 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const f1=v=>Math.round(v*10)/10,DEG=Math.PI/180,HA=52*DEG,HL=15;
-let T=25,showQ=true,showE=true,showHB=true,showN=true,vis=false,tm=0;
+let T=25,showQ=false,showE=false,showHB=false,showN=false,vis=false,tm=0;
 // box
 const BX=290,BY=40,BW=452,BH=370,N=56;
 const M=[];let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
