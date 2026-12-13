@@ -466,6 +466,22 @@ const FOODIMG={
  poly:(cx,cy)=>{const sw=Math.sin(fT*3)*4;return `<path d="M${cx-52} ${cy-14}q22 -20 50 0q-22 18 -50 0z" fill="light-dark(#7dd3fc,#0369a1)" stroke="#075985" stroke-width="1.5"/><path d="M${cx-2} ${cy-14}l14 ${-10+sw/2}v${20-sw}z" fill="light-dark(#7dd3fc,#0369a1)" stroke="#075985" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${cx-42}" cy="${cy-16}" r="2.2" fill="#0c4a6e"/><path d="M${cx-32} ${cy-22}q4 8 0 16" fill="none" stroke="#075985" stroke-width="1.2"/>`
   +[[cx-30,cy+18,-20],[cx+4,cy+22,15],[cx+30,cy+8,-35]].map(([x,y,a])=>`<g transform="rotate(${a} ${x} ${y})"><rect x="${x-17}" y="${y-8}" width="34" height="16" rx="8" fill="#fbbf24" fill-opacity=".85" stroke="#b45309" stroke-width="1.5"/><ellipse cx="${x-6}" cy="${y-3}" rx="7" ry="2.2" fill="#fff" opacity=".7"/></g>`).join('')
   +`<text x="${cx+30}" y="${cy-20}" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">omega-3</text>`}};
+const FB={},fLast={t:0};
+function fBodies(k,W,H,bw,bh){const r=.4*Math.hypot(bw,bh);
+ if(!FB[k]){const n=k=='mono'?5:4,sp=k=='mono'?38:52,R=rng(k=='mono'?11:23),A=[];
+  for(let i=0;i<n;i++){let x,y,t=0;do{x=r+R()*(W-2*r);y=r+R()*(H-2*r);t++}while(t<200&&A.some(b=>Math.hypot(b.x-x,b.y-y)<2*r+2));
+   const th=R()*6.28;A.push({x,y,vx:Math.cos(th)*sp,vy:Math.sin(th)*sp,a:R()*360,w:(R()-.5)*70})}
+  FB[k]={A,r,sp}}
+ const S=FB[k],A=S.A,dt=Math.max(0,Math.min(.05,fT-(S.t??fT)));S.t=fT;
+ for(let st=0;st<2;st++){const h=dt/2;
+  A.forEach(b=>{b.x+=b.vx*h;b.y+=b.vy*h;b.a+=b.w*h;
+   if(b.x<r){b.x=r;b.vx=Math.abs(b.vx)}if(b.x>W-r){b.x=W-r;b.vx=-Math.abs(b.vx)}
+   if(b.y<r){b.y=r;b.vy=Math.abs(b.vy)}if(b.y>H-r){b.y=H-r;b.vy=-Math.abs(b.vy)}});
+  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],c=A[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1;
+   if(d<2*r){const nx=dx/d,ny=dy/d,o=(2*r-d)/2;a.x-=nx*o;a.y-=ny*o;c.x+=nx*o;c.y+=ny*o;
+    const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx;a.vy+=rv*ny;c.vx-=rv*nx;c.vy-=rv*ny;const t=a.w;a.w=c.w;c.w=t}}}}
+ A.forEach(b=>{const v=Math.hypot(b.vx,b.vy)||1,f=1+(S.sp/v-1)*.02;b.vx*=f;b.vy*=f});
+ return A}
 function drawF(){let s='';const RH=168;
  FA.forEach((d,r)=>{const y0=12+r*RH,on=ffoc=='all'||ffoc==d.k,pts=FAP[r];
   let g='';if(ffoc==d.k)g+=`<rect x="6" y="${y0}" width="888" height="${RH-10}" rx="12" fill="var(--hc3)" opacity=".1"/>`;
@@ -482,13 +498,12 @@ function drawF(){let s='';const RH=168;
   // packing panel
   const px=516,py=y0+14,pw=228,ph=112;g+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10" fill="var(--bg)" stroke="var(--line)"/>`;
   g+=`<defs><clipPath id="fpc${r}"><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10"/></clipPath></defs><g clip-path="url(#fpc${r})">`;
-  const kk=d.dbs.length?.22:.27,xs=pts.map(q=>q[0]*kk),ys2=pts.map(q=>q[1]*kk),bx0=Math.min(...xs),bw=Math.max(...xs)-bx0,by0=Math.min(...ys2)-3,bh=Math.max(...ys2)+3-by0;
-  const PH=ph-14,gap=d.dbs.length?(d.dbs.length==1?8:20):0,amp=d.dbs.length?gap*.35:.7,dy=d.dbs.length?bh+gap:11;
-  const cols=d.dbs.length?Math.max(1,Math.floor((pw-8+gap)/(bw+gap))):1,rows=d.dbs.length?Math.max(1,Math.floor((PH-6+gap)/dy)):8;
-  const gw=cols*bw+(cols-1)*gap,gh=d.dbs.length?rows*bh+(rows-1)*gap:7*11+bh;
-  for(let rr=0;rr<rows;rr++)for(let cc=0;cc<cols;cc++){const n=rr*cols+cc,jx=Math.sin(fT*2.2+n*1.7)*amp,jy=Math.cos(fT*2.6+n*1.3)*amp*.8;
-   const X=px+(pw-gw)/2+cc*(bw+gap)-bx0+jx,Y=py+(PH-gh)/2+rr*dy-by0+jy;g+=faChain(d,pts,X,Y,kk,fDB,1.6)}
-  if(d.dbs.length)g+=`<text x="${px+pw/2}" y="${py+ph-5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--w)">${d.dbs.length==1?'gaps between molecules':'bigger gaps: very fluid'}</text>`;
+  const kk=d.dbs.length?.17:.27,xs=pts.map(q=>q[0]*kk),ys2=pts.map(q=>q[1]*kk),bx0=Math.min(...xs),bw=Math.max(...xs)-bx0,by0=Math.min(...ys2)-3,bh=Math.max(...ys2)+3-by0;
+  const PH=ph-14;
+  if(!d.dbs.length){const gh=7*11+bh;for(let n=0;n<8;n++){const jx=Math.sin(fT*2.2+n*1.7)*.7,jy=Math.cos(fT*2.6+n*1.3)*.5;g+=faChain(d,pts,px+(pw-bw)/2-bx0+jx,py+(PH-gh)/2+n*11-by0+jy,kk,fDB,1.6)}}
+  else{const B=fBodies(d.k,pw,PH,bw,bh),cx0=bx0+bw/2,cy0=by0+bh/2;
+   B.forEach(b=>{g+=`<g transform="translate(${f1(px+b.x)} ${f1(py+b.y)}) rotate(${f1(b.a)})">${faChain(d,pts,-cx0,-cy0,kk,fDB,1.6)}</g>`})}
+  if(d.dbs.length)g+=`<text x="${px+pw/2}" y="${py+ph-5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--w)">${d.dbs.length==1?'gaps: molecules move and bounce':'bigger gaps: move freely, very fluid'}</text>`;
   else g+=`<text x="${px+pw/2}" y="${py+ph-5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--mute)">packed tightly</text>`;
   g+=`</g><text x="${px+pw/2}" y="${py+ph+18}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${d.st=='Solid'?'var(--ink)':'var(--w)'}">${d.st} at room temp. <tspan font-weight="400" fill="var(--mute)">(m.p. ${d.mp} °C)</tspan></text>`;
   {const qx=756,qw=132;g+=`<rect x="${qx}" y="${py}" width="${qw}" height="${ph}" rx="10" fill="light-dark(#fffbeb,#1f1a10)" stroke="var(--line)"/>`+FOODIMG[d.k](qx+qw/2,py+ph/2+4)+`<text x="${qx+qw/2}" y="${py+ph+18}" text-anchor="middle" font-size="13.5" font-weight="700">${FOODN[d.k]}</text>`}
