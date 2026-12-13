@@ -1192,7 +1192,7 @@ function gSol(){const t=gT,N=30;let s='';
  const C=[560,192],R=152;
  s+=`<defs><clipPath id="gclip"><circle cx="${C[0]}" cy="${C[1]}" r="${R}"/></clipPath></defs><line x1="${f1(sample[0])}" y1="${f1(sample[1])}" x2="${C[0]-R+4}" y2="${C[1]}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="${f1(sample[0])}" cy="${f1(sample[1])}" r="11" fill="none" stroke="var(--mute)" stroke-width="1.5"/>`;
  s+=`<circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="var(--water)" stroke="var(--ink)" stroke-width="2.5"/><g clip-path="url(#gclip)">`;
- const bg=rng(7);for(let i=0;i<16;i++){const x=C[0]+(bg()-.5)*290,y=C[1]+(bg()-.5)*290;if(Math.hypot(x-C[0],y-C[1])<120)continue;s+=`<g opacity=".35">${gWater(x+Math.sin(t+i)*4,y+Math.cos(t*1.2+i)*4,bg()*6.28,.85)}</g>`}
+ const bg=rng(7);for(let i=0;i<16;i++){const x=C[0]+(bg()-.5)*290,y=C[1]+(bg()-.5)*290;const bo=Math.min(1,gDis*4)*.35;if(Math.hypot(x-C[0],y-C[1])<120||bo<=0)continue;s+=`<g opacity="${f1(bo)}">${gWater(x+Math.sin(t+i)*4,y+Math.cos(t*1.2+i)*4,bg()*6.28,.85)}</g>`}
  const V=hexPts(C[0],C[1],40);s+=`<polygon points="${V.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="var(--at)" stroke="var(--a)" stroke-width="3"/>`;
  s+=`<text x="${f1(V[1][0])}" y="${f1(V[1][1])}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--ox)" paint-order="stroke" stroke="var(--at)" stroke-width="5">O</text>`;
  const grp=[[2,30],[3,30],[4,30],[5,30],[0,52]];let hb='',wat='',lab='';
@@ -1201,8 +1201,8 @@ function gSol(){const t=gT,N=30;let s='';
   if(vi==0)lab+=`<text x="${f1(v[0]+Math.cos(a)*24-16)}" y="${f1(v[1]+Math.sin(a)*24)}" text-anchor="end" dominant-baseline="central" font-size="13">CH₂</text>`;
   lab+=`<text x="${f1(g[0])}" y="${f1(g[1])}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" paint-order="stroke" stroke="var(--water)" stroke-width="4">OH</text>`;
   if(gDel)lab+=`<text x="${f1(g[0]-10)}" y="${f1(g[1]-17)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ox)">δ−</text>`;
-  [[.62,1],[-.62,-1]].forEach(([off,typ],j)=>{const wa=a+off+Math.sin(t*1.6+gi*2+j)*.07,dd=46+Math.sin(t*2.1+gi+j*3)*2.5,w=[g[0]+Math.cos(wa)*dd,g[1]+Math.sin(wa)*dd],back=Math.atan2(g[1]-w[1],g[0]-w[0]);
-   const ori=typ>0?back:back+Math.PI;wat+=gWater(w[0],w[1],ori);
+  [[.62,1],[-.62,-1]].forEach(([off,typ],j)=>{const wp=e(Math.min(1,Math.max(0,(gDis-.02-(gi*2+j)*.045)/.22)));if(wp<=0)return;const wa=a+off+Math.sin(t*1.6+gi*2+j)*.07,dd=46+Math.sin(t*2.1+gi+j*3)*2.5,w1=[g[0]+Math.cos(wa)*dd,g[1]+Math.sin(wa)*dd],sa=Math.atan2(w1[1]-C[1],w1[0]-C[0])+(j?.5:-.5),w0=[C[0]+Math.cos(sa)*(R+24),C[1]+Math.sin(sa)*(R+24)],w=[lerp(w0[0],w1[0],wp)+Math.sin(t*2+gi)*6*(1-wp),lerp(w0[1],w1[1],wp)+Math.cos(t*1.7+j)*6*(1-wp)],back=Math.atan2(g[1]-w1[1],g[0]-w1[0]);
+   const ori=(typ>0?back:back+Math.PI)+(1-wp)*4;wat+=gWater(w[0],w[1],ori);if(wp<.92)return;
    const near=typ>0?[w[0]+Math.cos(back)*10,w[1]+Math.sin(back)*10]:[w[0]+Math.cos(back)*8,w[1]+Math.sin(back)*8];
    if(gHB)hb+=`<line x1="${f1(near[0])}" y1="${f1(near[1])}" x2="${f1(g[0]-Math.cos(back)*12)}" y2="${f1(g[1]-Math.sin(back)*12)}" stroke="var(--w)" stroke-width="2.2" stroke-dasharray="3 3"/>`;
    if(gDel&&typ>0)lab+=`<text x="${f1(w[0]+Math.cos(back)*20)}" y="${f1(w[1]+Math.sin(back)*20-8)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--w)">δ+</text>`})});
@@ -1210,7 +1210,7 @@ function gSol(){const t=gT,N=30;let s='';
  s+=`<text x="${C[0]}" y="22" text-anchor="middle" font-size="14" font-weight="700">Zoomed in: one glucose molecule</text>`;
  if(gHB)s+=`<g transform="translate(436 360)"><line x1="0" y1="0" x2="26" y2="0" stroke="var(--w)" stroke-width="2.2" stroke-dasharray="3 3"/><text x="32" y="0" dominant-baseline="central" font-size="13">= hydrogen bond to water</text></g>`;
  s+=`<g transform="translate(640 360)">${gWater(0,0,-Math.PI/2,.8)}<text x="14" y="0" dominant-baseline="central" font-size="13">= water</text></g>`;
- return [s,k==N?'Every glucose molecule has dissolved and spread evenly through the water. Each one is surrounded by water molecules hydrogen-bonded to its –OH groups.':gDis<.02?'A glucose crystal sits in water. Press Dissolve (or drag the slider) to watch it dissolve.':'Water molecules pull glucose molecules off the crystal one by one. The polar –OH groups form <b>hydrogen bonds</b> with water, so glucose is <b>soluble</b>.']}
+ return [s,k==N?'Every glucose molecule has dissolved and spread evenly through the water. Each one is surrounded by water molecules hydrogen-bonded to its –OH groups.':gDis<.02?'A glucose crystal sits in water. The zoomed view shows one glucose molecule on its own, with its polar –OH groups. Press <b>Dissolve</b> (or drag the slider) to watch water molecules move in and hydrogen-bond to it as the crystal dissolves.':'Water molecules pull glucose molecules off the crystal one by one. The polar –OH groups form <b>hydrogen bonds</b> with water, so glucose is <b>soluble</b>.']}
 function gTr(){const t=gT,st=gMode=='starch';let s='';
  s+=`<rect x="0" y="34" width="760" height="124" fill="var(--plasma)"/><line x1="0" y1="34" x2="760" y2="34" stroke="var(--rbc)" stroke-width="6"/><line x1="0" y1="158" x2="760" y2="158" stroke="var(--rbc)" stroke-width="6" stroke-dasharray="40 10"/>`;
  s+=`<text x="12" y="24" font-size="14" font-weight="700">${st?'If glucose were carried as starch…':'Blood capillary: glucose dissolved in plasma'}</text><text x="748" y="24" text-anchor="end" font-size="14" font-weight="700" fill="var(--rbc)">blood flow →</text>`;
