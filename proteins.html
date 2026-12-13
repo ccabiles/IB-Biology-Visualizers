@@ -288,20 +288,20 @@ const PX0=40,SP=170,PY=190,SUB='₀₁₂₃₄₅₆₇₈₉',PAA=['Gly','Ala'
 const RNi=i=>'R'+String(i+1).split('').map(d=>SUB[d]).join('');const PMAX=()=>(NA-1)*1000;
 const wat=(x,y,k=1)=>{const h=[-2.2,-.95].map(q=>[x+Math.cos(q)*10*k,y+Math.sin(q)*10*k]);return h.map(q=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--ink)" stroke-width="1.2"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(4*k)}" fill="#fff" stroke="var(--ink)" stroke-width="1"/>`).join('')+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(7*k)}" fill="#e0322f" stroke="var(--ink)" stroke-width="1"/>`};
 const glow=(x,y,w,h,o)=>o>0?`<rect x="${f1(x-w/2)}" y="${f1(y-h/2)}" width="${w}" height="${h}" rx="9" fill="#ffd43b" opacity="${f1(o*.85*100)/100}"/>`:'';
-function drawP(){let s='';const st=k=>Math.max(0,Math.min(1,pp/1000-k)),NB=NA-1;
+function drawP(){let s='';const z=Math.max(1,VB[2]/560),zc=Math.min(z,1.8),zr=Math.min(z,2.2),zb=Math.min(z,1.3);const st=k=>Math.max(0,Math.min(1,pp/1000-k)),NB=NA-1;
  const PH=Array.from({length:NB},(_,k)=>rxPh(st(k),pdir,pEn));const X=[PX0];for(let i=1;i<NA;i++)X.push(X[i-1]+SP+rxOff(PH[i-1].pos,150,40));
  const nb=PH.filter(q=>q.bond>.5).length,cur=Math.min(NB-1,Math.floor(pp/1000)),frac=pp/1000-Math.floor(pp/1000),mid=frac>1e-6&&pp<PMAX();
  const showUpTo=Math.min(NA-1,Math.floor(pp/1000-1e-9)+1); // last amino acid drawn (the one joining or waiting next)
  // tray under the chain
  const Lc=1+Array.from({length:NB},(_,k)=>e(st(k))).reduce((a,b)=>a+b,0);
- const TY=pFull&&!pSimple?Math.max(360,Math.max(...PAA.slice(0,NA).map(n=>rDraw(0,PY+36,AA.find(a=>a.ab==n).r,14)[1]))+62):360,WS=56,tcx=PX0+50+(Lc-1)*SP/2,slotX=k=>tcx+(k-(Lc-2)/2)*WS,tOp=Math.min(1,(Lc-1)*3),tw=Math.max(0,Lc-2)*WS+110,tsc=.55+.45*e(tOp),tx1=tcx+tw/2;
- if(tOp>.01)s+=`<g opacity="${f1(tOp*100)/100}" transform="translate(${f1(tcx)} ${TY}) scale(${f1(tsc*100)/100}) translate(${f1(-tcx)} ${-TY})"><rect x="${f1(tcx-tw/2)}" y="${TY-22}" width="${f1(tw)}" height="44" rx="10" fill="light-dark(#dcefff,#16314a)" stroke="var(--line)"/><text x="${f1(tcx)}" y="${TY-30}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amine)">Water removed</text></g>`;
+ const TY=pSimple?360+(z-1)*30:Math.max(360,(pFull?Math.max(...PAA.slice(0,NA).map(n=>rDraw(0,PY+36,AA.find(a=>a.ab==n).r,14)[1]))+14*zr:PY+34+36*zr)+44*z),WS=56*z,tcx=PX0+50+(Lc-1)*SP/2,slotX=k=>tcx+(k-(Lc-2)/2)*WS,tOp=Math.min(1,(Lc-1)*3),tw=Math.max(0,Lc-2)*WS+110*z,tsc=.55+.45*e(tOp),tx1=tcx+tw/2;
+ if(tOp>.01)s+=`<g opacity="${f1(tOp*100)/100}" transform="translate(${f1(tcx)} ${TY}) scale(${f1(tsc*100)/100}) translate(${f1(-tcx)} ${-TY})"><rect x="${f1(tcx-tw/2)}" y="${f1(TY-22*z)}" width="${f1(tw)}" height="${f1(44*z)}" rx="${f1(10*z)}" fill="light-dark(#dcefff,#16314a)" stroke="var(--line)"/><text x="${f1(tcx)}" y="${f1(TY-30*z)}" text-anchor="middle" font-size="${f1(13*z)}" font-weight="700" fill="var(--amine)">Water removed</text></g>`;
  for(let i=0;i<=showUpTo;i++){const x=X[i],wait=i>0&&st(i-1)<=0,op=wait?.4:1;let g='';
   const N=[x,PY],C=[x+50,PY],K=[x+100,PY];
   if(pSimple){g+=`<circle cx="${x+50}" cy="${PY}" r="44" fill="${ACOL[i]}" stroke="var(--ink)" stroke-width="2"/>`+at(x+50,PY-6,PAA[i],'#15181e',19)+at(x+50,PY+16,'amino acid '+(i+1),'#15181e',11,400)}else{
   g+=at(N[0],N[1],'N','var(--amine)')+ln(N[0]+10,PY,C[0]-10,PY)+at(C[0],C[1],'C')+ln(C[0]+10,PY,K[0]-10,PY)+at(K[0],K[1],'C');
   g+=ln(N[0],PY-11,N[0],PY-30)+at(N[0],PY-41,'H',undefined,16);
-  g+=ln(C[0],PY-11,C[0],PY-30)+at(C[0],PY-41,'H',undefined,16)+ln(C[0],PY+11,C[0],PY+32)+(pFull?(()=>{const A=AA.find(a=>a.ab==PAA[i]),[rg,by]=rDraw(C[0],PY+36,A.r,14,1.8);return `<g style="--ink:var(--rg)">${rg}</g>`+at(C[0],by+6,RNi(i)+' = '+PAA[i],'var(--mute)',12,400)})():at(C[0],PY+46,RNi(i),'var(--rg)',18)+at(C[0],PY+70,PAA[i],'var(--mute)',12,400));
+  g+=ln(C[0],PY-11,C[0],PY-30)+at(C[0],PY-41,'H',undefined,16)+ln(C[0],PY+11,C[0],PY+32)+(pFull?(()=>{const A=AA.find(a=>a.ab==PAA[i]),[rg,by]=rDraw(C[0],PY+36,A.r,14,1.8);return `<g style="--ink:var(--rg)">${rg}</g>`+at(C[0],by+7*zr,RNi(i)+' = '+PAA[i],'var(--mute)',12*zr,400)})():at(C[0],PY+34+12*zr,RNi(i),'var(--rg)',18*zr)+at(C[0],PY+34+30*zr,PAA[i],'var(--mute)',12*zr,400));
   g+=ln(K[0]-3,PY-11,K[0]-3,PY-30)+ln(K[0]+3,PY-11,K[0]+3,PY-30)+at(K[0],PY-41,'O','var(--carbx)');}
   const hlL=i?PH[i-1].hl:0;
   if(i==0||PH[i-1].grp)g+=glow(N[0]-30,PY,22,24,hlL)+ln(pSimple?x+6:N[0]-10,PY,N[0]-20,PY)+at(N[0]-30,PY,'H',undefined,16);
@@ -310,16 +310,16 @@ function drawP(){let s='';const st=k=>Math.max(0,Math.min(1,pp/1000-k)),NB=NA-1;
   s+=`<g opacity="${op}">${g}</g>`;
   if(wait)s+=`<text x="${x+50}" y="${PY-70}" text-anchor="middle" font-size="12" fill="var(--mute)">amino acid ${i+1} (next)${NA-1-i>0?` · ${NA-1-i} more after this`:''}</text>`}
  for(let k=0;k<NB;k++){const t=st(k),Q=PH[k],b=Q.bond,K0=X[k]+100;if(k>showUpTo-1)continue;
-  if(b>0){s+=`<line x1="${K0+(pSimple?-6:10)}" y1="${PY}" x2="${X[k+1]+(pSimple?6:-10)}" y2="${PY}" stroke="var(--pb)" stroke-width="${f1(2+3*b)}" opacity="${f1(b*100)/100}"/>`;if(b>.5)s+=`<text x="${f1((K0+X[k+1])/2)}" y="${PY+(pSimple?62:26)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--pb)">peptide bond</text>`}
-  if(Q.eA>=0)s+=enArrows(K0+38,PY,Q.eA,true);if(Q.eR>=0)s+=enArrows(K0+38,PY,Q.eR,false);
-  if(Q.wv>0){const M=[K0+38,PY],q=Q.wq,wx=lerp(M[0],slotX(k),q),wy=lerp(M[1],TY,q);s+=`<g transform="translate(${f1(wx)} ${f1(wy)}) scale(${f1(Q.wv*100)/100})">${wat(0,0,1.1)}</g>`;if(t>0&&t<1&&q<.98)s+=`<text x="${f1(wx+14)}" y="${f1(wy-14)}" font-size="12.5" font-weight="700" fill="var(--amine)">${pdir>=0?'− H₂O':'+ H₂O'}</text>`}
-  else if(tOp>.5&&k<=Lc-2+1e-6)s+=`<circle cx="${slotX(k)}" cy="${TY}" r="9" fill="none" stroke="var(--amine)" stroke-dasharray="3 3"/>`}
+  if(b>0){s+=`<line x1="${K0+(pSimple?-6:10)}" y1="${PY}" x2="${X[k+1]+(pSimple?6:-10)}" y2="${PY}" stroke="var(--pb)" stroke-width="${f1(2+3*b)}" opacity="${f1(b*100)/100}"/>`;if(b>.5)s+=`<text x="${f1((K0+X[k+1])/2)}" y="${f1(PY+(pSimple?56:18)+8*zb)}" text-anchor="middle" font-size="${f1(12.5*zb)}" font-weight="700" fill="var(--pb)">peptide bond</text>`}
+  if(Q.eA>=0)s+=enArrows(K0+38,PY,Q.eA,true,zc);if(Q.eR>=0)s+=enArrows(K0+38,PY,Q.eR,false,zc);
+  if(Q.wv>0){const M=[K0+38,PY],q=Q.wq,wx=lerp(M[0],slotX(k),q),wy=lerp(M[1],TY,q);s+=`<g transform="translate(${f1(wx)} ${f1(wy)}) scale(${f1(Q.wv*(1+(z-1)*q)*100)/100})">${wat(0,0,1.1)}</g>`;if(t>0&&t<1&&q<.98)s+=`<text x="${f1(wx+14)}" y="${f1(wy-14)}" font-size="${f1(12.5*zc)}" font-weight="700" fill="var(--amine)">${pdir>=0?'− H₂O':'+ H₂O'}</text>`}
+  else if(tOp>.5&&k<=Lc-2+1e-6)s+=`<circle cx="${slotX(k)}" cy="${TY}" r="${f1(9*z)}" fill="none" stroke="var(--amine)" stroke-dasharray="3 3"/>`}
  const right=PX0+(Lc-1)*SP+170;
- if(nb>0){s+=`<text x="${PX0-30}" y="${PY-78}" font-size="12.5" font-weight="700" fill="var(--amine)">N-terminus</text>`;s+=`<text x="${f1(X[nb]+150)}" y="${PY-78}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--carbx)">C-terminus</text>`}
+ if(nb>0){s+=`<text x="${PX0-30}" y="${PY-72}" font-size="${f1(12.5*z)}" font-weight="700" fill="var(--amine)">N-terminus</text>`;s+=`<text x="${f1(X[nb]+170)}" y="${PY-72}" text-anchor="end" font-size="${f1(12.5*z)}" font-weight="700" fill="var(--carbx)">C-terminus</text>`}
  const nm=nb==0?'amino acids':nb==1?'dipeptide':nb==2?'tripeptide':`polypeptide (${nb+1} amino acids)`;
- const sv=$('#psv'),cx0=PX0-48,cx1=right+26,cy0=96,cy1=TY+32;let w=cx1-cx0,h=cy1-cy0;if(w/h<760/360)w=h*760/360;else h=w*360/760;if(w<560){w=560;h=w*360/760}
+ const sv=$('#psv'),cx0=PX0-48,cx1=right+26,cy0=PY-72-14*z,cy1=TY+26*z;let w=cx1-cx0,h=cy1-cy0;if(w/h<760/360)w=h*760/360;else h=w*360/760;if(w<560){w=560;h=w*360/760}
  const tgt=[(cx0+cx1)/2-w/2,(cy0+cy1)/2-h/2,w],kk=pDraw||reduce||!VB.init?1:panim?.35:.15;VB.init=1;for(let n=0;n<3;n++)VB[n]=lerp(VB[n],tgt[n],kk);pDraw=false;
- pMove=Math.abs(VB[0]-tgt[0])+Math.abs(VB[1]-tgt[1])+Math.abs(VB[2]-tgt[2])>.6;
+ pMove=Math.abs(VB[0]-tgt[0])+Math.abs(VB[1]-tgt[1])+Math.abs(VB[2]-tgt[2])>.6||Math.abs(Math.max(1,VB[2]/560)-z)>.01;
  sv.setAttribute('viewBox',`${f1(VB[0])} ${f1(VB[1])} ${f1(VB[2])} ${f1(VB[2]*360/760)}`);
  const t1=`${nm}${nb?` + ${nb} H₂O`:''}`;if($('#ptitle').textContent!=t1)$('#ptitle').textContent=t1;
  $('#psv').innerHTML=s;$('#psl').max=PMAX();$('#psl').value=Math.round(pp);$('#prl').textContent=nb+(nb==1?' peptide bond':' peptide bonds');
