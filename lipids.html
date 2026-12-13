@@ -32,7 +32,8 @@ section+section{border-top:1px solid var(--line)}
 .facard.dim{opacity:.45}.facard dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facard dt{font-weight:700;color:var(--mute)}.facard dd{margin:0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{border:1.5px solid var(--hc3);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
 #ct h2,#ct .cards3 h3{color:var(--hc4)}#ct .tw4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}#ct .seg button[aria-pressed=true]{background:var(--hc4);border-color:var(--hc4);color:#fff}#ct button.go{background:var(--hc4);border-color:var(--hc4)}#ct input[type=range]{accent-color:var(--hc4)}#ksvg,#vsvg{display:block;width:100%;height:auto}#ct .ctab thead th{color:var(--hc4)}
 #es h2,#es .cards3 h3{color:var(--hc5)}#es .seg button[aria-pressed=true]{background:var(--hc5);border-color:var(--hc5);color:#fff}#es button.go{background:var(--hc5);border-color:var(--hc5)}#es input[type=range]{accent-color:var(--hc5)}#asvg,#qsvg,#bsvg{display:block;width:100%;height:auto}
-#tsvg,#csvg{display:block;width:100%;height:auto}.badge{display:inline-block;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
+#tsvg,#csvg{display:block;width:100%;height:auto}
+.tdbbar{background:light-dark(#fff7ed,#2a1a0a)}.tdbb{font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border-radius:9px;border:1.5px solid var(--hc2);background:var(--bg);color:var(--ink);cursor:pointer}.tdbb[aria-pressed=true]{background:var(--hc2);color:#fff}.tdbhint{font-size:13px;color:var(--mute)}#tsvg.adding{cursor:crosshair}.badge{display:inline-block;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
 .ctab{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.ctab th,.ctab td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}.ctab thead th{font-family:Lexend,system-ui,sans-serif;color:var(--hc2)}.ctab tbody th{color:var(--mute);white-space:nowrap}.tscroll{overflow-x:auto}
 .lede{color:var(--mute);max-width:70ch;margin:10px 0 0}
 label.ck{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
@@ -101,7 +102,7 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 <div class="pick"><div class="seg" id="tsub" role="group" aria-label="Sub-section"><button data-s="build" aria-pressed="true">Build a triglyceride</button><button data-s="cmp" aria-pressed="false">Triglyceride vs phospholipid</button></div></div>
 <div id="tbuild">
 <div class="stage">
-<div class="modebar"><span class="badge" id="tbadge" style="background:var(--hc2)">Condensation →</span><label class="ck" style="margin-left:auto"><input type="checkbox" id="ten" checked>Show energy</label><label class="ck"><input type="checkbox" id="tunsat">Middle fatty acid unsaturated (C=C kink)</label></div>
+<div class="modebar"><span class="badge" id="tbadge" style="background:var(--hc2)">Condensation →</span><label class="ck" style="margin-left:auto"><input type="checkbox" id="ten" checked>Show energy</label></div><div class="modebar tdbbar"><span class="lbl2">Double bonds</span><button id="tdbadd" class="tdbb" aria-pressed="false">＋ Add double bond</button><button id="tdbclr" class="tdbb">Remove double bonds</button><span class="tdbhint" id="tdbhint">Saturated: no C=C double bonds</span></div>
 <div class="anim"><svg id="tsvg" viewBox="0 0 760 440" role="img" aria-label="Glycerol and three fatty acids joining by condensation"></svg></div>
 <div class="ctl"><button class="go" id="tplay" style="background:var(--hc2);border-color:var(--hc2)">Play condensation</button><button id="thyd">Play hydrolysis</button><button id="tprev" aria-label="Previous step">◀ Step</button><button id="tnext" aria-label="Next step">Step ▶</button><input type="range" id="tsl" min="0" max="3000" value="0" aria-label="Reaction progress"><span class="rl" id="trl">0 of 3 ester bonds</span></div>
 <p class="cap" id="tcap"></p>
@@ -356,8 +357,8 @@ function enArrows(x,y,p,inward,K=.62){let g='';const o=Math.sin(Math.PI*Math.min
  const [lx,ly,an]=[x+94,y-30,'start'];const bx=an=='middle'?lx-62:lx;g+=`<path d="M${f1(bx+2)} ${f1(ly-14)}l-9 16h7l-4 14l11 -18h-7l4 -12z" fill="#f5b700" stroke="#a37800" stroke-width="1"/><text x="${f1(an=='middle'?lx+6:lx+12)}" text-anchor="${an}" y="${f1(ly)}" dominant-baseline="central" font-size="13.5" font-weight="800" fill="#c98f00">${inward?'Energy absorbed':'Energy released'}</text>`;
  return `<g opacity="${f1(Math.max(.25,o)*100)/100}">${g}</g>`}
 let tEn=true;
-const GX=120,RY=[135,235,335];let tp=0,tlast=0,tdir=1,tanim=0,tUns=false,tsub='build',tvis=false;
-const tz=(x0,y0,len,n,amp,kink)=>{let x=x0,y=y0,ang=0;const pts=[[x,y]],st=len/n;for(let i=1;i<=n;i++){if(kink&&i==5)ang=kink;x+=Math.cos(ang)*st;y+=Math.sin(ang)*st;const o=i==n?0:(i%2?amp:-amp);pts.push([x-Math.sin(ang)*o,y+Math.cos(ang)*o])}return pts};
+const GX=120,RY=[135,235,335];let tp=0,tlast=0,tdir=1,tanim=0,tDB=[[],[],[]],tAdd=false,tCh=[],tHov=null,tsub='build',tvis=false;
+const tz=(x0,y0,len,n,amp,kinks)=>{let x=x0,y=y0,ang=0,m=0;const pts=[[x,y]],st=len/n;for(let i=1;i<=n;i++){if(typeof kinks=='number'){if(kinks&&i==5)ang=kinks}else if(kinks&&kinks.includes(i)){ang=m%2?0:-.27;m++}x+=Math.cos(ang)*st;y+=Math.sin(ang)*st;const o=i==n?0:(i%2?amp:-amp);pts.push([x-Math.sin(ang)*o,y+Math.cos(ang)*o])}return pts};
 const pth=pts=>'M'+pts.map(q=>f1(q[0])+' '+f1(q[1])).join('L');
 const at=(x,y,t,c='var(--ink)',fs=17)=>`<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="${c}">${t}</text>`;
 const ln=(x1,y1,x2,y2,c='var(--ink)',w=2)=>`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}"/>`;
@@ -370,7 +371,7 @@ function drawT(){let s='';const done=[0,1,2].map(k=>tStage(k));
  s+=ln(GX,RY[0],GX,RY[0]-30)+at(GX,RY[0]-40,'H',undefined,15)+ln(GX,RY[2],GX,RY[2]+30)+at(GX,RY[2]+40,'H',undefined,15);
  const trayX=[390,440,490],trayY=410;
  s+=`<rect x="236" y="388" width="290" height="44" rx="10" fill="var(--water)" stroke="var(--line)"/><text x="248" y="410" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--w)">Water removed</text>`;
- RY.forEach((y,k)=>{const t=done[k],P0=rxPh(t,tdir,tEn),hl=P0.hl,b=P0.bond,off=rxOff(P0.pos,360,60),uns=k==1&&tUns;
+ RY.forEach((y,k)=>{const t=done[k],P0=rxPh(t,tdir,tEn),hl=P0.hl,b=P0.bond,off=rxOff(P0.pos,360,60),dbs=[...tDB[k]].sort((a,b)=>a-b);
   // glycerol C, H, O
   s+=`<circle cx="${GX}" cy="${y}" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`+at(GX,y,'C')+ln(GX-13,y,GX-34,y)+at(GX-44,y,'H',undefined,15);
   s+=ln(GX+13,y,GX+37,y)+at(GX+45,y,'O','var(--ox)');
@@ -380,8 +381,9 @@ function drawT(){let s='';const done=[0,1,2].map(k=>tStage(k));
   f+=`<circle cx="${f1(cx)}" cy="${y}" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>`+at(cx,y,'C');
   f+=ln(cx-4,y-13,cx-4,y-29)+ln(cx+4,y-13,cx+4,y-29)+at(cx,y-39,'O','var(--ox)');
   if(P0.grp){f+=glow(cx-43,y,44,26,hl)+ln(cx-13,y,cx-24,y)+at(cx-32,y,'O','var(--ox)')+ln(cx-41,y,cx-47,y)+at(cx-55,y,'H',undefined,15)}
-  const P=tz(cx+13,y,330,14,5,uns?.28:0);f+=`<path d="${pth(P)}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
-  if(uns){const q1=P[4],q2=P[5],dx=q2[0]-q1[0],dy=q2[1]-q1[1],L=Math.hypot(dx,dy),nx=-dy/L*5,ny=dx/L*5;f+=ln(q1[0]+nx+dx*.15,q1[1]+ny+dy*.15,q2[0]+nx-dx*.15,q2[1]+ny-dy*.15,'var(--ink)',2.2)+`<text x="${f1(q2[0])}" y="${f1(q2[1]+22)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--hc2)">C=C kink</text>`}
+  const P=tz(cx+13,y,330,14,5,dbs);tCh[k]=P;f+=`<path d="${pth(P)}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  if(tAdd&&tHov&&tHov[0]==k){const q1=P[tHov[1]-1],q2=P[tHov[1]];f+=`<line x1="${f1(q1[0])}" y1="${f1(q1[1])}" x2="${f1(q2[0])}" y2="${f1(q2[1])}" stroke="${tHov[2]?'var(--hc2)':'#dc2626'}" stroke-width="9" stroke-linecap="round" opacity=".35"/>`}
+  dbs.forEach(i=>{const q1=P[i-1],q2=P[i],dx=q2[0]-q1[0],dy=q2[1]-q1[1],L=Math.hypot(dx,dy),nx=-dy/L*5,ny=dx/L*5;f+=ln(q1[0]+nx+dx*.15,q1[1]+ny+dy*.15,q2[0]+nx-dx*.15,q2[1]+ny-dy*.15,'var(--ink)',2.2)+`<text x="${f1((q1[0]+q2[0])/2)}" y="${f1((q1[1]+q2[1])/2+20)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--hc2)">C=C</text>`});
   s+=`<g opacity="${op}">${f}</g>`;
   if(t<=0)s+=`<text x="${f1(cx+60)}" y="${y-22}" font-size="12.5" fill="var(--mute)">fatty acid ${k+1} (waiting)</text>`;
   if(t>0&&t<1&&k==Math.floor(tp/1000)){if(P0.grp&&P0.pos<=1.05)s+=`<text x="${GX+58}" y="${y-24}" text-anchor="middle" font-size="12" fill="var(--mute)">–OH of glycerol</text><text x="${f1(cx-60)}" y="${y+34}" font-size="12" fill="var(--mute)">–COOH (carboxyl group)</text>`}
@@ -392,7 +394,7 @@ function drawT(){let s='';const done=[0,1,2].map(k=>tStage(k));
   if(P0.wv>0){const M=[GX+88,y],sl=[trayX[k],trayY],q=P0.wq,wx=lerp(M[0],sl[0],q),wy=lerp(M[1],sl[1],q),sc=P0.wv;s+=`<g transform="translate(${f1(wx)} ${f1(wy)}) scale(${f1(sc*100)/100})">${water(0,0,-Math.PI/2,1.25)}</g>`;if(t>0&&t<1&&q<.98)s+=`<text x="${f1(wx+16)}" y="${f1(wy-12)}" font-size="12.5" font-weight="700" fill="var(--w)">${tdir>=0?'− H₂O':'+ H₂O'}</text>`}
   else s+=`<circle cx="${trayX[k]}" cy="${trayY}" r="9" fill="none" stroke="var(--w)" stroke-width="1.2" stroke-dasharray="3 3"/>`});
  s+=`<text x="${GX}" y="${RY[0]-62}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--hc2)">Glycerol</text>`;
- if(tp>=3000)s+=`<text x="540" y="${RY[0]-62}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--hc2)">3 fatty acid tails (hydrocarbon chains)</text><text x="640" y="410" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--hc2)">= a triglyceride</text>`;
+ if(tp>=3000)s+=`<text x="750" y="${RY[2]+42}" text-anchor="end" font-size="14" font-weight="700" fill="var(--hc2)">↑ 3 fatty acid tails (hydrocarbon chains)</text><text x="640" y="410" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="var(--hc2)">= a triglyceride</text>`;
  $('#tsvg').innerHTML=s;
  const n=done.filter(t=>rxPh(t,tdir,tEn).bond>.5).length;$('#tsl').value=Math.round(tp);$('#trl').textContent=`${n} of 3 ester bonds`;
  $('#tbadge').textContent=tdir>0?'Condensation →':'← Hydrolysis';$('#tbadge').style.background=tdir>0?'var(--hc2)':'var(--w)';
@@ -400,6 +402,8 @@ function drawT(){let s='';const done=[0,1,2].map(k=>tStage(k));
  if(tp<=0)c='Glycerol has three –OH groups. Each one can join to the –COOH group of a fatty acid. Press <b>Play condensation</b> or drag the slider.';
  else if(tp>=3000)c='All three fatty acids are joined by <b>ester bonds</b>: this is a <b>triglyceride</b>. Three condensation reactions removed <b>3 water molecules</b>. Drag back to see hydrolysis.';
  else{const st=rxPh(t,tdir,tEn).stage;c={approach:`Fatty acid ${k+1} moves up to glycerol’s carbon ${k+1}.`,absorb:`<b>Energy is absorbed</b> first: making a bond needs an energy input (in cells, from ATP).`,line:`The <b>–OH</b> of glycerol and the <b>–OH</b> of the fatty acid’s carboxyl group line up.`,water:`<b>Then water is removed:</b> they leave together as a water molecule (H₂O).`,bond:`An <b>ester bond</b> forms between glycerol and fatty acid ${k+1}.`,add:`<b>Hydrolysis:</b> first, <b>a water molecule is added</b> to ester bond ${k+1}.`,split:`The water splits into –H and –OH, and <b>ester bond ${k+1} breaks</b>.`,release:`<b>Then energy is released</b> as the bond is broken.`,leave:`Fatty acid ${k+1} moves away: glycerol has its –OH back and the fatty acid its –COOH.`,wait:'',done:''}[st]}
+ const nd=tDB.reduce((a,b)=>a+b.length,0);if(tAdd)c='<b>Add a double bond:</b> click a fatty acid chain where you want a C=C double bond. Each one puts a bend (kink) in the chain. Click the button again when you’re done.';else if(nd)c+=` <b>${nd} C=C double bond${nd>1?'s':''}</b> make${nd>1?'':'s'} this an <b>unsaturated</b> fat: each one bends its chain.`;
+ $('#tdbhint').textContent=tAdd?'Click a chain to add C=C':tDB.map((d,i)=>`FA ${i+1}: ${d.length?d.length+' C=C':'saturated'}`).join(' · ');
  if($('#tcap').dataset.c!=c){$('#tcap').dataset.c=c;$('#tcap').innerHTML=c}}
 $('#tsl').addEventListener('input',ev=>{const v=+ev.target.value;tdir=v>=tp?1:-1;tp=v;tanim=0;drawT()});
 $('#tplay').addEventListener('click',()=>{if(tp>=3000)tp=0;tdir=1;tanim=1;if(reduce){tp=3000;tanim=0;drawT()}});
@@ -407,7 +411,14 @@ $('#thyd').addEventListener('click',()=>{if(tp<=0)tp=3000;tdir=-1;tanim=-1;if(re
 $('#tnext').addEventListener('click',()=>{tanim=0;tdir=1;tp=Math.min(3000,Math.floor(tp/1000+1e-6)*1000+1000);drawT()});
 $('#tprev').addEventListener('click',()=>{tanim=0;tdir=-1;tp=Math.max(0,Math.ceil(tp/1000-1e-6)*1000-1000);drawT()});
 $('#ten').addEventListener('change',ev=>{tEn=ev.target.checked;drawT()});
-$('#tunsat').addEventListener('change',ev=>{tUns=ev.target.checked;drawT()});
+const tPt=ev=>{const sv=$('#tsvg'),pt=sv.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(sv.getScreenCTM().inverse())};
+const tFind=ev=>{const q=tPt(ev);let best=null,bd=16;tCh.forEach((P,k)=>{if(!P)return;for(let i=4;i<=11;i++){const a=P[i-1],b=P[i],vx=b[0]-a[0],vy=b[1]-a[1],t=Math.max(0,Math.min(1,((q.x-a[0])*vx+(q.y-a[1])*vy)/(vx*vx+vy*vy))),d=Math.hypot(q.x-a[0]-t*vx,q.y-a[1]-t*vy);if(d<bd){bd=d;best=[k,i]}}});
+ if(best){const L=tDB[best[0]];best[2]=!L.some(j=>Math.abs(j-best[1])<2)&&L.length<3}return best};
+$('#tsvg').addEventListener('pointermove',ev=>{if(!tAdd)return;const h=tFind(ev);if(JSON.stringify(h)!=JSON.stringify(tHov)){tHov=h;drawT()}});
+$('#tsvg').addEventListener('pointerleave',()=>{if(tHov){tHov=null;drawT()}});
+$('#tsvg').addEventListener('click',ev=>{if(!tAdd)return;const h=tFind(ev);if(h&&h[2]){tDB[h[0]].push(h[1]);tHov=null;drawT()}});
+$('#tdbadd').addEventListener('click',()=>{tAdd=!tAdd;tHov=null;$('#tdbadd').setAttribute('aria-pressed',tAdd);$('#tsvg').classList.toggle('adding',tAdd);drawT()});
+$('#tdbclr').addEventListener('click',()=>{tDB=[[],[],[]];tAdd=false;tHov=null;$('#tdbadd').setAttribute('aria-pressed','false');$('#tsvg').classList.remove('adding');drawT()});
 /* comparison */
 let cPol=true,cWat=true;
 function cmpMol(x,y,type,k=1,ang=0){// glycerol vertical at x,y; type 'tg'|'pl'
