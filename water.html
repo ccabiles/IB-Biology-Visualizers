@@ -304,7 +304,7 @@ let coT='st',coPlay=true,det=0,detOn=false,bub=false,coF=true,xyP=0;
 function drawCo(dt){let s='';
  if(coT=='st'){det=lerp(det,detOn?1:0,Math.min(1,dt*1.5));const sink=ez((det-.35)/.5);
   // beaker
-  s+=`<text x="190" y="28" text-anchor="middle" font-size="16" font-weight="700">A pond skater on the water surface</text>`;
+  s+=`<text x="135" y="40" text-anchor="middle" font-size="14.5" font-weight="700">1. A pond skater</text><g transform="translate(6 67) scale(.68)">`;
   s+=`<rect x="30" y="150" width="320" height="220" rx="10" fill="var(--water)" stroke="var(--line)"/>`;
   const sy=150,bx=190,by=sy-14+sink*120,legs=[-70,-44,-18,18,44,70];
   // surface with dimples
@@ -313,10 +313,25 @@ function drawCo(dt){let s='';
   legs.forEach((l,k)=>{const fx=bx+l*1.15,fy=sy+(5+det*9)*(1-sink)+sink*120;s+=`<path d="M${bx+l*.25} ${f1(by)}Q${bx+l*.8} ${f1(by-26)} ${f1(fx)} ${f1(fy)}" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`});
   s+=`<ellipse cx="${bx}" cy="${f1(by)}" rx="34" ry="8" fill="light-dark(#57534e,#a8a29e)"/><circle cx="${bx+36}" cy="${f1(by-2)}" r="6" fill="light-dark(#57534e,#a8a29e)"/>`;
   if(det>.02)for(let k=0;k<14;k++){const x=40+k*22,y=sy+3;s+=`<g opacity="${f1(det)}"><line x1="${x}" y1="${y}" x2="${x}" y2="${y-15}" stroke="#ca8a04" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="3.5" fill="#2563eb"/></g>`}
-  s+=`<text x="190" y="392" text-anchor="middle" font-size="13" font-weight="700" fill="${sink>.5?'var(--dneg)':'var(--sc)'}">${sink>.5?'Surface tension broken: it sinks':detOn?'Detergent weakens the surface…':'Surface tension supports it'}</text>`;
+  s+=`</g><text x="135" y="340" text-anchor="middle" font-size="12.5" font-weight="700" fill="${sink>.5?'var(--dneg)':'var(--sc)'}">${sink>.5?'Surface tension broken: it sinks':detOn?'Detergent weakens the surface…':'Surface tension supports it'}</text>`;
   // zoom
+
+  {const cx=378,ty=296,cw=120,spill=ez((det-.3)/.6),H=lerp(50,5,spill),x1=cx-cw/2,x2=cx+cw/2,top=ty-14;
+   s+=`<text x="${cx}" y="40" text-anchor="middle" font-size="14.5" font-weight="700">2. Water on a coin</text><text x="${cx}" y="56" text-anchor="middle" font-size="12" fill="var(--mute)">(side view)</text>`;
+   s+=`<rect x="262" y="${ty}" width="232" height="16" rx="3" fill="light-dark(#d6b48a,#6b4f2f)"/><text x="268" y="${ty+30}" font-size="11.5" fill="var(--mute)">table</text>`;
+   if(spill>.01){const w=60+55*spill;s+=`<path d="M${f1(cx-w)} ${ty}Q${f1(cx-w)} ${f1(ty-6*spill)} ${f1(cx-w+12)} ${f1(ty-6*spill)}H${f1(cx+w-12)}Q${f1(cx+w)} ${f1(ty-6*spill)} ${f1(cx+w)} ${ty}Z" fill="var(--water)" stroke="var(--hbond)" stroke-width="2" opacity=".95"/>`}
+   s+=`<rect x="${x1}" y="${top}" width="${cw}" height="14" rx="4" fill="light-dark(#eab308,#a16207)" stroke="light-dark(#a16207,#fde047)" stroke-width="1.5"/><text x="${cx}" y="${top+10.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="light-dark(#713f12,#fef3c7)">coin</text>`;
+   const ov=10*(1-spill),d=`M${x1+2} ${top}C${f1(x1-ov)} ${f1(top-H*.75)} ${f1(cx-cw*.32)} ${f1(top-H*1.3)} ${cx} ${f1(top-H*1.3)}C${f1(cx+cw*.32)} ${f1(top-H*1.3)} ${f1(x2+ov)} ${f1(top-H*.75)} ${x2-2} ${top}Z`;
+   s+=`<path d="${d}" fill="var(--water)" stroke="var(--hbond)" stroke-width="3"/>`;
+   if(spill>.01&&spill<.95)[x1-3,x2+3].forEach(x=>s+=`<path d="M${x} ${top+2}v${f1(14*spill)}" stroke="var(--hbond)" stroke-width="4" stroke-linecap="round" opacity="${f1(1-spill)}"/>`);
+   if(det>.02)for(let k=0;k<7;k++){const t=(k+1)/8,a=Math.PI*(1-t),px=cx+Math.cos(a)*cw*.48,py=top-Math.sin(a)*H*1.2;s+=`<g opacity="${f1(det)}"><line x1="${f1(px)}" y1="${f1(py)}" x2="${f1(px+Math.cos(a)*9)}" y2="${f1(py-Math.sin(a)*9-3)}" stroke="#ca8a04" stroke-width="2"/><circle cx="${f1(px)}" cy="${f1(py)}" r="2.6" fill="#2563eb"/></g>`}
+   if(coF&&spill<.2){const o=f1(1-spill*5);[[-1,.55],[0,1],[1,.55]].forEach(([u,v],k)=>{const px=cx+u*cw*.33,py=top-H*1.25*v+ (k==1?0:6);s+=`<g opacity="${o}">`+arrow(px+u*12,py-4,px-u*6,py+(k==1?14:6),'var(--sc)',2.5)+'</g>'});
+    s+=`<text x="${cx}" y="${f1(top-H*1.3-14)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--sc)" opacity="${o}">surface pulled inward</text>`}
+   s+=`<text x="${cx}" y="340" text-anchor="middle" font-size="12.5" font-weight="700" fill="${spill>.5?'var(--dneg)':'var(--sc)'}">${spill>.5?'Surface tension broken: it spills':detOn?'Detergent weakens the surface…':'Surface tension holds a dome'}</text>`;
+   if(spill<.5)s+=`<text x="${cx}" y="356" text-anchor="middle" font-size="11.5" fill="var(--mute)">water bulges above the rim</text>`;else s+=`<text x="${cx}" y="356" text-anchor="middle" font-size="11.5" fill="var(--mute)">water runs onto the table</text>`}
+  s+=`<text x="630" y="40" text-anchor="middle" font-size="14.5" font-weight="700">3. Zoomed in at the surface</text><g transform="translate(630 210) scale(.8) translate(-575 -200)">`;
   const zx=575,zy=200,R=150;s+=`<defs><clipPath id="cozc"><circle cx="${zx}" cy="${zy}" r="${R}"/></clipPath></defs><circle cx="${zx}" cy="${zy}" r="${R}" fill="light-dark(#f8fbff,#13202c)" stroke="var(--line)" stroke-width="2"/>`;
-  s+=`<text x="${zx}" y="30" text-anchor="middle" font-size="15" font-weight="700">Zoomed in at the surface</text><g clip-path="url(#cozc)">`;
+  s+=`<g clip-path="url(#cozc)">`;
   s+=`<rect x="${zx-R}" y="${zy-R}" width="${2*R}" height="88" fill="light-dark(#fff,#0f1720)"/><text x="${zx}" y="${zy-R+60}" text-anchor="middle" font-size="12.5" fill="var(--mute)">air</text>`;
   const pts=[];for(let r=0;r<4;r++)for(let c=0;c<6;c++){const odd=r==0&&(c==1||c==3),gone=odd?det:0;pts.push([zx-150+c*60+(r%2?30:0)+4*Math.sin(tm*2+r*3+c),zy-62+r*58+3*Math.cos(tm*2.3+c*2+r)-gone*8,r,odd,1-gone])}
   let intact=0,broken=[];
@@ -335,9 +350,10 @@ function drawCo(dt){let s='';
    s+=`<circle cx="${f1(sp[0])}" cy="${f1(sp[1])}" r="17" fill="none" stroke="var(--sc)" stroke-width="2.5"/><text x="${f1(sp[0])}" y="${f1(sp[1]-22)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sc)">A</text><circle cx="${f1(ip[0])}" cy="${f1(ip[1])}" r="17" fill="none" stroke="var(--sc)" stroke-width="2.5"/><text x="${f1(ip[0]+22)}" y="${f1(ip[1]-14)}" font-size="13" font-weight="700" fill="var(--sc)">B</text>`}
   s+='</g>';
   if(det>.85){const o=f1((det-.85)/.15),hy=zy-62-(1-ez(det))*120;s+=`<g opacity="${o}"><line x1="${zx-150}" y1="80" x2="${zx-98}" y2="${f1(hy-48)}" stroke="#a16207" stroke-width="1.5"/><text x="${zx-152}" y="58" font-size="11.5" font-weight="700" fill="#a16207">hydrophobic tails</text><text x="${zx-152}" y="72" font-size="11.5" font-weight="700" fill="#a16207">point into the air</text>
-   <line x1="${zx+120}" y1="76" x2="${zx+40}" y2="${f1(hy-6)}" stroke="#1d4ed8" stroke-width="1.5"/><text x="758" y="56" text-anchor="end" font-size="11.5" font-weight="700" fill="#1d4ed8">hydrophilic heads</text><text x="758" y="70" text-anchor="end" font-size="11.5" font-weight="700" fill="#1d4ed8">sit in the water</text></g>`}
-  if(detOn)s+=`<text x="${zx}" y="374" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207">Detergent is amphipathic (head + tail)</text><text x="${zx}" y="392" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--dneg)">${coF?`Surface hydrogen bonds left: ${intact} of 5 (✕ = broken)`:'Heads push between surface water molecules'}</text>`;
-  else if(coF)s+=`<text x="${zx}" y="374" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sc)">A surface molecule: pulled sideways and down</text><text x="${zx}" y="392" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sc)">B inside molecule: pulled equally in all directions</text>`;
+   <line x1="${zx+120}" y1="76" x2="${zx+40}" y2="${f1(hy-6)}" stroke="#1d4ed8" stroke-width="1.5"/><text x="722" y="56" text-anchor="end" font-size="11.5" font-weight="700" fill="#1d4ed8">hydrophilic heads</text><text x="722" y="70" text-anchor="end" font-size="11.5" font-weight="700" fill="#1d4ed8">sit in the water</text></g>`}
+  if(detOn)s+=`<text x="${zx}" y="370" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207">Detergent is amphipathic (head + tail)</text><text x="${zx}" y="390" text-anchor="middle" font-size="13" font-weight="700" fill="var(--dneg)">${coF?`Surface hydrogen bonds left: ${intact} of 5 (✕ = broken)`:'Heads push between surface water molecules'}</text>`;
+  else if(coF)s+=`<text x="${zx}" y="370" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sc)">A surface molecule: pulled sideways and down</text><text x="${zx}" y="390" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sc)">B inside molecule: pulled equally in all directions</text>`;
+  s+='</g>';
   cap('#cocap',detOn?(sink>.5?'Detergent molecules are <b>amphipathic</b>. Their charged, <b>hydrophilic heads</b> dissolve in the water while their <b>hydrophobic tails</b> point up into the air, so they collect at the surface. The heads push in between the surface water molecules, <b>breaking the hydrogen bonds</b> that held them together (✕). With fewer hydrogen bonds pulling the surface molecules together, surface tension falls and the pond skater sinks.':'Detergent molecules are spreading over the surface: heads into the water, tails up into the air…'):'<b>Surface tension:</b> molecules at the surface are pulled sideways and inwards by hydrogen bonds, with nothing pulling them up. The surface acts like a stretched skin that holds up the pond skater.');}
  else{if(coPlay&&!bub)xyP+=dt;const X=150,top=104,bot=350;
   s+=`<text x="190" y="28" text-anchor="middle" font-size="16" font-weight="700">Water moving up a xylem vessel</text>`;
