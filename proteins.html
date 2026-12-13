@@ -119,7 +119,7 @@ nav a.other+a.other{margin-left:0}
 <p class="lede">Amino acids join by <b>condensation</b>: the –OH of one carboxyl group and an H from the next amine group are removed as water, forming a <b>peptide bond</b> (C–N). Two amino acids make a dipeptide; many make a polypeptide.</p>
 <div class="stage">
 <div class="modebar"><span class="lbl2">Build a</span><div class="seg" id="ptype" role="group" aria-label="Chain type"><button data-n="2" aria-pressed="false">Dipeptide</button><button data-n="3" aria-pressed="false">Tripeptide</button><button data-n="6" aria-pressed="true">Polypeptide</button></div><span class="rl" style="margin-left:6px">Amino acids in chain</span><input type="range" id="pn" min="2" max="10" value="4" aria-label="Number of amino acids in the chain" style="flex:1;min-width:140px;max-width:260px;accent-color:var(--pb)"><span class="rl" id="pnl" style="min-width:1.5em">4</span></div>
-<div class="modebar"><span class="badge" id="pbadge" style="background:var(--pb)">Condensation →</span><label class="ck" style="margin-left:auto"><input type="checkbox" id="pen" checked>Show energy</label><label class="ck"><input type="checkbox" id="psimple">Simple shapes</label></div>
+<div class="modebar"><span class="badge" id="pbadge" style="background:var(--pb)">Condensation →</span><label class="ck" style="margin-left:auto"><input type="checkbox" id="pen" checked>Show energy</label><label class="ck"><input type="checkbox" id="psimple">Simple shapes</label><label class="ck" id="pfulll"><input type="checkbox" id="pfull">Show full R groups</label></div>
 <div class="anim"><div id="ptitle" style="text-align:center;font-weight:700;font-size:17px;padding:12px 10px 0"></div><div id="pwrap"><svg id="psv" viewBox="0 40 760 360" style="display:block;width:100%;height:auto" role="img" aria-label="Amino acids joining by peptide bonds"></svg></div></div>
 <div class="ctl"><button class="go" id="pplay">Play condensation</button><button id="phyd">Play hydrolysis</button><button id="pprev" aria-label="Previous step">◀ Step</button><button id="pnext" aria-label="Next step">Step ▶</button><input type="range" id="psl" min="0" max="3000" value="0" aria-label="Reaction progress"><span class="rl" id="prl">0 peptide bonds</span></div>
 <p class="cap" id="pcap"></p>
@@ -283,7 +283,7 @@ function enArrows(x,y,p,inward,K=1){let g='';const o=Math.sin(Math.PI*Math.min(1
   const tip=[hx+c*dir*0,hy],px=-s,py=c;g+=`<line x1="${f1(x+c*r1)}" y1="${f1(y+s*r1)}" x2="${f1(hx)}" y2="${f1(hy)}" stroke="#f5b700" stroke-width="4" stroke-linecap="round"/><path d="M${f1(hx+c*dir*9)} ${f1(hy+s*dir*9)}L${f1(hx+px*6)} ${f1(hy+py*6)}L${f1(hx-px*6)} ${f1(hy-py*6)}Z" fill="#f5b700"/>`});
  const [lx,ly,an]=[x-8,y-118,'middle'];const bx=an=='middle'?lx-62:lx;g+=`<path d="M${f1(bx+2)} ${f1(ly-14)}l-9 16h7l-4 14l11 -18h-7l4 -12z" fill="#f5b700" stroke="#a37800" stroke-width="1"/><text x="${f1(an=='middle'?lx+6:lx+12)}" text-anchor="${an}" y="${f1(ly)}" dominant-baseline="central" font-size="13.5" font-weight="800" fill="#c98f00">${inward?'Energy absorbed':'Energy released'}</text>`;
  return `<g opacity="${f1(Math.max(.25,o)*100)/100}">${g}</g>`}
-let pEn=true,pSimple=false;const ACOL=['#fcd34d','#86efac','#93c5fd','#f9a8d4','#c4b5fd','#fdba74','#67e8f9','#bef264','#fca5a5','#a5b4fc'];
+let pEn=true,pSimple=false,pFull=false;const ACOL=['#fcd34d','#86efac','#93c5fd','#f9a8d4','#c4b5fd','#fdba74','#67e8f9','#bef264','#fca5a5','#a5b4fc'];
 const PX0=40,SP=170,PY=190,SUB='₀₁₂₃₄₅₆₇₈₉',PAA=['Gly','Ala','Ser','Cys','Lys','Val','Asp','Leu','Phe','Met'];let NA=4,pp=0,pdir=1,panim=0,pvis=false,VB=[0,40,760],pDraw=true;
 const RNi=i=>'R'+String(i+1).split('').map(d=>SUB[d]).join('');const PMAX=()=>(NA-1)*1000;
 const wat=(x,y,k=1)=>{const h=[-2.2,-.95].map(q=>[x+Math.cos(q)*10*k,y+Math.sin(q)*10*k]);return h.map(q=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="var(--ink)" stroke-width="1.2"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(4*k)}" fill="#fff" stroke="var(--ink)" stroke-width="1"/>`).join('')+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(7*k)}" fill="#e0322f" stroke="var(--ink)" stroke-width="1"/>`};
@@ -294,14 +294,14 @@ function drawP(){let s='';const st=k=>Math.max(0,Math.min(1,pp/1000-k)),NB=NA-1;
  const showUpTo=Math.min(NA-1,Math.floor(pp/1000-1e-9)+1); // last amino acid drawn (the one joining or waiting next)
  // tray under the chain
  const Lc=1+Array.from({length:NB},(_,k)=>e(st(k))).reduce((a,b)=>a+b,0);
- const WS=56,tcx=PX0+50+(Lc-1)*SP/2,slotX=k=>tcx+(k-(Lc-2)/2)*WS,tOp=Math.min(1,(Lc-1)*3),tw=Math.max(0,Lc-2)*WS+110,tsc=.55+.45*e(tOp),tx1=tcx+tw/2;
- if(tOp>.01)s+=`<g opacity="${f1(tOp*100)/100}" transform="translate(${f1(tcx)} 360) scale(${f1(tsc*100)/100}) translate(${f1(-tcx)} -360)"><rect x="${f1(tcx-tw/2)}" y="338" width="${f1(tw)}" height="44" rx="10" fill="light-dark(#dcefff,#16314a)" stroke="var(--line)"/><text x="${f1(tcx)}" y="330" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amine)">Water removed</text></g>`;
+ const TY=pFull&&!pSimple?Math.max(360,Math.max(...PAA.slice(0,NA).map(n=>rDraw(0,PY+36,AA.find(a=>a.ab==n).r,14)[1]))+62):360,WS=56,tcx=PX0+50+(Lc-1)*SP/2,slotX=k=>tcx+(k-(Lc-2)/2)*WS,tOp=Math.min(1,(Lc-1)*3),tw=Math.max(0,Lc-2)*WS+110,tsc=.55+.45*e(tOp),tx1=tcx+tw/2;
+ if(tOp>.01)s+=`<g opacity="${f1(tOp*100)/100}" transform="translate(${f1(tcx)} ${TY}) scale(${f1(tsc*100)/100}) translate(${f1(-tcx)} ${-TY})"><rect x="${f1(tcx-tw/2)}" y="${TY-22}" width="${f1(tw)}" height="44" rx="10" fill="light-dark(#dcefff,#16314a)" stroke="var(--line)"/><text x="${f1(tcx)}" y="${TY-30}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amine)">Water removed</text></g>`;
  for(let i=0;i<=showUpTo;i++){const x=X[i],wait=i>0&&st(i-1)<=0,op=wait?.4:1;let g='';
   const N=[x,PY],C=[x+50,PY],K=[x+100,PY];
   if(pSimple){g+=`<circle cx="${x+50}" cy="${PY}" r="44" fill="${ACOL[i]}" stroke="var(--ink)" stroke-width="2"/>`+at(x+50,PY-6,PAA[i],'#15181e',19)+at(x+50,PY+16,'amino acid '+(i+1),'#15181e',11,400)}else{
   g+=at(N[0],N[1],'N','var(--amine)')+ln(N[0]+10,PY,C[0]-10,PY)+at(C[0],C[1],'C')+ln(C[0]+10,PY,K[0]-10,PY)+at(K[0],K[1],'C');
   g+=ln(N[0],PY-11,N[0],PY-30)+at(N[0],PY-41,'H',undefined,16);
-  g+=ln(C[0],PY-11,C[0],PY-30)+at(C[0],PY-41,'H',undefined,16)+ln(C[0],PY+11,C[0],PY+32)+at(C[0],PY+46,RNi(i),'var(--rg)',18)+at(C[0],PY+70,PAA[i],'var(--mute)',12,400);
+  g+=ln(C[0],PY-11,C[0],PY-30)+at(C[0],PY-41,'H',undefined,16)+ln(C[0],PY+11,C[0],PY+32)+(pFull?(()=>{const A=AA.find(a=>a.ab==PAA[i]),[rg,by]=rDraw(C[0],PY+36,A.r,14,1.8);return `<g style="--ink:var(--rg)">${rg}</g>`+at(C[0],by+6,RNi(i)+' = '+PAA[i],'var(--mute)',12,400)})():at(C[0],PY+46,RNi(i),'var(--rg)',18)+at(C[0],PY+70,PAA[i],'var(--mute)',12,400));
   g+=ln(K[0]-3,PY-11,K[0]-3,PY-30)+ln(K[0]+3,PY-11,K[0]+3,PY-30)+at(K[0],PY-41,'O','var(--carbx)');}
   const hlL=i?PH[i-1].hl:0;
   if(i==0||PH[i-1].grp)g+=glow(N[0]-30,PY,22,24,hlL)+ln(pSimple?x+6:N[0]-10,PY,N[0]-20,PY)+at(N[0]-30,PY,'H',undefined,16);
@@ -312,12 +312,12 @@ function drawP(){let s='';const st=k=>Math.max(0,Math.min(1,pp/1000-k)),NB=NA-1;
  for(let k=0;k<NB;k++){const t=st(k),Q=PH[k],b=Q.bond,K0=X[k]+100;if(k>showUpTo-1)continue;
   if(b>0){s+=`<line x1="${K0+(pSimple?-6:10)}" y1="${PY}" x2="${X[k+1]+(pSimple?6:-10)}" y2="${PY}" stroke="var(--pb)" stroke-width="${f1(2+3*b)}" opacity="${f1(b*100)/100}"/>`;if(b>.5)s+=`<text x="${f1((K0+X[k+1])/2)}" y="${PY+(pSimple?62:26)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--pb)">peptide bond</text>`}
   if(Q.eA>=0)s+=enArrows(K0+38,PY,Q.eA,true);if(Q.eR>=0)s+=enArrows(K0+38,PY,Q.eR,false);
-  if(Q.wv>0){const M=[K0+38,PY],q=Q.wq,wx=lerp(M[0],slotX(k),q),wy=lerp(M[1],360,q);s+=`<g transform="translate(${f1(wx)} ${f1(wy)}) scale(${f1(Q.wv*100)/100})">${wat(0,0,1.1)}</g>`;if(t>0&&t<1&&q<.98)s+=`<text x="${f1(wx+14)}" y="${f1(wy-14)}" font-size="12.5" font-weight="700" fill="var(--amine)">${pdir>=0?'− H₂O':'+ H₂O'}</text>`}
-  else if(tOp>.5&&k<=Lc-2+1e-6)s+=`<circle cx="${slotX(k)}" cy="360" r="9" fill="none" stroke="var(--amine)" stroke-dasharray="3 3"/>`}
+  if(Q.wv>0){const M=[K0+38,PY],q=Q.wq,wx=lerp(M[0],slotX(k),q),wy=lerp(M[1],TY,q);s+=`<g transform="translate(${f1(wx)} ${f1(wy)}) scale(${f1(Q.wv*100)/100})">${wat(0,0,1.1)}</g>`;if(t>0&&t<1&&q<.98)s+=`<text x="${f1(wx+14)}" y="${f1(wy-14)}" font-size="12.5" font-weight="700" fill="var(--amine)">${pdir>=0?'− H₂O':'+ H₂O'}</text>`}
+  else if(tOp>.5&&k<=Lc-2+1e-6)s+=`<circle cx="${slotX(k)}" cy="${TY}" r="9" fill="none" stroke="var(--amine)" stroke-dasharray="3 3"/>`}
  const right=PX0+(Lc-1)*SP+170;
  if(nb>0){s+=`<text x="${PX0-30}" y="${PY-78}" font-size="12.5" font-weight="700" fill="var(--amine)">N-terminus</text>`;s+=`<text x="${f1(X[nb]+150)}" y="${PY-78}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--carbx)">C-terminus</text>`}
  const nm=nb==0?'amino acids':nb==1?'dipeptide':nb==2?'tripeptide':`polypeptide (${nb+1} amino acids)`;
- const sv=$('#psv'),cx0=PX0-48,cx1=right+6,cy0=96,cy1=392;let w=cx1-cx0,h=cy1-cy0;if(w/h<760/360)w=h*760/360;else h=w*360/760;if(w<560){w=560;h=w*360/760}
+ const sv=$('#psv'),cx0=PX0-48,cx1=right+26,cy0=96,cy1=TY+32;let w=cx1-cx0,h=cy1-cy0;if(w/h<760/360)w=h*760/360;else h=w*360/760;if(w<560){w=560;h=w*360/760}
  const tgt=[(cx0+cx1)/2-w/2,(cy0+cy1)/2-h/2,w],kk=pDraw||reduce||!VB.init?1:panim?.35:.15;VB.init=1;for(let n=0;n<3;n++)VB[n]=lerp(VB[n],tgt[n],kk);pDraw=false;
  pMove=Math.abs(VB[0]-tgt[0])+Math.abs(VB[1]-tgt[1])+Math.abs(VB[2]-tgt[2])>.6;
  sv.setAttribute('viewBox',`${f1(VB[0])} ${f1(VB[1])} ${f1(VB[2])} ${f1(VB[2]*360/760)}`);
@@ -336,7 +336,8 @@ $('#pn').addEventListener('input',ev=>setNA(+ev.target.value));
 $$('#ptype button').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.n;setNA(n==6?(NA>=4?NA:6):n)}));
 $('#psl').addEventListener('input',ev=>{const v=+ev.target.value;pdir=v>=pp?1:-1;pp=v;panim=0;drawP()});
 $('#pen').addEventListener('change',ev=>{pEn=ev.target.checked;drawP()});
-$('#psimple').addEventListener('change',ev=>{pSimple=ev.target.checked;drawP()});
+const pFullUI=()=>{$('#pfull').disabled=pSimple;$('#pfulll').classList.toggle('off',pSimple);$('#pfulll').title=pSimple?'Turn off Simple shapes to use this':''};pFullUI();
+$('#psimple').addEventListener('change',ev=>{pSimple=ev.target.checked;pFullUI();pDraw=false;drawP()});$('#pfull').addEventListener('change',ev=>{pFull=ev.target.checked;drawP()});
 $('#pplay').addEventListener('click',()=>{if(pp>=PMAX())pp=0;pdir=1;panim=1;if(reduce){pp=PMAX();panim=0;drawP()}});
 $('#phyd').addEventListener('click',()=>{if(pp<=0)pp=PMAX();pdir=-1;panim=-1;if(reduce){pp=0;panim=0;drawP()}});
 $('#pnext').addEventListener('click',()=>{panim=0;pdir=1;pp=Math.min(PMAX(),Math.floor(pp/1000+1e-6)*1000+1000);pDraw=true;drawP()});
