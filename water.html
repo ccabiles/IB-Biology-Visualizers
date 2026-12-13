@@ -510,7 +510,7 @@ function setSub(v){shv=v;st=0;stPlay=0;E=0;heatPlay=0;const S=SUB[v];$('#ppsub')
 let bTop=null,bMove=0,bDrag=null,ppT='buoy',dens=.92,med='w',vt=0,cond=[],heatOn=false,E=0,heatPlay=0;
 const CTL={buoy:'<div class="cbox" style="--cb:light-dark(#f1f5f9,#1e293b);--cbl:light-dark(#cbd5e1,#475569)"><span class="cbt">Object density</span><input type="range" id="ppd" min="0.2" max="3" step="0.02" value="0.92" aria-label="Object density"><span class="rl" id="ppdl" style="min-width:6.5em">0.92 g/cm³</span></div><div class="cbox" style="--cb:light-dark(#fef3c7,#422006);--cbl:light-dark(#f59e0b,#b45309)"><span class="cbt">Examples</span><div class="seg" id="ppobj" role="group" aria-label="Example objects"><button data-d="0.92">Ice</button><button data-d="0.6">Wood</button><button data-d="1.01">Human body</button><button data-d="2.6">Rock</button></div></div><div class="cbox" style="--cb:light-dark(#e0f2fe,#082f49);--cbl:light-dark(#38bdf8,#0369a1)"><span class="cbt">Surroundings</span><div class="seg" id="ppmed" role="group" aria-label="Surrounding"><button data-m="w" aria-pressed="true">In water</button><button data-m="a" aria-pressed="false">In air</button></div></div>',
  visc:'<button class="go" id="ppdrop">Drop the balls</button>',
- cond:'<button class="go" id="ppheat">Heat the left end</button><button id="ppreset">Reset</button>',
+ cond:'',
  shc:'<div class="seg" id="ppshv" role="group" aria-label="Specific heat examples"><button data-v="heat" aria-pressed="true">Heating up</button><button data-v="cool" aria-pressed="false">Cooling down</button><button data-v="sweat" aria-pressed="false">Sweating</button><button data-v="city" aria-pressed="false">Coastal vs inland cities</button></div><span id="ppsub" style="display:contents"></span>'};
 
 const CMP={
@@ -638,7 +638,7 @@ shc(E){const cx=630,cy=170,R=90;let g='';const br=Math.min(1,E/200*1.3),P=[];for
 function setPP(t){ppT=t;renderCmp(t);$('#ppctl').innerHTML=CTL[t];vt=0;heatOn=false;cond=[0,0,0].map(()=>Array(40).fill(20));E=0;heatPlay=0;
  if(t=='buoy'){$('#ppd').addEventListener('input',e=>{dens=+e.target.value;drawPP()});seg('#ppobj',b=>{dens=+b.dataset.d;$('#ppd').value=dens;drawPP()});seg('#ppmed',b=>{med=b.dataset.m;drawPP()});}
  if(t=='visc')$('#ppdrop').addEventListener('click',()=>{vt=0.001});
- if(t=='cond'){$('#ppheat').addEventListener('click',()=>{heatOn=true});$('#ppreset').addEventListener('click',()=>{heatOn=false;cond=[0,0,0].map(()=>Array(40).fill(20))})}
+ 
  if(t=='shc'){seg('#ppshv',b=>setSub(b.dataset.v));setSub('heat');return}
  drawPP()}
 const tcol=T=>{const t=cl((T-20)/80);return `hsl(${f1(220-220*t)} 85% ${f1(58-8*t)}%)`};
@@ -667,15 +667,17 @@ function drawPP(dt=0){let s='';
   cap('#ppcap','<b>Viscosity</b> is how much a liquid resists flowing. Water molecules are small and their hydrogen bonds constantly break and re-form, so layers slide easily (<b>low viscosity</b>). Blood is thicker because of its cells and proteins; oil\'s long chains tangle; honey\'s sugars are held by many hydrogen bonds. Water, plasma and xylem sap therefore flow through narrow vessels with little resistance.')}
  else if(ppT=='cond'){const R=[['Air',.03,0.026],['Water',.35,0.6],['Copper (metal, for comparison)',1,400]];s+=`<text x="320" y="28" text-anchor="middle" font-size="16" font-weight="700">Heating one end of each material</text>`;
   if(heatOn&&dt>0){for(let it=0;it<6;it++)R.forEach(([n,a],k)=>{const c=cond[k];c[0]=100;const nc=c.slice();for(let i=1;i<c.length-1;i++)nc[i]=c[i]+a*.45*(c[i-1]-2*c[i]+c[i+1]);nc[c.length-1]=nc[c.length-2];cond[k]=nc})}
-  R.forEach(([n,a,kv],k)=>{const y=80+k*100,x0=96,w=330,c=cond[k];
+  R.forEach(([n,a,kv],k)=>{const y=80+k*100,x0=150,w=300,c=cond[k];
    s+=`<text x="${x0}" y="${y-10}" font-size="14" font-weight="700">${n}</text><text x="${x0+w}" y="${y-10}" text-anchor="end" font-size="12.5" fill="var(--mute)">${kv} W/m·K</text>`;
    c.forEach((T,i)=>s+=`<rect x="${f1(x0+i*w/c.length)}" y="${y}" width="${f1(w/c.length+.6)}" height="44" fill="${tcol(T)}"/>`);
    s+=`<rect x="${x0}" y="${y}" width="${w}" height="44" fill="none" stroke="var(--line)" stroke-width="2"/>`;if(heatOn)s+=`<text x="${x0-12}" y="${y+30}" text-anchor="end" font-size="22">🔥</text>`;
    const far=c[Math.floor(c.length/2)];s+=`<text x="${x0+w+12}" y="${y+28}" font-size="13" font-weight="700">${Math.round(far)} °C</text>`});
-  R.forEach((r,k)=>s+=CMOL(k,548,102+k*100,44,cond[k]));s+=`<text x="590" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sc)">Molecular level</text><text x="${96+165}" y="392" text-anchor="middle" font-size="12.5" fill="var(--mute)">numbers show the temperature halfway along · blue = 20 °C, red = 100 °C</text>`;
+  s+=`<g data-act="heat" style="cursor:pointer"><rect x="6" y="118" width="100" height="58" rx="12" fill="${heatOn?'light-dark(#fed7aa,#7c2d12)':'#ea580c'}" stroke="#9a3412" stroke-width="2"/><text x="56" y="143" text-anchor="middle" font-size="20">🔥</text><text x="56" y="165" text-anchor="middle" font-size="13" font-weight="700" fill="${heatOn?'var(--ink)':'#fff'}">${heatOn?'Heating…':'Add heat'}</text></g><g data-act="reset" style="cursor:pointer"><rect x="6" y="190" width="100" height="40" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text x="56" y="215" text-anchor="middle" font-size="13" font-weight="700">↺ Reset</text></g>`;
+  R.forEach((r,k)=>s+=CMOL(k,548,102+k*100,44,cond[k]));s+=`<text x="590" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sc)">Molecular level</text><text x="300" y="392" text-anchor="middle" font-size="12.5" fill="var(--mute)">numbers show the temperature halfway along · blue = 20 °C, red = 100 °C</text>`;
   cap('#ppcap','Heat moves along water about <b>20 times faster</b> than along air, though far slower than through a metal. Heat from busy organs spreads through watery tissues and blood, keeping the body at an even temperature. It also explains why you cool down much faster in cold water than in cold air. <b>At the molecular level:</b> air molecules are far apart and rarely collide; water molecules are close and pass vibrations to their neighbours; in copper, free electrons carry heat very quickly.')}
  else s+=drawSHC(dt);
  $('#ppsv').innerHTML=s}
+$('#ppsv').addEventListener('click',e=>{if(ppT!='cond')return;const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act=='heat')heatOn=true;else{heatOn=false;cond=[0,0,0].map(()=>Array(40).fill(20))}drawPP()});
 {const sv=$('#ppsv');const py=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse()).y;
  sv.addEventListener('pointerdown',e=>{if(ppT!='buoy'||!e.target.closest('[data-blk]'))return;e.preventDefault();sv.setPointerCapture(e.pointerId);bDrag={off:py(e)-bTop}});
  sv.addEventListener('pointermove',e=>{if(!bDrag)return;bTop=Math.max(72,Math.min(299,py(e)-bDrag.off));drawPP()});
