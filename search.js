@@ -4,13 +4,20 @@ window.BV_INDEX=[{"p":"water.html","v":"Water","c":"#0369a1","s":"ph","t":"1 · 
 const I=window.BV_INDEX;const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[₀-₉]/g,c=>'0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]);
 I.forEach(e=>{e.T=norm(e.t+' '+e.h);e.K=norm(e.l+' '+e.k);e.X=norm(e.x+' '+(e.j||''))});
 const count=(h,re)=>{re.lastIndex=0;let n=0;while(re.exec(h)){n++;if(n>60)break}return n};
-function search(q){const ws=norm(q).split(/[^a-z0-9+−-]+/).filter(w=>w.length>1);if(!ws.length)return[];
- const rs=ws.map(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'));
- return I.map(e=>{let sc=0;for(const re of rs){const a=count(e.T,re),b=count(e.K,re),c=count(e.X,re);if(!a&&!b&&!c)return null;sc+=a*20+Math.min(b,4)*6+Math.log2(1+c)*3}return{e,sc,ws}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,8)}
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const pat=w=>w.split(' ').map(rx).join('[\\s-]+');
+function terms(q){q=norm(q);const ws=[];q=q.replace(/["“”]([^"“”]*)["“”]?/g,(m,ph)=>{ph=ph.split(/[^a-z0-9+−-]+/).filter(Boolean).join(' ');if(ph.length>1)ws.push(ph);return ' '});
+ q.split(/[^a-z0-9+−-]+/).filter(w=>w.length>1).forEach(w=>ws.push(w));return ws}
+function search(q){const ws=terms(q);if(!ws.length)return[];
+ const rs=ws.map(w=>new RegExp('(^|[^a-z0-9])'+pat(w),'g'));
+ const multi=ws.length>1&&!/["“”]/.test(q)?new RegExp('(^|[^a-z0-9])'+pat(ws.join(' ')),'g'):null;
+ return I.map(e=>{let sc=0;for(const re of rs){const a=count(e.T,re),b=count(e.K,re),c=count(e.X,re);if(!a&&!b&&!c)return null;sc+=a*20+Math.min(b,4)*6+Math.log2(1+c)*3}
+  if(multi){const a=count(e.T,multi),b=count(e.K,multi),c=count(e.X,multi);sc+=a*40+Math.min(b,4)*12+Math.log2(1+c)*8}
+  return{e,sc,ws:multi?[ws.join(' ')].concat(ws):ws}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,8)}
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function snip(e,ws){const src=(e.l+' '+e.x+' '+(e.j||'')),n=norm(src);let i=-1;for(const w of ws){i=n.indexOf(w);if(i>=0)break}if(i<0)return esc(e.l.slice(0,110));
+function snip(e,ws){const src=(e.l+' '+e.x+' '+(e.j||'')),n=norm(src);let i=-1;for(const w of ws){const m=new RegExp('(^|[^a-z0-9])'+pat(w)).exec(n);if(m){i=m.index+m[1].length;break}}if(i<0)return esc(e.l.slice(0,110));
  const a=Math.max(0,i-50),b=Math.min(src.length,i+80);let t=esc((a?'…':'')+src.slice(a,b)+(b<src.length?'…':''));
- ws.forEach(w=>{t=t.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')});return t}
+ const hs=ws.slice().sort((a,b)=>b.length-a.length).map(pat);t=t.replace(new RegExp('('+hs.join('|')+')','gi'),'<mark>$1</mark>');return t}
 const css=`.bvs{position:relative;margin-left:auto;min-width:min(280px,100%)}.bvs input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:8px 12px 8px 34px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:#fff;color:#111827}.bvs input:focus{outline:3px solid #facc15;outline-offset:1px}
 .bvs .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;pointer-events:none}
 .bvs ul{position:absolute;right:0;top:calc(100% + 6px);z-index:50;width:min(440px,92vw);max-height:70vh;overflow:auto;margin:0;padding:6px;list-style:none;background:#fff;color:#111827;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.28);text-align:left}
@@ -18,7 +25,7 @@ const css=`.bvs{position:relative;margin-left:auto;min-width:min(280px,100%)}.bv
 .bvs .vz{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:1px 9px;margin-right:6px}.bvs .sc{font-weight:700;font-size:15px}.bvs .sn{display:block;font-size:13px;color:#475569;margin-top:3px;line-height:1.4}.bvs mark{background:#fef08a;color:inherit;border-radius:3px}.bvs .none{padding:10px 12px;color:#475569;font-size:14px}
 @media (max-width:640px){.bvs{margin-left:0;flex-basis:100%}.bvs ul{left:0;right:auto}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-document.querySelectorAll('[data-bvsearch]').forEach(box=>{box.classList.add('bvs');box.innerHTML='<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#64748b" stroke-width="2.4"/><path d="M13 13l5 5" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/></svg><input type="search" placeholder="Search topics… e.g. hydrogen bond" aria-label="Search all visualizers" autocomplete="off"><ul role="listbox" hidden></ul>';
+document.querySelectorAll('[data-bvsearch]').forEach(box=>{box.classList.add('bvs');box.innerHTML='<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#64748b" stroke-width="2.4"/><path d="M13 13l5 5" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/></svg><input type="search" placeholder="Search… use quotes for a phrase: &quot;hydrogen bond&quot;" aria-label="Search all visualizers" autocomplete="off"><ul role="listbox" hidden></ul>';
  const inp=box.querySelector('input'),ul=box.querySelector('ul');let sel=-1;
  const render=()=>{const q=inp.value.trim();if(q.length<2){ul.hidden=true;return}const r=search(q);sel=r.length?0:-1;
   ul.innerHTML=r.length?r.map((o,i)=>`<li><a href="${o.e.p}#${o.e.s}" class="${i?'':'on'}"><span class="vz" style="background:${o.e.c}">${o.e.v}</span><span class="sc">${esc(o.e.t)}</span><span class="sn">${snip(o.e,o.ws)}</span></a></li>`).join(''):`<li class="none">No matches for “${esc(q)}”. Try another word, such as glucose, peptide or osmosis.</li>`;ul.hidden=false};
