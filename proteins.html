@@ -76,7 +76,7 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 nav a.other+a.other{margin-left:0}
 #ea h2,#ea .cards3 h3{color:var(--pe)}#ea .seg button[aria-pressed=true]{background:var(--pe);border-color:var(--pe);color:#fff}
 :root{--pe:light-dark(#c2410c,#fb923c);--es:light-dark(#c2410c,#fb923c);--ne:light-dark(#0369a1,#38bdf8);--mi:light-dark(#6b7280,#9ca3af)}
-#esvg{display:block;width:100%;height:auto}#esvg .pill{cursor:pointer}#esvg .pill:focus{outline:none}#esvg .pill:focus-visible rect{stroke-width:4}
+#ehlw[hidden]{display:none!important}#esvg{display:block;width:100%;height:auto}#esvg .pill{cursor:pointer}#esvg .pill:focus{outline:none}#esvg .pill:focus-visible rect{stroke-width:4}
 .einfo{padding:14px 18px;border-top:1px solid var(--line);background:var(--bg)}.einfo h3{margin:0 0 4px;font-family:Lexend,system-ui,sans-serif}.einfo p{margin:4px 0 0}
 .etag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:#fff;margin-left:8px;vertical-align:middle}
 .ekey{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 18px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}.ekey span{display:inline-flex;align-items:center;gap:6px}
@@ -130,7 +130,7 @@ nav a.other+a.other{margin-left:0}
 <section class="band" id="ea"><div class="wrap">
 <h2>Essential vs non-essential amino acids</h2>
 <p class="lede">Of the 20 amino acids, <b>9 are essential</b>: the body cannot make them, so they must come from food. The other <b>11 are non-essential</b>: the body makes them itself, and a few of them are built from essential amino acids.</p>
-<div class="pick"><span class="lbl2">Show</span><div class="seg" id="emode" role="group" aria-label="Which links to show"><button data-m="ess" aria-pressed="true">Made from essential amino acids</button><button data-m="all" aria-pressed="false">Where every non-essential one comes from</button></div></div>
+<div class="pick"><span class="lbl2">Show</span><div class="seg" id="emode" role="group" aria-label="Which links to show"><button data-m="list" aria-pressed="false">Lists only (no arrows)</button><button data-m="ess" aria-pressed="true">Made from essential amino acids</button><button data-m="all" aria-pressed="false">Where every non-essential one comes from</button></div></div><div class="pick" id="ehlw" hidden style="margin-top:8px"><span class="lbl2">Highlight</span><div class="seg" id="ehl" role="group" aria-label="Highlight"><button data-h="e" aria-pressed="false">Essential</button><button data-h="n" aria-pressed="false">Non-essential</button></div></div>
 <div class="stage">
 <svg id="esvg" viewBox="0 0 760 500" role="img" aria-label="Map linking essential amino acids to the non-essential amino acids made from them"></svg>
 <div class="ekey" id="ekey"></div>
@@ -428,15 +428,15 @@ const P={};const XL=60,XR=545,PW=150,PH=30,XM=318,MW=150;
 ESS.forEach(a=>P[a[0]]={x:XL,y:a[3],w:PW,c:'var(--es)',k:'e',nm:a[1],ab:a[2]});
 NON.forEach(a=>P[a[0]]={x:XR,y:a[3],w:PW,c:'var(--ne)',k:'n',nm:a[1],ab:a[2]});
 MID.forEach(a=>P[a[0]]={x:XM,y:a[3],w:MW,c:'var(--mi)',k:'m',nm:a[1],ab:a[2]});
-let mode='ess',sel=null;
+let mode='ess',sel=null,hE=false,hN=false;
 const COL={c:'var(--es)',s:'#ca8a04',n:'var(--es)',m:'var(--mi)',x:'var(--ne)'};
 function draw(){const H=566;$('#esvg').setAttribute('viewBox',`0 0 760 ${H}`);
  let s=`<defs>${Object.entries(COL).map(([k,c])=>`<marker id="ea_${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
  s+=`<text x="${XL+PW/2}" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="var(--es)">Essential (9)</text><text x="${XL+PW/2}" y="52" text-anchor="middle" font-size="12.5" fill="var(--mute)">must come from food</text>`;
  s+=`<text x="${XR+PW/2}" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ne)">Non-essential (11)</text><text x="${XR+PW/2}" y="52" text-anchor="middle" font-size="12.5" fill="var(--mute)">made in the body</text>`;
  
- s+=`<line x1="${XL}" y1="${306}" x2="${XL+PW}" y2="306" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${XL+PW/2}" y="300" text-anchor="middle" font-size="11.5" fill="var(--mute)">not used to make other amino acids</text>`;
- const vis=l=>mode=='all'||l[2]=='c'||l[2]=='s'||l[2]=='n'||(l[2]=='x'&&l[0]=='ser'&&l[1]=='cys');
+ if(mode!='list')s+=`<line x1="${XL}" y1="${306}" x2="${XL+PW}" y2="306" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${XL+PW/2}" y="300" text-anchor="middle" font-size="11.5" fill="var(--mute)">not used to make other amino acids</text>`;
+ const vis=l=>mode!='list'&&(mode=='all'||l[2]=='c'||l[2]=='s'||l[2]=='n'||(l[2]=='x'&&l[0]=='ser'&&l[1]=='cys'));
  const on=l=>!sel||l[0]==sel||l[1]==sel;
  const rel=new Set();if(sel){rel.add(sel);L.filter(l=>vis(l)&&on(l)).forEach(l=>{rel.add(l[0]);rel.add(l[1])})}
  let lk='',lb='';
@@ -446,21 +446,22 @@ function draw(){const H=566;$('#esvg').setAttribute('viewBox',`0 0 760 ${H}`);
    if(l[3]&&mode=='ess'){const lx=t=='n'?330:(x1+x2)/2,ly=t=='n'?292:(y1+y2)/2-8;if(t!='n'||l[0]=='ile')lb+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="${c}" opacity="${o}">${t=='n'?'amino group (–NH₂)':l[3]}</text>`}}
   lk+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${t=='m'?2.4:3}" ${dash?`stroke-dasharray="${dash}"`:''} marker-end="url(#ea_${t})" opacity="${o}"/>`});
  s+=lk+lb;
- Object.entries(P).forEach(([k,a])=>{if(a.k=='m'&&mode!='all')return;const used=a.k!='e'||L.some(l=>l[0]==k),dim=sel&&!rel.has(k),isSel=sel==k;
+ Object.entries(P).forEach(([k,a])=>{if(a.k=='m'&&mode!='all')return;const LM=mode=='list',hl=LM&&(a.k=='e'?hE:hN),used=LM||a.k!='e'||L.some(l=>l[0]==k),dim=LM?((hE||hN)&&!hl):(sel&&!rel.has(k)),isSel=LM?hl:sel==k;
   const fill=a.k=='m'?'var(--bg)':isSel?a.c:'var(--bg)',tc=isSel&&a.k!='m'?'#fff':a.k=='m'?'var(--ink)':a.c;
-  s+=`<g class="pill" data-k="${k}" tabindex="0" role="button" aria-label="${a.nm}" opacity="${dim?.3:used?1:.75}"><rect x="${a.x}" y="${a.y-PH/2}" width="${a.w}" height="${PH}" rx="${a.k=='m'?8:15}" fill="${fill}" stroke="${a.c}" stroke-width="${isSel?3:2}" ${a.k=='m'?'stroke-dasharray="5 3"':''}/>`+
+  s+=`<g class="pill" data-k="${k}" tabindex="0" role="button" aria-label="${a.nm}" opacity="${dim?(LM?.22:.3):used?1:.75}"><rect x="${a.x}" y="${a.y-PH/2}" width="${a.w}" height="${PH}" rx="${a.k=='m'?8:15}" fill="${fill}" stroke="${a.c}" stroke-width="${isSel?3:2}" ${a.k=='m'?'stroke-dasharray="5 3"':''}/>`+
    (a.k=='m'?`<text x="${a.x+a.w/2}" y="${a.y+1}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}">${a.nm}</text><text x="${a.x+a.w/2}" y="${a.y+13}" text-anchor="middle" font-size="10" fill="var(--mute)">${a.ab}</text>`
    :`<text x="${a.x+14}" y="${a.y+5}" font-size="14.5" font-weight="700" fill="${tc}">${a.nm}</text><text x="${a.x+a.w-12}" y="${a.y+5}" text-anchor="end" font-size="12" fill="${isSel?'#fff':'var(--mute)'}">${a.ab}</text>`)+`</g>`});
  if(mode=='ess')s+=`<text x="${XR+PW/2}" y="${NON[NON.length-1][3]+0}" text-anchor="middle" font-size="0"></text>`;
  $('#esvg').innerHTML=s;
- $('#ekey').innerHTML=(mode=='ess'?`<span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--es)" stroke-width="3"/></svg>carbon skeleton from an essential amino acid</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#ca8a04" stroke-width="3"/></svg>sulfur atom</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--es)" stroke-width="3" stroke-dasharray="6 5"/></svg>amino group (–NH₂) passed on</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--ne)" stroke-width="3"/></svg>from another non-essential amino acid</span>`
+ $('#ekey').innerHTML=mode=='list'?`<span>Use <b>Highlight</b> to pick out the essential and/or the non-essential amino acids.</span>`:(mode=='ess'?`<span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--es)" stroke-width="3"/></svg>carbon skeleton from an essential amino acid</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#ca8a04" stroke-width="3"/></svg>sulfur atom</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--es)" stroke-width="3" stroke-dasharray="6 5"/></svg>amino group (–NH₂) passed on</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--ne)" stroke-width="3"/></svg>from another non-essential amino acid</span>`
   :`<span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--es)" stroke-width="3"/></svg>from an essential amino acid</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--mi)" stroke-width="2.4" stroke-dasharray="2 4"/></svg>from respiration of glucose</span><span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--ne)" stroke-width="3"/></svg>from another non-essential amino acid</span>`)+`<span style="margin-left:auto">Click any amino acid to highlight its links</span>`;
- const I=sel&&INFO[sel];
+ const I=mode!='list'&&sel&&INFO[sel];
  $('#einfo').innerHTML=I?`<h3>${I[0]}<span class="etag" style="background:${I[1]=='e'?'var(--es)':I[1]=='n'?'var(--ne)':'var(--mi)'}">${I[1]=='e'?'Essential':I[1]=='n'?'Non-essential':'From respiration'}</span></h3><p>${I[2]}</p>`
-  :mode=='ess'?`<p>Only <b>5 of the 9 essential amino acids</b> are used to make non-essential ones: phenylalanine → tyrosine, methionine → cysteine (its sulfur), and leucine, isoleucine and valine → glutamic acid (their amino group). Click an amino acid for details.</p>`
+  :mode=='list'?`<p>${hE&&!hN?'The <b>9 essential</b> amino acids must come from food.':hN&&!hE?'The <b>11 non-essential</b> amino acids are made in the body.':'<b>9 essential</b> amino acids (left) must be eaten; <b>11 non-essential</b> amino acids (right) are made in the body.'}</p>`:mode=='ess'?`<p>Only <b>5 of the 9 essential amino acids</b> are used to make non-essential ones: phenylalanine → tyrosine, methionine → cysteine (its sulfur), and leucine, isoleucine and valine → glutamic acid (their amino group). Click an amino acid for details.</p>`
   :`<p>Most non-essential amino acids are made from molecules produced in <b>respiration</b>, then converted into others. Only tyrosine and cysteine depend on an essential amino acid for part of their structure. Click an amino acid for details.</p>`;
- $$('#esvg .pill').forEach(g=>{const f=()=>{sel=sel==g.dataset.k?null:g.dataset.k;draw();const n=$(`#esvg .pill[data-k="${sel}"]`);if(n)n.focus()};g.addEventListener('click',f);g.addEventListener('keydown',ev=>{if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();f()}})})}
-$$('#emode button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;$$('#emode button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(sel&&P[sel].k=='m'&&mode!='all')sel=null;draw()}));
+ if(mode=='list')return;$$('#esvg .pill').forEach(g=>{const f=()=>{sel=sel==g.dataset.k?null:g.dataset.k;draw();const n=$(`#esvg .pill[data-k="${sel}"]`);if(n)n.focus()};g.addEventListener('click',f);g.addEventListener('keydown',ev=>{if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();f()}})})}
+$$('#ehl button').forEach(b=>b.addEventListener('click',()=>{const v=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',v);if(b.dataset.h=='e')hE=v;else hN=v;draw()}));
+$$('#emode button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;$('#ehlw').hidden=mode!='list';$$('#emode button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(mode=='list')sel=null;if(sel&&P[sel].k=='m'&&mode!='all')sel=null;draw()}));
 $('#esvg').addEventListener('click',ev=>{if(!ev.target.closest('.pill')&&sel){sel=null;draw()}});
 draw();
 }
