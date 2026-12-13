@@ -198,6 +198,10 @@ input[type=range]{flex:1 1 220px;accent-color:var(--ox);height:44px;margin:0}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 @media(max-width:900px){.grid6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cbx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:10px;border:1.5px solid}
+.cbx .lbl2{color:inherit}
+.cbx-b{background:light-dark(#e0f2fe,#0c2a3d);border-color:light-dark(#7dd3fc,#0369a1);color:light-dark(#075985,#7dd3fc)}
+.cbx-d{background:light-dark(#fef3c7,#3a2a07);border-color:light-dark(#fcd34d,#a16207);color:light-dark(#92400e,#fcd34d)}
 .modebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
 .chip{font:700 18px/1 Lexend,system-ui,sans-serif;padding:9px 14px;border-radius:99px;background:var(--ink);color:var(--bg);white-space:nowrap}
 .chip.hy{background:var(--w);color:#fff}
@@ -246,7 +250,7 @@ input[type=range]{flex:1 1 220px;accent-color:var(--ox);height:44px;margin:0}
 <p class="lede">Carbon has <b>4 valence electrons</b>, so each carbon atom can form <b>4 covalent bonds</b>. That lets carbon join to other carbons in chains, branches and rings, and to hydrogen, oxygen, nitrogen, phosphorus and sulfur. The small dots around each atom show how many more bonds it can still make.</p>
 <div class="stage">
 
-<div class="modebar"><span class="lbl2">Bond type</span><div class="seg" id="cbond" role="group" aria-label="Bond type"><button data-o="1" aria-pressed="true">Single —</button><button data-o="2" aria-pressed="false">Double =</button><button data-o="3" aria-pressed="false">Triple ≡</button><button data-o="0" aria-pressed="false">Erase bond</button></div><span class="lbl2">Drag an atom to</span><div class="seg" id="cam" role="group" aria-label="What dragging an atom does"><button data-m="move" aria-pressed="true">Move its molecule</button><button data-m="bend" aria-pressed="false">Bend it</button><button data-m="pull" aria-pressed="false">Pull it off</button></div><label class="ck" style="margin-left:auto"><input type="checkbox" id="cdots" checked>Show bonding dots</label></div>
+<div class="modebar"><div class="cbx cbx-b"><span class="lbl2">Bond type</span><div class="seg" id="cbond" role="group" aria-label="Bond type"><button data-o="1" aria-pressed="true">Single —</button><button data-o="2" aria-pressed="false">Double =</button><button data-o="3" aria-pressed="false">Triple ≡</button><button data-o="0" aria-pressed="false">Erase bond</button></div></div><div class="cbx cbx-d"><span class="lbl2">Drag an atom to</span><div class="seg" id="cam" role="group" aria-label="What dragging an atom does"><button data-m="move" aria-pressed="true">Move its molecule</button><button data-m="bend" aria-pressed="false">Bend it</button><button data-m="pull" aria-pressed="false">Pull it off</button></div></div><label class="ck" style="margin-left:auto"><input type="checkbox" id="cdots" checked>Show bonding dots</label></div>
 <div class="modebar"><label class="zoomr">Zoom <input type="range" id="czoom" min="35" max="250" step="1" value="100" aria-label="Zoom level"><b id="czlab">100%</b></label><button id="czfit">Fit all</button><button id="csall">Select all</button><button id="cdel">Delete selected</button><button id="cclear">Clear</button></div>
 <div class="cwork"><div class="apal" id="apal" role="group" aria-label="Atoms: drag into the work area, or click to add"></div><div class="anim" id="csvgw"><svg id="cbsvg" viewBox="0 0 760 420" role="img" aria-label="Molecule work area"></svg></div></div>
 <div class="cstat" id="cstat"></div>

@@ -433,7 +433,7 @@ const BG=[];for(let i=0;i<34;i++)BG.push([30+rnd()*700,60+rnd()*320,rnd()*6.28])
 const PART=[];function mkParts(){PART.length=0;seed=11;const cx=380,cy=290;
  for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=cx-60+c*40,y=cy-60+r*40,edge=Math.min(r,c,3-r,3-c);PART.push({x,y,ion:(r+c)%2?'cl':'na',t0:edge*.28+rnd()*.25,i:r*4+c})}
  PART.forEach(q=>{const c=q.i%4,r=Math.floor(q.i/4);const st=r%2?1:-1;q.tx=345+c*120+st*15;q.ty=118+r*84});
- WP.length=0;seed=29;while(WP.length<140){const x=24+rnd()*712,y=64+rnd()*322;if(x>292&&x<468&&y>202&&y<378)continue;if(WP.some(w=>Math.hypot(w.bx-x,w.by-y)<26))continue;WP.push({bx:x,by:y,ph:rnd()*6.28,ph2:rnd()*6.28,f:.5+rnd()*.5,a0:rnd()*6.28,own:null})}
+ WP.length=0;seed=29;while(WP.length<140){const x=24+rnd()*712,y=64+rnd()*322;if(WP.some(w=>Math.hypot(w.bx-x,w.by-y)<26))continue;WP.push({bx:x,by:y,ph:rnd()*6.28,ph2:rnd()*6.28,f:.5+rnd()*.5,a0:rnd()*6.28,own:null})}
  const nW=soS=='glu'?5:6;[...PART].sort((a,b)=>a.t0-b.t0).forEach(q=>{q.sh=[];for(let k=0;k<nW;k++){const an=k/nW*6.28+q.i,sx=q.x+38*Math.cos(an),sy=q.y+38*Math.sin(an);let best=null,bd=1e9;WP.forEach(w=>{if(w.own)return;const d=Math.hypot(w.bx-sx,w.by-sy);if(d<bd){bd=d;best=w}});best.own=q;best.k=k;q.sh.push(best)}})}
 const WP=[];
 mkParts();
@@ -481,23 +481,24 @@ function soInset(P){const b=soS=='glu'?insGlu(P):soS=='salt'?insSalt(P):insOil(P
 function drawSo(){let s='';const P=soP/1000;const AL=Math.min(10+INW*soK+14,470),ACX=(AL+750)/2,ASP=Math.max(150,750-AL-90);
  const fp=w=>[w.bx+22*Math.sin(tm*w.f+w.ph),w.by+18*Math.cos(tm*w.f*.9+w.ph2),w.a0+tm*w.f];
  const OD=[];if(soS=='oil'){const SPAN=750-AL-6,n=Math.max(6,Math.round(SPAN/36)),R=SPAN/(2*n);for(let k=0;k<n;k++){const j=(k*5)%n,sx=AL+24+j*(SPAN-40)/(n-1),sy=335-(k%4)*42,t=ez(P*1.3-(k%6)*.03);OD.push([lerp(sx,AL+3+R+k*2*R,t),lerp(sy,64+R,t),lerp(14,R,t)])}}
- if(soS=='oil'){const tw=ez(P*1.25);WP.forEach(w=>{let [x,y,a]=fp(w);const yb=lerp(w.by,132+(w.by-64)*(372-132)/322,tw);y+=yb-w.by-(y-w.by)*.4*tw;
-  const M=r=>r+23;for(let it=0;it<8;it++){OD.forEach(([ox,oy,r])=>{const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy)||1;if(d<M(r)){x=ox+dx/d*M(r);y=oy+dy/d*M(r)}});y=Math.max(48,Math.min(396,y))}
-  for(let it=0;it<10;it++){const h=OD.find(([ox,oy,r])=>Math.hypot(x-ox,y-oy)<M(r));if(!h)break;const [ox,oy,r]=h,dx=x-ox;y=oy+Math.sqrt(Math.max(0,M(r)**2-dx*dx))+1}
-  const vis=!OD.some(([ox,oy,r])=>Math.hypot(x-ox,y-oy)<M(r));
-  if(w.sx==null){w.sx=x;w.sy=y;w.so=vis?1:0}else{w.sx+=(x-w.sx)*.12;w.sy+=(y-w.sy)*.12;w.so+=((vis?1:0)-w.so)*.08}
-  let X=w.sx,Y=w.sy;for(let it=0;it<6;it++)OD.forEach(([ox,oy,r])=>{const dx=X-ox,dy=Y-oy,d=Math.hypot(dx,dy)||1,m=r+23;if(d<m){X=ox+dx/d*m;Y=oy+dy/d*m}});w.sx=X;w.sy=Y;
-  for(let it=0;it<10;it++){const h=OD.find(([ox,oy,r])=>Math.hypot(X-ox,Y-oy)<r+21);if(!h)break;const [ox,oy,r]=h,dx=X-ox;Y=oy+Math.sqrt(Math.max(0,(r+23)**2-dx*dx))+1}w.sy=Y;
-  if(OD.some(([ox,oy,r])=>Math.hypot(X-ox,Y-oy)<r+21))w.so=0;
-  if(w.so>.03)s+=wm(X,Y,a,.8,.6*w.so)})}
+ const step=(w,tx,ty,obs,fade)=>{if(w.sx==null){w.sx=tx;w.sy=ty;w.so=1}else{w.sx+=(tx-w.sx)*.09;w.sy+=(ty-w.sy)*.09}
+  for(let it=0;it<10;it++)obs.forEach(([ox,oy,r])=>{const dx=w.sx-ox,dy=w.sy-oy,d=Math.hypot(dx,dy)||1;if(d<r){w.sx=ox+dx/d*r;w.sy=oy+dy/d*r}});
+  w.sy=Math.max(52,Math.min(394,w.sy));w.sx=Math.max(14,Math.min(740,w.sx));
+  if(soS=='oil')for(let it=0;it<10;it++){const h=obs.find(([ox,oy,r])=>Math.hypot(w.sx-ox,w.sy-oy)<r-1);if(!h)break;const [ox,oy,r]=h,dx=w.sx-ox;w.sy=oy+Math.sqrt(Math.max(0,r*r-dx*dx))+1}
+  if(fade&&fade(w)){w.so=Math.max(0,w.so-.06);if(w.so<.05){w.sx=tx;w.sy=ty}}else w.so=Math.min(1,(w.so??1)+.06)};
+ if(soS=='oil'){const SPAN=750-AL-6,n=Math.max(6,Math.round(SPAN/36)),R=SPAN/(2*n),LB=64+2*R+20,tw=ez(P*1.7);const obs=OD.map(([x,y,r])=>[x,y,r+20]);
+  WP.forEach(w=>{const [fx,fy,a]=fp(w);const ty=lerp(fy,LB+(fy-46)*(394-LB)/358,tw);
+   step(w,fx,ty,obs,P>.55?(q=>q.sy<LB-6):null);
+   if(w.so>.08)s+=wm(w.sx,w.sy,a,.8,.6*w.so)})}
  let done=0;
  if(soS=='oil'){const SPAN=750-AL-6,n=Math.max(6,Math.round(SPAN/36)),R=SPAN/(2*n);for(let k=0;k<n;k++){const [x,y,r]=OD[k];s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#facc15" stroke="#a16207" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+4)}" font-size="10.5" text-anchor="middle" font-weight="700" fill="#713f12">oil</text>`}
   if(P>.85)s+=`<text x="${f1(ACX)}" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sc)">oil forms a separate layer on top, water stays below</text>`;
   s+=`<text x="${f1(ACX)}" y="30" text-anchor="middle" font-size="16" font-weight="700">Oil in water: does not dissolve</text>`;$('#sorl').textContent=P>.85?'separated':'';}
  else{const pos=new Map();PART.forEach(q=>{const S=P*2.25-q.t0*2,a=ez(S/.4),t=ez((S-.35)/.75);q.a=a;q.t=t;if(t>.98)done++;const c4=q.i%4,st=Math.floor(q.i/4)%2?1:-1,tX=AL+45+c4*ASP/3+st*14;q.cx=lerp(q.x+ACX-380,tX,t)+(t>0?4*Math.sin(tm*1.5+q.i):0);q.cy=lerp(q.y,q.ty,t)+(t>0?4*Math.cos(tm*1.3+q.i):0)});
-  WP.forEach(w=>{const [fx,fy,fa]=fp(w);const q=w.own;if(!q||q.a<=0){s+=wm(fx,fy,fa,.8,.6);return}
+  const obs=PART.map(q=>{const rB=soS=='salt'?(q.ion=='na'?13:17):16,rr=soS=='salt'?(q.ion=='na'?34:40):38;return [q.cx,q.cy,lerp(rB+20,rr+30,q.a)]});
+  WP.forEach(w=>{const [fx,fy,fa]=fp(w);const q=w.own;if(!q||q.a<=0){step(w,fx,fy,obs);s+=wm(w.sx,w.sy,fa,.8,.6);return}
     const nW=q.sh.length,an=w.k/nW*6.28+q.i+(q.t>0?.15*Math.sin(tm+q.i):0),rr=soS=='salt'?(q.ion=='na'?34:40):38,sx=q.cx+rr*Math.cos(an),sy=q.cy+rr*Math.sin(an),face=soS=='glu'?an+Math.PI+HA:q.ion=='na'?an:an+Math.PI;
-    let da=face-fa;da=Math.atan2(Math.sin(da),Math.cos(da));const x=lerp(fx,sx,q.a),y=lerp(fy,sy,q.a);s+=wm(x,y,fa+da*q.a,lerp(.8,.85,q.a),lerp(.6,1,q.a));
+    let da=face-fa;da=Math.atan2(Math.sin(da),Math.cos(da));const x=lerp(w.sx??fx,sx,q.a),y=lerp(w.sy??fy,sy,q.a);s+=wm(x,y,fa+da*q.a,lerp(.8,.85,q.a),lerp(.6,1,q.a));
     if(soS=='glu'&&q.a>.9)s+=`<line x1="${f1(q.cx+14*Math.cos(an))}" y1="${f1(q.cy+14*Math.sin(an))}" x2="${f1(x-8*Math.cos(an))}" y2="${f1(y-8*Math.sin(an))}" stroke="var(--hbond)" stroke-width="2" stroke-dasharray="3 3" opacity="${f1((q.a-.9)*10)}"/>`});
   PART.forEach(q=>{const x=q.cx,y=q.cy;
    if(soS=='salt'){const na=q.ion=='na';s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${na?13:17}" fill="${na?'#a78bfa':'#4ade80'}" stroke="${na?'#5b21b6':'#15803d'}" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+4.5)}" font-size="${na?11:12}" font-weight="700" text-anchor="middle" fill="#15181e">${na?'Na⁺':'Cl⁻'}</text>`}
