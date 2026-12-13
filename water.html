@@ -680,7 +680,7 @@ function drawPP(dt=0){let s='';
   cap('#ppcap','Heat moves along water about <b>20 times faster</b> than along air, though far slower than through a metal. Heat from busy organs spreads through watery tissues and blood, keeping the body at an even temperature. It also explains why you cool down much faster in cold water than in cold air. <b>At the molecular level:</b> air molecules are far apart and rarely collide; water molecules are close and pass vibrations to their neighbours; in copper, free electrons carry heat very quickly.')}
  else s+=drawSHC(dt);
  $('#ppsv').innerHTML=s}
-$('#ppsv').addEventListener('click',e=>{if(ppT!='cond')return;const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act=='heat')heatOn=true;else{heatOn=false;cond=[0,0,0].map(()=>Array(40).fill(20))}drawPP()});
+$('#ppsv').addEventListener('pointerdown',e=>{if(ppT!='cond')return;const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act=='heat')heatOn=true;else{heatOn=false;cond=[0,0,0].map(()=>Array(40).fill(20))}drawPP()});
 {const sv=$('#ppsv');const py=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse()).y;
  sv.addEventListener('pointerdown',e=>{if(ppT!='buoy'||!e.target.closest('[data-blk]'))return;e.preventDefault();sv.setPointerCapture(e.pointerId);bDrag={off:py(e)-bTop}});
  sv.addEventListener('pointermove',e=>{if(!bDrag)return;bTop=Math.max(72,Math.min(299,py(e)-bDrag.off));drawPP()});
