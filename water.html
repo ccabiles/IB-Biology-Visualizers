@@ -86,7 +86,7 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 <h1>Water visualizer</h1>
 <p>Why water is such an unusual and important molecule for life.</p>
 </div></header>
-<nav aria-label="Sections"><div class="wrap"><a href="#ph">1 · Polarity &amp; Hydrogen Bonds</a><a href="#co">2 · Cohesion</a><a href="#ad">3 · Adhesion</a><a href="#so">4 · Solvent Properties</a><a href="#pp">5 · Physical Properties</a></div></nav>
+<nav aria-label="Sections"><div class="wrap"><a href="#ph">1 · Polarity &amp; Hydrogen Bonds</a><a href="#co">2 · Cohesion</a><a href="#ad">3 · Adhesion</a><a href="#so">4 · Solvent Properties</a><a href="#pp">5 · Physical Properties</a><a href="#sf">6 · Snowflake</a></div></nav>
 
 <section class="band" id="ph"><div class="wrap">
 <h2>Polarity &amp; hydrogen bonds</h2>
@@ -153,6 +153,16 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 </div>
 <div class="stage" id="ppcmp" aria-live="polite"></div>
 <div class="cards3"><div><h3>Buoyancy</h3><p>Water is dense enough to support organisms: whales and seaweeds need far less support than land organisms. Ice is less dense than water, so it floats and insulates the water below.</p></div><div><h3>Viscosity</h3><p>Water has a low viscosity: it flows easily through narrow vessels, so blood and xylem sap move with little resistance.</p></div><div><h3>Thermal conductivity</h3><p>Water conducts heat much better than air, so heat spreads evenly through tissues and blood. It also means animals lose heat much faster in cold water than in cold air.</p></div><div><h3>Specific heat capacity</h3><p>It takes <b>4.2 J</b> to warm 1 g of water by 1 °C, because energy is needed to break hydrogen bonds. Lakes, seas and bodies change temperature slowly: stable habitats and a stable body temperature.</p></div></div>
+</div></section>
+<section class="band sx" id="sf" style="--sc:light-dark(#0e7490,#22d3ee)"><div class="wrap">
+<h2>Snowflake</h2>
+<p class="lede">Why does every snowflake have six sides? It starts with the bent shape of one water molecule. Run the crystal forming, then generate random snowflakes: no two are alike, but every one has six-fold symmetry.</p>
+<div class="stage">
+<svg class="main" id="sfsv" viewBox="0 0 760 400" role="img" aria-label="Water molecules forming a hexagonal ice crystal and a snowflake"></svg>
+<div class="ctl"><button class="go" id="sfplay">Play</button><input type="range" id="sfsl" min="0" max="1000" value="0" aria-label="Crystal forming"><span class="rl">Crystal forming</span><button class="go" id="sfgen">❄ Generate random snowflake</button></div>
+<p class="cap" id="sfcap" aria-live="polite"></p>
+</div>
+<div class="cards3"><div class="stage"><h3>Bent molecule, four bonds</h3><p>Water is bent (104.5°). Its two H atoms and the two lone pairs on O point to the four corners of a tetrahedron, so each molecule can hydrogen-bond to four neighbours at about 109° apart.</p></div><div class="stage"><h3>Rings of six</h3><p>When water freezes, these angled hydrogen bonds join molecules into rings of six. The rings link into a honeycomb lattice, so an ice crystal grows as a <b>hexagonal</b> plate or prism.</p></div><div class="stage"><h3>Why each one is different</h3><p>The six corners of the hexagon stick out furthest into the moist air, so they grow fastest into arms. As the flake falls through changing temperature and humidity, all six arms meet the same conditions, so they match, but every flake takes a different path.</p></div></div>
 </div></section>
 
 <script>
@@ -815,6 +825,69 @@ drawCo(0);drawAd();drawSo();
 window.__w2=()=>({coT,det,adT,soP,ppT,E});
 }
 
+</script>
+<script>
+(()=>{const $=q=>document.querySelector(q),F=v=>Math.round(v*10)/10,cl=v=>Math.max(0,Math.min(1,v)),sm=v=>{v=cl(v);return v*v*(3-2*v)};
+const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let P=0,play=false,seed=7,grow=1,hist=[7],t=0;
+const rnd=sd=>{let x=sd*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}};
+const wat=(x,y,a,k=1,op=1)=>{const h1=a-0.911,h2=a+0.911,L=15*k;return`<g opacity="${F(op)}"><line x1="${F(x)}" y1="${F(y)}" x2="${F(x+Math.cos(h1)*L)}" y2="${F(y+Math.sin(h1)*L)}" stroke="#94a3b8" stroke-width="${F(3*k)}"/><line x1="${F(x)}" y1="${F(y)}" x2="${F(x+Math.cos(h2)*L)}" y2="${F(y+Math.sin(h2)*L)}" stroke="#94a3b8" stroke-width="${F(3*k)}"/><circle cx="${F(x+Math.cos(h1)*L)}" cy="${F(y+Math.sin(h1)*L)}" r="${F(4.6*k)}" fill="#fff" stroke="#64748b"/><circle cx="${F(x+Math.cos(h2)*L)}" cy="${F(y+Math.sin(h2)*L)}" r="${F(4.6*k)}" fill="#fff" stroke="#64748b"/><circle cx="${F(x)}" cy="${F(y)}" r="${F(7.5*k)}" fill="#ef4444" stroke="#991b1b"/></g>`};
+/* snowflake arm made of line segments in local frame (arm along -y), mirrored */
+function arm(sd){const r=rnd(sd),S=[],L=1;S.push([0,-.14,0,-L,1]);const nb=2+Math.floor(r()*3);
+ for(let i=0;i<nb;i++){const p=.3+r()*.55,l=(1-p)*(.3+r()*.4),a=Math.PI/3;const x0=0,y0=-p,x1=Math.sin(a)*l,y1=y0-Math.cos(a)*l;S.push([x0,y0,x1,y1,.75]);
+  if(r()<.5&&l>.15){const q=.5,xa=x0+(x1-x0)*q,ya=y0+(y1-y0)*q,l2=l*.4;S.push([xa,ya,xa,ya-l2,.5])}}
+ const tip=r();if(tip<.35)S.push(['hex',0,-L,.09]);else if(tip<.7){S.push([0,-L*.85,Math.sin(Math.PI/3)*.14,-L*.85-Math.cos(Math.PI/3)*.14,.6])}
+ return{S,core:.1+r()*.12,ring:r()<.5,fat:.8+r()*.6}}
+function flake(sd,cx,cy,R,g,col='#0e7490'){const A=arm(sd);let o=`<g transform="translate(${cx} ${cy})" stroke="${col}" stroke-linecap="round" fill="none">`;
+ const hex=(x,y,r,fill)=>`<polygon points="${[0,1,2,3,4,5].map(k=>F(x+Math.cos(k*Math.PI/3+Math.PI/6)*r)+','+F(y+Math.sin(k*Math.PI/3+Math.PI/6)*r)).join(' ')}" ${fill?`fill="${fill}"`:''} stroke-width="${F(R*.02)}"/>`;
+ o+=hex(0,0,A.core*R*Math.min(1,g*3),'light-dark(#cffafe,#164e63)');if(A.ring&&g>.3)o+=hex(0,0,A.core*R*.55,'');
+ for(let k=0;k<6;k++){o+=`<g transform="rotate(${k*60})">`;
+  A.S.forEach(sg=>{if(sg[0]=='hex'){const gg=cl((g-.75)/.25);if(gg>0)o+=hex(sg[1]*R,sg[2]*R,sg[3]*R*gg,'light-dark(#cffafe,#164e63)');return}
+   const [x0,y0,x1,y1,w]=sg,start=-y0,len=Math.hypot(x1-x0,y1-y0),gg=cl((g-start*.7)/.35);if(gg<=0)return;
+   [1,-1].forEach(m=>{o+=`<line x1="${F(x0*R*m)}" y1="${F(y0*R)}" x2="${F((x0+(x1-x0)*gg)*R*m)}" y2="${F((y0+(y1-y0)*gg)*R)}" stroke-width="${F(R*.035*w*A.fat)}"/>`})});
+  o+='</g>'}
+ return o+'</g>'}
+function draw(){let o=`<rect x="0" y="0" width="372" height="400" rx="14" fill="light-dark(#eef7fb,#0f1d26)"/><rect x="388" y="0" width="372" height="400" rx="14" fill="light-dark(#0f3b57,#082032)"/>`;
+ const C=[186,200];let cap='';
+ const s1=sm(P/.2),s2=sm((P-.2)/.25),s3=sm((P-.45)/.25),s4=sm((P-.7)/.3);
+ const ring=[0,1,2,3,4,5].map(k=>{const a=k*Math.PI/3+Math.PI/6;return[C[0]+Math.cos(a)*62,C[1]+Math.sin(a)*62,a]});
+ if(P<.45){
+  if(s2<1){const op=1-s2;o+=wat(C[0],C[1]+10,-Math.PI/2,2.2,op);
+   if(s2<.4){o+=`<path d="M${F(C[0]+Math.cos(-Math.PI/2-.911)*58)} ${F(C[1]+10+Math.sin(-Math.PI/2-.911)*58)}A58 58 0 0 1 ${F(C[0]+Math.cos(-Math.PI/2+.911)*58)} ${F(C[1]+10+Math.sin(-Math.PI/2+.911)*58)}" fill="none" stroke="#0e7490" stroke-width="2"/><text x="${C[0]}" y="${C[1]-56}" text-anchor="middle" font-size="16" font-weight="700" fill="#0e7490">104.5°</text>`;
+    o+=`<text x="${C[0]}" y="${C[1]+70}" text-anchor="middle" font-size="14" font-weight="700" fill="light-dark(#0f172a,#e2e8f0)">one bent water molecule</text>`;
+    if(s1>.3)['δ+','δ+'].forEach((d,i)=>{const a=-Math.PI/2+(i?.911:-.911);o+=`<text x="${F(C[0]+Math.cos(a)*48+(i?16:-16))}" y="${F(C[1]+10+Math.sin(a)*48)}" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb" opacity="${F(s1)}">${d}</text>`});
+    if(s1>.3)o+=`<text x="${C[0]}" y="${C[1]+44}" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626" opacity="${F(s1)}">δ−</text>`}}
+  if(s2>0){ring.forEach(([x,y,a],k)=>{const sx=C[0]+Math.cos(a)*190,sy=C[1]+Math.sin(a)*190,px=sx+(x-sx)*s2,py=sy+(y-sy)*s2,nx=ring[(k+1)%6],an=Math.atan2(nx[1]-y,nx[0]-x)+.911*(1-0)+(1-s2)*2;
+    o+=wat(px,py,Math.atan2(nx[1]-y,nx[0]-x)+0.911,1.2,Math.min(1,s2*2))});
+   if(s2>.85){ring.forEach(([x,y],k)=>{const n=ring[(k+1)%6];o+=`<line x1="${F(x+(n[0]-x)*.42)}" y1="${F(y+(n[1]-y)*.42)}" x2="${F(x+(n[0]-x)*.8)}" y2="${F(y+(n[1]-y)*.8)}" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="3 3" opacity="${F((s2-.85)/.15)}"/>`});
+    o+=`<text x="${C[0]}" y="${C[1]+110}" text-anchor="middle" font-size="14" font-weight="700" fill="light-dark(#0f172a,#e2e8f0)">6 molecules hydrogen-bond into a ring</text>`}}
+  cap=P<.2?'One water molecule is <b>bent</b> (104.5°), with δ+ hydrogens and a δ− oxygen. Its bonds point at angles close to a tetrahedron.':'As water freezes, the angled hydrogen bonds (blue dashes) link molecules into a <b>ring of six</b>: a hexagon.'}
+ else if(P<.7||s4<.5){const a=36,pts=[];for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const x=C[0]+(i+j*.5)*a*Math.sqrt(3),y=C[1]+j*a*1.5;[[0,-a],[Math.sqrt(3)/2*a,-a/2]].forEach(([dx,dy])=>pts.push([x+dx,y+dy]))}
+  const Rr=40+s3*150,op=1-cl((s4-.2)/.3);let e='',d='';
+  const vis=pts.filter(([x,y])=>Math.hypot(x-C[0],y-C[1])<Rr&&x>8&&x<364&&y>8&&y<392);
+  vis.forEach(([x,y],i)=>{vis.forEach(([x2,y2],j)=>{if(j<=i)return;const dd=Math.hypot(x2-x,y2-y);if(dd>a*.9&&dd<a*1.1)e+=`<line x1="${F(x)}" y1="${F(y)}" x2="${F(x2)}" y2="${F(y2)}" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="3 3"/>`});d+=`<circle cx="${F(x)}" cy="${F(y)}" r="5.5" fill="#ef4444" stroke="#991b1b"/>`});
+  o+=`<g opacity="${F(op)}">${e}${d}</g>`;
+  const hx=[0,1,2,3,4,5].map(k=>F(C[0]+Math.cos(k*Math.PI/3+Math.PI/6)*a)+','+F(C[1]+Math.sin(k*Math.PI/3+Math.PI/6)*a)).join(' ');
+  o+=`<polygon points="${hx}" fill="none" stroke="#f59e0b" stroke-width="3" opacity="${F(op)}"/><text x="${C[0]}" y="388" text-anchor="middle" font-size="13.5" font-weight="700" fill="light-dark(#0f172a,#e2e8f0)" opacity="${F(op)}">rings join into a honeycomb (each red dot = one O)</text>`;
+  cap='Each ring shares its molecules with neighbouring rings, building a <b>hexagonal lattice</b> (ice). The crystal grows the same way in six directions.'}
+ if(s4>.35){const g=cl((s4-.35)/.65);o+=`<g opacity="${F(cl((s4-.35)/.2))}">${flake(seed,C[0],C[1],150,g)}</g>`;
+  if(g<.25){const hx=[0,1,2,3,4,5].map(k=>F(C[0]+Math.cos(k*Math.PI/3+Math.PI/6)*34)+','+F(C[1]+Math.sin(k*Math.PI/3+Math.PI/6)*34)).join(' ');o+=`<polygon points="${hx}" fill="light-dark(#cffafe,#164e63)" stroke="#0e7490" stroke-width="3"/>`}
+  o+=`<text x="${C[0]}" y="388" text-anchor="middle" font-size="13.5" font-weight="700" fill="light-dark(#0f172a,#e2e8f0)">the 6 corners grow fastest → 6 arms</text>`;
+  cap='Zoomed out: the hexagonal crystal is a tiny six-sided plate. Its <b>six corners</b> reach furthest into the moist air, so they grow fastest and become the six arms of a snowflake.'}
+ o+=`<text x="186" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="light-dark(#0f172a,#e2e8f0)">${P<.45?'Molecule level':P<.85?'Crystal lattice':'Snowflake forms'}</text>`;
+ /* right: random snowflake */
+ const tw=cl(grow);for(let i=0;i<40;i++){const r=rnd(i+3),x=388+r()*372,y=(r()*400+t*(10+r()*14))%400;o+=`<circle cx="${F(x)}" cy="${F(y)}" r="${F(1+r()*1.6)}" fill="#e0f2fe" opacity=".5"/>`}
+ o+=flake(seed,574,190,140,sm(tw),'#e0f7ff');
+ o+=`<text x="574" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#e0f2fe">Random snowflake #${hist.length}</text>`;
+ const th=hist.slice(-5,-1).reverse();th.forEach((sd,i)=>{const x=430+i*48;o+=`<g opacity=".8">${flake(sd,x,362,20,1,'#bae6fd')}</g>`});
+ if(th.length)o+=`<text x="410" y="334" font-size="11" fill="#bae6fd">earlier snowflakes</text>`;
+ o+=`<g stroke="#fcd34d" stroke-width="1.2" stroke-dasharray="3 4" opacity="${F(sm((tw-.9)/.1)*.8)}">${[0,1,2].map(k=>`<line x1="${F(574+Math.cos(k*Math.PI/3)*160)}" y1="${F(190+Math.sin(k*Math.PI/3)*160)}" x2="${F(574-Math.cos(k*Math.PI/3)*160)}" y2="${F(190-Math.sin(k*Math.PI/3)*160)}"/>`).join('')}</g>`;
+ o+=`<text x="752" y="392" text-anchor="end" font-size="11.5" fill="#fcd34d" opacity="${F(sm((tw-.9)/.1))}">dashed lines: 6-fold symmetry</text>`;
+ $('#sfsv').innerHTML=o;if($('#sfcap').dataset.c!=cap){$('#sfcap').dataset.c=cap;$('#sfcap').innerHTML=cap+(grow>=1?' On the right, every random snowflake is different, but all have six matching arms.':'')}}
+$('#sfsl').oninput=e=>{P=e.target.value/1000;play=false;$('#sfplay').textContent='Play';draw()};
+$('#sfplay').onclick=()=>{if(P>=1)P=0;play=!play;$('#sfplay').textContent=play?'Pause':'Play'};
+$('#sfgen').onclick=()=>{seed=Math.floor(Math.random()*1e6)+1;hist.push(seed);grow=red?1:0;if(P<1){P=1;$('#sfsl').value=1000}draw()};
+let last=0;const loop=ts=>{const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;const r=$('#sfsv').getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){t+=red?0:dt;if(play){P=Math.min(1,P+dt/12);$('#sfsl').value=Math.round(P*1000);if(P>=1){play=false;$('#sfplay').textContent='Play'}}if(grow<1)grow=Math.min(1,grow+dt/1.6);draw()}requestAnimationFrame(loop)};draw();requestAnimationFrame(loop)})();
 </script>
 <script data-goatcounter="https://biologyvisualizer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
