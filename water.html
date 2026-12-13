@@ -646,7 +646,7 @@ const tcol=T=>{const t=cl((T-20)/80);return `hsl(${f1(220-220*t)} 85% ${f1(58-8*
 function drawPP(dt=0){let s='';
  if(ppT=='buoy'){const W=med=='w',lvl=150,bw=90,bh=70,cx=260;s+=`<text x="${cx}" y="28" text-anchor="middle" font-size="16" font-weight="700">${W?'An object in water':'An object in air'}</text>`;
   s+=`<rect x="80" y="70" width="360" height="300" rx="10" fill="${W?'none':'light-dark(#f8fafc,#0f1720)'}" stroke="var(--line)"/>`;if(W)s+=`<rect x="81" y="${lvl}" width="358" height="219" fill="var(--water)"/><line x1="81" y1="${lvl}" x2="439" y2="${lvl}" stroke="var(--hbond)" stroke-width="2.5"/>`;
-  const fl=W&&dens<1,bot=369-bh,tgt=W?(fl?lvl-bh*(1-dens):bot):bot;if(bTop==null||reduce)bTop=tgt;
+  const fl=W&&dens<1,bot=369-bh;let tgt=W?(fl?lvl-bh*(1-dens):bot):bot;if(bTop==null||reduce)bTop=tgt;if(W&&Math.abs(dens-1)<.01&&bTop>=lvl)tgt=bTop;
   {const d=tgt-bTop;let v;if(!W)v=420;else if(d>0)v=bTop+bh<=lvl+.5?140:Math.max(12,(dens-1)*170+(dens<1?60:0));else v=Math.max(12,(1-dens)*190);
    const stp=v*dt;bMove=Math.abs(d)<.5?0:Math.sign(d);bTop=Math.abs(d)<=stp?tgt:bTop+Math.sign(d)*stp}
   const top=bTop,fsub=W?Math.max(0,Math.min(1,(top+bh-lvl)/bh)):0;
