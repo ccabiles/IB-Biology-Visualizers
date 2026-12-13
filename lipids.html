@@ -30,7 +30,7 @@ section+section{border-top:1px solid var(--line)}
 #hydro h2{color:var(--hc1)}#tri h2,#tri .cards3 h3{color:var(--hc2)}#tri .pick .seg button[aria-pressed=true]{background:var(--hc2);border-color:var(--hc2)}
 #fa h2,#fa .cards3 h3{color:var(--hc3)}#fa .seg button[aria-pressed=true]{background:var(--hc3);border-color:var(--hc3);color:#fff}#fsvg{display:block;width:100%;height:auto}
 .facard.dim{opacity:.45}.facard dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facard dt{font-weight:700;color:var(--mute)}.facard dd{margin:0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{border:1.5px solid var(--hc3);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
-#ct h2,#ct .cards3 h3{color:var(--hc4)}#ct .seg button[aria-pressed=true]{background:var(--hc4);border-color:var(--hc4);color:#fff}#ct button.go{background:var(--hc4);border-color:var(--hc4)}#ct input[type=range]{accent-color:var(--hc4)}#ksvg,#vsvg{display:block;width:100%;height:auto}#ct .ctab thead th{color:var(--hc4)}
+#ct h2,#ct .cards3 h3{color:var(--hc4)}#ct .tw4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}#ct .seg button[aria-pressed=true]{background:var(--hc4);border-color:var(--hc4);color:#fff}#ct button.go{background:var(--hc4);border-color:var(--hc4)}#ct input[type=range]{accent-color:var(--hc4)}#ksvg,#vsvg{display:block;width:100%;height:auto}#ct .ctab thead th{color:var(--hc4)}
 #es h2,#es .cards3 h3{color:var(--hc5)}#es .seg button[aria-pressed=true]{background:var(--hc5);border-color:var(--hc5);color:#fff}#es button.go{background:var(--hc5);border-color:var(--hc5)}#es input[type=range]{accent-color:var(--hc5)}#asvg,#qsvg,#bsvg{display:block;width:100%;height:auto}
 #tsvg,#csvg{display:block;width:100%;height:auto}.badge{display:inline-block;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
 .ctab{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.ctab th,.ctab td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}.ctab thead th{font-family:Lexend,system-ui,sans-serif;color:var(--hc2)}.ctab tbody th{color:var(--mute);white-space:nowrap}.tscroll{overflow-x:auto}
@@ -169,6 +169,17 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 <tr><th>Where from</th><td>Natural: butter, meat, cheese, coconut oil</td><td>Natural: olive and sunflower oil, nuts, oily fish</td><td>Mostly man-made by <b>partial hydrogenation</b> of oils: older margarines, deep-fried foods, biscuits and pastries</td></tr>
 <tr><th>Blood cholesterol</th><td>Raises LDL (“bad”)</td><td>Lowers LDL; healthiest</td><td>Raises LDL <b>and</b> lowers HDL (“good”): most harmful</td></tr>
 </tbody></table></div>
+<h3 style="margin:26px 0 0;color:var(--hc4);font-size:22px">Why are trans fats unhealthier than saturated fats?</h3>
+<p class="lede" style="margin-top:6px">Both are straight and solid, so why are trans fats worse? The difference is in how the body <b>deals with</b> them.</p>
+<div class="stage">
+<div class="anim"><svg id="twsvg" viewBox="0 0 760 360" role="img" aria-label="Enzymes break down saturated fatty acids efficiently but trans fatty acids poorly"></svg></div>
+<div class="cards3 tw4" style="margin-top:14px">
+<div><h3>1 · Enzymes fit saturated fats</h3><p>Saturated fats occur naturally, and our enzymes have evolved to recognise and break them down into 2-carbon units for respiration. A trans double bond is an unusual shape that these enzymes fit poorly, so trans fats are broken down <b>slowly</b> and stay in the body longer.</p></div>
+<div><h3>2 · A double hit on cholesterol</h3><p>Saturated fats raise <b>LDL</b> (“bad” cholesterol, which carries cholesterol into artery walls). Trans fats raise LDL <b>and</b> lower <b>HDL</b> (“good” cholesterol, which carries cholesterol away to the liver). Less is removed, more is deposited.</p></div>
+<div><h3>3 · Into membranes and artery walls</h3><p>Trans fatty acids are built into cell membranes, where their straight shape makes membranes stiffer. They also make the lining of blood vessels inflamed, which speeds up plaque formation.</p></div>
+<div><h3>The result</h3><p>Gram for gram, trans fats raise the risk of coronary heart disease <b>much more</b> than saturated fats. That is why many countries have banned or strictly limited artificial trans fats in food.</p></div>
+</div>
+</div>
 <div class="cards3"><div><h3>Why trans fats behave like saturated fats</h3><p>A trans double bond doesn’t kink the chain, so trans fatty acids are straight like saturated ones. They pack tightly, making solid fats, which is why food makers produced them: they give a long shelf life and a solid texture.</p></div><div><h3>How the body handles them</h3><p>Saturated and cis fats occur naturally in foods, and our enzymes have always processed them. Most trans fats are artificial; the body handles their unusual shape less well. They raise LDL cholesterol, which carries cholesterol into artery walls, and lower HDL, which carries it away.</p></div><div><h3>From diet to blockage</h3><p>LDL cholesterol and fats build up in the lining of arteries as <b>plaque</b> (atherosclerosis). The artery narrows, blood flow drops and blood pressure rises. If a plaque breaks open, a blood clot can block the artery: in the heart this causes a heart attack, in the brain a stroke.</p></div></div>
 </div></section>
 <section class="band" id="es"><div class="wrap">
@@ -670,6 +681,34 @@ let al=performance.now();const aloop=now=>{const dt=Math.min(.1,(now-al)/1000);a
 drawA();drawQ();drawB();
 window.__lip=()=>({u,lip});
 setLip('oil');
+{const SATD={dbs:[]},TRD={dbs:[9]},ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let twT=0,twV=false;
+ const enz=(x,y,ok)=>`<path d="M${x} ${y-44}q70 -14 96 22q6 10 -10 14h-40q-8 0 -8 8q0 8 8 8h40q16 4 10 14q-26 36 -96 22q-34 -40 0 -88z" fill="light-dark(#dbeafe,#1e3a5f)" stroke="light-dark(#2563eb,#60a5fa)" stroke-width="2"/><text x="${x+30}" y="${y+60}" text-anchor="middle" font-size="12" font-weight="700" fill="light-dark(#1d4ed8,#93c5fd)">enzyme</text>${ok?`<text x="${x+30}" y="${y+74}" text-anchor="middle" font-size="10.5" fill="var(--mute)">(breaks down fatty acids)</text>`:''}`;
+ function drawTW(){let s='';const t=(twT*.45)%1,K=.5,L=FAP[0][17][0]*K;
+  s+=`<text x="20" y="28" font-family="Lexend,system-ui,sans-serif" font-size="17" font-weight="700" fill="var(--hc3)">Saturated fat</text><text x="20" y="46" font-size="12.5" fill="var(--mute)">natural: butter, meat, cheese</text>`;
+  s+=`<text x="20" y="188" font-family="Lexend,system-ui,sans-serif" font-size="17" font-weight="700" fill="var(--hc4)">Trans fat</text><text x="20" y="206" font-size="12.5" fill="var(--mute)">mostly artificial: partially hydrogenated oils</text>`;
+  // saturated: fed into enzyme and cut into pieces
+  const ya=94,ex=360,feed=ez(Math.min(1,t*1.6)),ox=ex+42-L-40+60*feed;
+  s+=`<defs><clipPath id="twc1"><rect x="0" y="0" width="${ex+44}" height="170"/></clipPath><clipPath id="twc2"><rect x="0" y="170" width="${ex+20}" height="190"/></clipPath></defs>`;
+  s+=`<g clip-path="url(#twc1)">${faChain(SATD,FAP[0],ox,ya,K,true,2.4)}</g>`+enz(ex,ya,1);
+  for(let i=0;i<3;i++){const u=(t*1.6+i/3)%1,px=ex+100+u*110,op=u<.85?1:(1-u)/.15;s+=`<g opacity="${f1(op)}"><path d="M${f1(px)} ${ya+4}l10 -7l10 7" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+  s+=`<text x="${ex+100}" y="${ya+34}" font-size="11.5" fill="var(--mute)">2-carbon units</text><text x="${ex+100}" y="${ya+48}" font-size="11.5" fill="var(--mute)">→ respiration (energy)</text>`;
+  s+=`<text x="676" y="${ya-18}" text-anchor="middle" font-size="20" font-weight="700" fill="light-dark(#16a34a,#4ade80)">✓</text>${['fits the enzyme:','broken down','efficiently'].map((l,i)=>`<text x="676" y="${ya+2+i*15}" text-anchor="middle" font-size="12" font-weight="700" fill="light-dark(#15803d,#86efac)">${l}</text>`).join('')}`;
+  // trans: bumps against enzyme, mostly rejected
+  const yb=262,bump=Math.sin(Math.PI*((t*2)%1)),oxb=ex+36-L-70+50*bump;
+  s+=`<g clip-path="url(#twc2)">${faChain(TRD,FAP[0],oxb,yb,K,true,2.4)}</g>`+enz(ex,yb,0);
+  if(bump>.8)s+=`<text x="${ex-6}" y="${yb-30}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--db)">✗</text>`;
+  s+=`<text x="${f1(oxb+FAP[0][9][0]*K)}" y="${yb+24}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--db)">trans C=C</text>`;
+  const pu=(t*.8)%1;s+=`<g opacity="${f1(pu<.8?1:(1-pu)/.2)}"><path d="M${f1(ex+100+pu*60)} ${yb+4}l10 -7l10 7" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g><text x="${ex+100}" y="${yb+34}" font-size="11.5" fill="var(--mute)">only slowly</text><text x="${ex+100}" y="${yb+48}" font-size="11.5" fill="var(--mute)">broken down</text>`;
+  s+=`<text x="676" y="${yb-18}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--db)">✗</text>${['poor fit: stays','in the body, builds up','in blood and membranes'].map((l,i)=>`<text x="676" y="${yb+2+i*15}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--db)">${l}</text>`).join('')}`;
+  // cholesterol effects
+  const chip=(x,y,lab,up,col)=>`<rect x="${x}" y="${y-14}" width="92" height="22" rx="11" fill="${col}" opacity=".15"/><text x="${x+46}" y="${y+2}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${lab} ${up?'↑':'↓'}</text>`;
+  s+=`<text x="20" y="${ya+62}" font-size="12" font-weight="700">Blood cholesterol:</text>`+chip(140,ya+58,'LDL',1,'var(--db)');
+  s+=`<text x="20" y="${yb+70}" font-size="12" font-weight="700">Blood cholesterol:</text>`+chip(140,yb+66,'LDL',1,'var(--db)')+chip(240,yb+66,'HDL',0,'var(--db)');
+  s+=`<line x1="12" y1="172" x2="748" y2="172" stroke="var(--line)"/>`;
+  $('#twsvg').innerHTML=s}
+ new IntersectionObserver(es=>{twV=es[0].isIntersecting}).observe($('#twsvg'));
+ let tl=performance.now();const tloop=now=>{const dt=Math.min(.1,(now-tl)/1000);tl=now;if(twV&&!reduce){twT+=dt;drawTW()}requestAnimationFrame(tloop)};requestAnimationFrame(tloop);drawTW()}
+
 }
 </script>
 <script>
