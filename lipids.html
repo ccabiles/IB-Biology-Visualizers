@@ -860,7 +860,7 @@ const MOL={
  chol:{n:'Cholesterol',f:'C₂₇H₄₆O',db:[[5,6,CB]],me:[10,13],c3:'oh',c17:null,tail:true},
  test:{n:'Testosterone',f:'C₁₉H₂₈O₂',db:[[4,5,CA]],me:[10,13],c3:'ket',c17:'oh',tail:false},
  estr:{n:'Estrogen (estradiol)',f:'C₁₈H₂₄O₂',db:[[1,2,CA],[3,4,CA],[5,10,CA]],me:[13],c3:'oh',c17:'oh',tail:false}};
-let view='gen',hl=true,num=false,fade=1,build=4,bPlay=0,svis=false;
+let view='gen',hl=true,num=false,fade=1,build=4,bPlay=0,svis=false;const GP=v=>v=='gen'?[54,250,228]:[44,150,236];let gp=GP('gen'),gFrom=gp,gT=1;const ezs=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 function mol(type,ox,oy,L,o){const m=MOL[type],P=k=>[ox+G[k][0]*L,oy+G[k][1]*L],fs=L*.36,t=o.t,H=o.hl&&type!='gen';let g='',fg='',hg='';
  const line=(a,b,c='var(--ink)',w=L*.05,op=1)=>`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" opacity="${op}"/>`;
  const txt=(p,tx,c,f=fs,an='middle')=>`<text x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${an}" dominant-baseline="central" font-size="${f1(f)}" font-weight="700" fill="${c}">${tx}</text>`;
@@ -897,16 +897,16 @@ function draw(){let s='';
  if(view=='cmp'){const L=24,sl=[['chol',65],['test',355],['estr',585]];sl.forEach(([k,ox],i)=>{s+=mol(k,ox,146,L,{t:fade,hl,num:false,build:4,rings:false,lab:false});const cx=[150,415,645][i];
    s+=`<text x="${cx}" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="var(--hc7)">${MOL[k].n}</text><text x="${cx}" y="244" text-anchor="middle" font-size="13" fill="var(--mute)">${MOL[k].f}</text><text x="${cx}" y="270" text-anchor="middle" font-size="13">${['cell membranes','male sex hormone','female sex hormone'][i]}</text>`});
    s+=`<line x1="300" y1="40" x2="300" y2="290" stroke="var(--line)"/><line x1="530" y1="40" x2="530" y2="290" stroke="var(--line)"/>`}
- else{const L=view=='gen'?54:44,ox=view=='gen'?250:150,oy=view=='gen'?228:236;s+=mol(view,ox,oy,L,{t:fade,hl,num,build:view=='gen'?build:4,rings:true,lab:true});
+ else{const [L,ox,oy]=gp;s+=mol(view,ox,oy,L,{t:fade,hl,num,build:view=='gen'?build:4,rings:true,lab:true});
   s+=`<text x="20" y="32" font-size="18" font-weight="700" fill="var(--hc7)">${MOL[view].n}</text><text x="20" y="54" font-size="13.5" fill="var(--mute)">${MOL[view].f}</text>`;
   if(view=='gen'&&build>=4)s+=`<text x="740" y="296" text-anchor="end" font-size="13" fill="var(--mute)">3 hexagons (6 C) + 1 pentagon (5 C)</text>`}
  $('#stsvg').innerHTML=s;$('#stctl').style.display=view=='gen'?'':'none';$('#stbuild').textContent=bPlay?'Building…':'▶ Build the rings'}
 function setInfo(){$('#stinfo').innerHTML=INFO[view]}
-$$('#stview button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;$$('#stview button').forEach(x=>x.setAttribute('aria-pressed',x==b));fade=reduce?1:0;setInfo();draw()}));
+$$('#stview button').forEach(b=>b.addEventListener('click',()=>{const pv=view;view=b.dataset.v;if(view!='cmp'){if(pv=='cmp'||reduce){gp=GP(view);gT=1}else{gFrom=gp.slice();gT=0}}$$('#stview button').forEach(x=>x.setAttribute('aria-pressed',x==b));fade=reduce?1:0;setInfo();draw()}));
 $('#sthl').addEventListener('change',e=>{hl=e.target.checked;draw()});$('#stnum').addEventListener('change',e=>{num=e.target.checked;draw()});
 $('#stbuild').addEventListener('click',()=>{if(reduce){build=4;draw();return}build=0;bPlay=1;draw()});
 new IntersectionObserver(es=>{svis=es[0].isIntersecting}).observe($('#st'));
-let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(svis){let ch=false;if(fade<1){fade=Math.min(1,fade+dt/.6);ch=true}if(bPlay){build=Math.min(4,build+dt/.7);if(build>=4)bPlay=0;ch=true}if(ch)draw()}requestAnimationFrame(loop)};
+let last=performance.now();const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(svis){let ch=false;if(gT<1){gT=Math.min(1,gT+dt/.7);const t=ezs(gT),G2=GP(view);gp=gFrom.map((a,i)=>a+(G2[i]-a)*t);ch=true}if(fade<1&&gT>.6){fade=Math.min(1,fade+dt/.5);ch=true}if(bPlay){build=Math.min(4,build+dt/.7);if(build>=4)bPlay=0;ch=true}if(ch)draw()}requestAnimationFrame(loop)};
 setInfo();draw();requestAnimationFrame(loop);
 }
 </script>
