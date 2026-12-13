@@ -61,7 +61,7 @@ svg{fill:var(--ink)}svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-
 #mcards{grid-template-columns:repeat(auto-fit,minmax(14em,1fr))}.mcard h3{display:flex;align-items:center;gap:8px}.mcard ul{margin:6px 0 0;padding-left:1.2em}.mcard li{margin:2px 0}.mcard.on{outline:3px solid var(--hc1);outline-offset:-1px}
 .facts{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.facts dt{font-weight:700;color:var(--mute)}.facts dd{margin:0}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-:root{--band:light-dark(#075985,#0c3a57);--hc1:light-dark(#0369a1,#38bdf8);--O:#e0313f;--Hc:#ffffff;--hbond:light-dark(#2563eb,#60a5fa);--dneg:light-dark(#d6141f,#ff6b74);--dpos:light-dark(#1d4ed8,#7cb7ff)}
+:root{--band:light-dark(#075985,#0c3a57);--hc1:light-dark(#0369a1,#38bdf8);--O:#e0313f;--Hc:#ffffff;--hbond:light-dark(#2563eb,#60a5fa);--dneg:light-dark(#d6141f,#ff6b74);--dpos:light-dark(#1d4ed8,#7aa2ff);--dpos:light-dark(#1d4ed8,#7cb7ff)}
 #ph h2,#ph .cards3 h3{color:var(--hc1)}#ph .seg button[aria-pressed=true],#ph button.go{background:var(--hc1);border-color:var(--hc1);color:#fff}#ph input[type=range]{accent-color:var(--hc1)}
 #wsvg{display:block;width:100%;height:auto}#w3d[hidden]{display:none}#w3d:focus:not(:focus-visible){outline:none}#w3d:focus-visible{outline:3px solid var(--w);outline-offset:-3px}
 .wstats{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 16px;border-top:1px solid var(--line);background:var(--bg);font-size:15px}.wstats b{font-family:Lexend,system-ui,sans-serif}
@@ -420,7 +420,7 @@ let soS='salt',soP=0,soPlay=0;let seed=3;const rnd=()=>{seed=(seed*16807)%214748
 const BG=[];for(let i=0;i<34;i++)BG.push([30+rnd()*700,60+rnd()*320,rnd()*6.28]);
 const PART=[];function mkParts(){PART.length=0;seed=11;const cx=380,cy=290;
  for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=cx-60+c*40,y=cy-60+r*40,edge=Math.min(r,c,3-r,3-c);PART.push({x,y,ion:(r+c)%2?'cl':'na',t0:edge*.28+rnd()*.25,i:r*4+c})}
- const slots=[];for(let a=0;a<4;a++)for(let b=0;b<4;b++)slots.push([100+b*186+(a%2?60:0)+rnd()*20-10,112+a*76+rnd()*12-6]);for(let k=slots.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[slots[k],slots[j]]=[slots[j],slots[k]]}PART.forEach((q,k)=>{q.tx=slots[k][0];q.ty=slots[k][1]});
+ PART.forEach(q=>{const c=q.i%4,r=Math.floor(q.i/4);const st=r%2?1:-1;q.tx=soS=='glu'?345+c*120+st*15:380+(c-1.5)*175+st*30;q.ty=118+r*84});
  WP.length=0;seed=29;while(WP.length<140){const x=24+rnd()*712,y=64+rnd()*322;if(x>292&&x<468&&y>202&&y<378)continue;if(WP.some(w=>Math.hypot(w.bx-x,w.by-y)<26))continue;WP.push({bx:x,by:y,ph:rnd()*6.28,ph2:rnd()*6.28,f:.5+rnd()*.5,a0:rnd()*6.28,own:null})}
  const nW=soS=='glu'?5:6;[...PART].sort((a,b)=>a.t0-b.t0).forEach(q=>{q.sh=[];for(let k=0;k<nW;k++){const an=k/nW*6.28+q.i,sx=q.x+38*Math.cos(an),sy=q.y+38*Math.sin(an);let best=null,bd=1e9;WP.forEach(w=>{if(w.own)return;const d=Math.hypot(w.bx-sx,w.by-sy);if(d<bd){bd=d;best=w}});best.own=q;best.k=k;q.sh.push(best)}})}
 const WP=[];
@@ -442,10 +442,28 @@ function drawSo(){let s='';const P=soP/1000;
    else{let hx='';for(let k=0;k<6;k++){const a=k*60*DEG+30*DEG;hx+=(k?'L':'M')+f1(x+14*Math.cos(a))+' '+f1(y+14*Math.sin(a))}s+=`<path d="${hx}Z" fill="light-dark(#fde68a,#a16207)" stroke="#a16207" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+4)}" font-size="9" font-weight="700" text-anchor="middle" fill="#15181e">Glc</text>`}});
   s+=`<text x="380" y="30" text-anchor="middle" font-size="16" font-weight="700">${soS=='salt'?'Salt (NaCl) dissolving':'Glucose dissolving'}</text>`;
   if(P>.2&&soS=='salt'){s+=`<g transform="translate(14 40)"><rect width="186" height="58" rx="10" fill="var(--bg)" stroke="var(--line)"/><text x="10" y="22" font-size="12">δ− O faces <tspan font-weight="700" fill="#7c3aed">Na⁺</tspan></text><text x="10" y="42" font-size="12">δ+ H faces <tspan font-weight="700" fill="#15803d">Cl⁻</tspan></text></g>`}
+
+  if(soS=='glu'){const ox=10,oy=40,W=272,Hh=346,cx=ox+W/2,cy=oy+160,rr=27;let g=`<rect x="${ox}" y="${oy}" width="${W}" height="${Hh}" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><text x="${cx}" y="${oy+20}" text-anchor="middle" font-size="12.5" font-weight="700">One glucose molecule</text>`;
+   const V=[];for(let k=0;k<6;k++){const an=(-90+60*k)*DEG;V.push([cx+rr*Math.cos(an),cy+rr*Math.sin(an),an])}
+   g+=`<path d="M${V.map(v=>f1(v[0])+' '+f1(v[1])).join('L')}Z" fill="light-dark(#fef9c3,#3b3212)" stroke="var(--ink)" stroke-width="2"/>`;
+   const subs=[0,2,3,4,5],bonds=[],hb='';let wat='',hbs='';
+   subs.forEach((k,j)=>{const [vx,vy,an]=V[k],dx=Math.cos(an),dy=Math.sin(an);let bx=vx,by=vy;
+    if(k==0){bx=vx+dx*16;by=vy+dy*16;g+=`<line x1="${f1(vx)}" y1="${f1(vy)}" x2="${f1(bx)}" y2="${f1(by)}" stroke="var(--ink)" stroke-width="2"/><circle cx="${f1(bx)}" cy="${f1(by)}" r="3" fill="var(--ink)"/>`}
+    const Ox=bx+dx*20,Oy=by+dy*20,ha=an+(j%2?-.5:.5),Hx=Ox+14*Math.cos(ha),Hy=Oy+14*Math.sin(ha),sg=j%2?-1:1;
+    g+=`<line x1="${f1(bx)}" y1="${f1(by)}" x2="${f1(Ox)}" y2="${f1(Oy)}" stroke="var(--ink)" stroke-width="2"/><line x1="${f1(Ox)}" y1="${f1(Oy)}" x2="${f1(Hx)}" y2="${f1(Hy)}" stroke="var(--ink)" stroke-width="2"/><circle cx="${f1(Ox)}" cy="${f1(Oy)}" r="7.5" fill="var(--O)"/><circle cx="${f1(Hx)}" cy="${f1(Hy)}" r="4.8" fill="#fff" stroke="var(--ink)" stroke-width="1"/>`;
+    g+=`<text x="${f1(Ox+dy*14*sg)}" y="${f1(Oy-dx*14*sg+4)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--dneg)">δ−</text><text x="${f1(Hx-Math.sin(ha)*11*sg)}" y="${f1(Hy+Math.cos(ha)*11*sg+4)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--dpos)">δ+</text>`;
+    const A=ez((P*2.4-j*.16)/.5),far=1-A;
+    if(j%2==0){const ox2=Math.cos(an-sg*.75),oy2=Math.sin(an-sg*.75),tx=Ox+ox2*40,ty=Oy+oy2*40,fx=cx+dx*150,fy=cy+dy*150,wx=lerp(fx,tx,A),wy=lerp(fy,ty,A),toO=Math.atan2(Oy-wy,Ox-wx),wa=toO+HA;
+     if(A>.01)wat+=wm(wx,wy,wa+far*3,.75,Math.min(1,A*2));const h1x=wx+15*.75*Math.cos(wa-HA),h1y=wy+15*.75*Math.sin(wa-HA);if(A>.9)hbs+=`<line x1="${f1(h1x)}" y1="${f1(h1y)}" x2="${f1(Ox)}" y2="${f1(Oy)}" stroke="var(--hbond)" stroke-width="2.4" stroke-dasharray="3 3" opacity="${f1((A-.9)*10)}"/>`}
+    else{const ux=Math.cos(ha),uy=Math.sin(ha),tx=Hx+ux*22,ty=Hy+uy*22,fx=cx+ux*150,fy=cy+uy*150,wx=lerp(fx,tx,A),wy=lerp(fy,ty,A),wa=Math.atan2(uy,ux);
+     if(A>.01)wat+=wm(wx,wy,wa+far*3,.75,Math.min(1,A*2));if(A>.9)hbs+=`<line x1="${f1(Hx)}" y1="${f1(Hy)}" x2="${f1(wx-ux*7)}" y2="${f1(wy-uy*7)}" stroke="var(--hbond)" stroke-width="2.4" stroke-dasharray="3 3" opacity="${f1((A-.9)*10)}"/>`}});
+   const V1=V[1];g+=`<circle cx="${f1(V1[0])}" cy="${f1(V1[1])}" r="7.5" fill="var(--O)"/><text x="${f1(V1[0]+12)}" y="${f1(V1[1]-6)}" font-size="10.5" font-weight="700" fill="var(--dneg)">δ−</text>`;
+   s+=`<defs><clipPath id="glin"><rect x="${ox}" y="${oy}" width="${W}" height="${Hh}" rx="12"/></clipPath></defs>`+g+`<g clip-path="url(#glin)">${hbs}${wat}</g>`;
+   s+=`<text x="${cx}" y="${oy+Hh-26}" text-anchor="middle" font-size="11" fill="var(--ink)"><tspan font-weight="700" fill="var(--dneg)">δ−</tspan> O ← water’s <tspan font-weight="700" fill="var(--dpos)">δ+</tspan> H</text><text x="${cx}" y="${oy+Hh-10}" text-anchor="middle" font-size="11" fill="var(--ink)"><tspan font-weight="700" fill="var(--dpos)">δ+</tspan> H ← water’s <tspan font-weight="700" fill="var(--dneg)">δ−</tspan> O</text>`}
   $('#sorl').textContent=`${done} of 16 dissolved`}
  $('#sosv').innerHTML=s;
  const c=soS=='salt'?(P<.05?'A salt crystal is a lattice of Na⁺ and Cl⁻ ions held by ionic bonds. Press <b>Dissolve</b>.':'Water molecules are always moving. Attracted by the charges, they move in between the ions, starting with those at the edges. Their <b>δ− oxygen</b> ends face the positive Na⁺ ions and their <b>δ+ hydrogen</b> ends face the negative Cl⁻ ions. These attractions pull the ions out of the crystal, and each ion stays wrapped in a <b>hydration shell</b>.')
-  :soS=='glu'?(P<.05?'Glucose molecules have many polar –OH groups. Press <b>Dissolve</b>.':'Water molecules form <b>hydrogen bonds</b> with the –OH groups of each glucose molecule and pull it away from the others. Glucose dissolves, which is why it can be carried in blood plasma.')
+  :soS=='glu'?(P<.05?'Glucose molecules have many polar –OH groups, with partial charges shown in the inset. Press <b>Dissolve</b>.':'Each –OH group of glucose is polar: its oxygen is <b>δ−</b> and its hydrogen is <b>δ+</b> (see the inset). Water molecules line up to match: a water <b>δ+ hydrogen</b> bonds to a glucose δ− oxygen, and a water <b>δ− oxygen</b> bonds to a glucose δ+ hydrogen. These <b>hydrogen bonds</b> pull each glucose molecule away from the others. Glucose dissolves, which is why it can be carried in blood plasma.')
   :(P<.05?'Oil molecules are non-polar. Press <b>Dissolve</b> to stir them in.':'Oil molecules have no charges to attract water. Water molecules hydrogen bond to <b>each other</b> instead, pushing the oil droplets together until they form a separate layer. Oil is <b>insoluble</b> in water.');
  cap('#socap',c)}
 seg('#sosub',b=>{soS=b.dataset.s;soP=0;soPlay=0;$('#sosl').value=0;mkParts();drawSo()});
