@@ -420,25 +420,31 @@ let soS='salt',soP=0,soPlay=0;let seed=3;const rnd=()=>{seed=(seed*16807)%214748
 const BG=[];for(let i=0;i<34;i++)BG.push([30+rnd()*700,60+rnd()*320,rnd()*6.28]);
 const PART=[];function mkParts(){PART.length=0;seed=11;const cx=380,cy=290;
  for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=cx-60+c*40,y=cy-60+r*40,edge=Math.min(r,c,3-r,3-c);PART.push({x,y,ion:(r+c)%2?'cl':'na',t0:edge*.28+rnd()*.25,i:r*4+c})}
- const slots=[];for(let a=0;a<4;a++)for(let b=0;b<4;b++)slots.push([100+b*186+(a%2?60:0)+rnd()*20-10,112+a*76+rnd()*12-6]);for(let k=slots.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[slots[k],slots[j]]=[slots[j],slots[k]]}PART.forEach((q,k)=>{q.tx=slots[k][0];q.ty=slots[k][1]})}
+ const slots=[];for(let a=0;a<4;a++)for(let b=0;b<4;b++)slots.push([100+b*186+(a%2?60:0)+rnd()*20-10,112+a*76+rnd()*12-6]);for(let k=slots.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[slots[k],slots[j]]=[slots[j],slots[k]]}PART.forEach((q,k)=>{q.tx=slots[k][0];q.ty=slots[k][1]});
+ WP.length=0;seed=29;while(WP.length<140){const x=24+rnd()*712,y=64+rnd()*322;if(x>292&&x<468&&y>202&&y<378)continue;if(WP.some(w=>Math.hypot(w.bx-x,w.by-y)<26))continue;WP.push({bx:x,by:y,ph:rnd()*6.28,ph2:rnd()*6.28,f:.5+rnd()*.5,a0:rnd()*6.28,own:null})}
+ const nW=soS=='glu'?5:6;[...PART].sort((a,b)=>a.t0-b.t0).forEach(q=>{q.sh=[];for(let k=0;k<nW;k++){const an=k/nW*6.28+q.i,sx=q.x+38*Math.cos(an),sy=q.y+38*Math.sin(an);let best=null,bd=1e9;WP.forEach(w=>{if(w.own)return;const d=Math.hypot(w.bx-sx,w.by-sy);if(d<bd){bd=d;best=w}});best.own=q;best.k=k;q.sh.push(best)}})}
+const WP=[];
 mkParts();
 function drawSo(){let s='';const P=soP/1000;
- BG.forEach(([x,y,a],i)=>s+=wm(x+6*Math.sin(tm*.8+i),y+6*Math.cos(tm*.7+i*2),a+tm*.3,.8,.35));
+ const fp=w=>[w.bx+22*Math.sin(tm*w.f+w.ph),w.by+18*Math.cos(tm*w.f*.9+w.ph2),w.a0+tm*w.f];
+ if(soS=='oil')WP.forEach(w=>{const [x,y,a]=fp(w);s+=wm(x,y,a,.8,.6)});
  let done=0;
  if(soS=='oil'){const n=8;for(let k=0;k<n;k++){const sx=120+k*72,sy=320-(k%3)*40,t=ez(P*1.3-k*.04),x=lerp(sx,380+(k-3.5)*44,t),y=lerp(sy,92,t),r=lerp(16,24,t);s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#facc15" stroke="#a16207" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+4)}" font-size="10.5" text-anchor="middle" font-weight="700" fill="#713f12">oil</text>`}
   if(P>.85)s+=`<text x="380" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sc)">oil forms a separate layer on top</text>`;
   s+=`<text x="380" y="30" text-anchor="middle" font-size="16" font-weight="700">Oil in water: does not dissolve</text>`;$('#sorl').textContent=P>.85?'separated':'';}
- else{PART.forEach(q=>{const t=ez((P*1.6-q.t0)/.6);if(t>.98)done++;const x=lerp(q.x,q.tx,t)+(t>0?4*Math.sin(tm*1.5+q.i):0),y=lerp(q.y,q.ty,t)+(t>0?4*Math.cos(tm*1.3+q.i):0);
-   if(t>0){const nW=soS=='salt'?6:5;for(let k=0;k<nW;k++){const a=k/nW*6.28+q.i,rr=soS=='salt'?(q.ion=='na'?34:40):38,wx=x+rr*Math.cos(a),wy=y+rr*Math.sin(a);
-     const face=soS=='glu'?a+Math.PI+HA:q.ion=='na'?a:a+Math.PI;s+=wm(wx,wy,soS=='salt'&&q.ion=='na'?a:face,.85,t);
-     if(soS=='glu')s+=`<line x1="${f1(x+14*Math.cos(a))}" y1="${f1(y+14*Math.sin(a))}" x2="${f1(wx-8*Math.cos(a))}" y2="${f1(wy-8*Math.sin(a))}" stroke="var(--hbond)" stroke-width="2" stroke-dasharray="3 3" opacity="${f1(t)}"/>`}}
+ else{const pos=new Map();PART.forEach(q=>{const S=P*2.25-q.t0*2,a=ez(S/.4),t=ez((S-.35)/.75);q.a=a;q.t=t;if(t>.98)done++;q.cx=lerp(q.x,q.tx,t)+(t>0?4*Math.sin(tm*1.5+q.i):0);q.cy=lerp(q.y,q.ty,t)+(t>0?4*Math.cos(tm*1.3+q.i):0)});
+  WP.forEach(w=>{const [fx,fy,fa]=fp(w);const q=w.own;if(!q||q.a<=0){s+=wm(fx,fy,fa,.8,.6);return}
+    const nW=q.sh.length,an=w.k/nW*6.28+q.i+(q.t>0?.15*Math.sin(tm+q.i):0),rr=soS=='salt'?(q.ion=='na'?34:40):38,sx=q.cx+rr*Math.cos(an),sy=q.cy+rr*Math.sin(an),face=soS=='glu'?an+Math.PI+HA:q.ion=='na'?an:an+Math.PI;
+    let da=face-fa;da=Math.atan2(Math.sin(da),Math.cos(da));const x=lerp(fx,sx,q.a),y=lerp(fy,sy,q.a);s+=wm(x,y,fa+da*q.a,lerp(.8,.85,q.a),lerp(.6,1,q.a));
+    if(soS=='glu'&&q.a>.9)s+=`<line x1="${f1(q.cx+14*Math.cos(an))}" y1="${f1(q.cy+14*Math.sin(an))}" x2="${f1(x-8*Math.cos(an))}" y2="${f1(y-8*Math.sin(an))}" stroke="var(--hbond)" stroke-width="2" stroke-dasharray="3 3" opacity="${f1((q.a-.9)*10)}"/>`});
+  PART.forEach(q=>{const x=q.cx,y=q.cy;
    if(soS=='salt'){const na=q.ion=='na';s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${na?13:17}" fill="${na?'#a78bfa':'#4ade80'}" stroke="${na?'#5b21b6':'#15803d'}" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+4.5)}" font-size="${na?11:12}" font-weight="700" text-anchor="middle" fill="#15181e">${na?'Na⁺':'Cl⁻'}</text>`}
    else{let hx='';for(let k=0;k<6;k++){const a=k*60*DEG+30*DEG;hx+=(k?'L':'M')+f1(x+14*Math.cos(a))+' '+f1(y+14*Math.sin(a))}s+=`<path d="${hx}Z" fill="light-dark(#fde68a,#a16207)" stroke="#a16207" stroke-width="2"/><text x="${f1(x)}" y="${f1(y+4)}" font-size="9" font-weight="700" text-anchor="middle" fill="#15181e">Glc</text>`}});
   s+=`<text x="380" y="30" text-anchor="middle" font-size="16" font-weight="700">${soS=='salt'?'Salt (NaCl) dissolving':'Glucose dissolving'}</text>`;
   if(P>.2&&soS=='salt'){s+=`<g transform="translate(14 40)"><rect width="186" height="58" rx="10" fill="var(--bg)" stroke="var(--line)"/><text x="10" y="22" font-size="12">δ− O faces <tspan font-weight="700" fill="#7c3aed">Na⁺</tspan></text><text x="10" y="42" font-size="12">δ+ H faces <tspan font-weight="700" fill="#15803d">Cl⁻</tspan></text></g>`}
   $('#sorl').textContent=`${done} of 16 dissolved`}
  $('#sosv').innerHTML=s;
- const c=soS=='salt'?(P<.05?'A salt crystal is a lattice of Na⁺ and Cl⁻ ions held by ionic bonds. Press <b>Dissolve</b>.':'Water molecules surround each ion. Their <b>δ− oxygen</b> ends face the positive Na⁺ ions and their <b>δ+ hydrogen</b> ends face the negative Cl⁻ ions. These attractions pull the ions out of the crystal, and each ion stays wrapped in a <b>hydration shell</b>.')
+ const c=soS=='salt'?(P<.05?'A salt crystal is a lattice of Na⁺ and Cl⁻ ions held by ionic bonds. Press <b>Dissolve</b>.':'Water molecules are always moving. Attracted by the charges, they move in between the ions, starting with those at the edges. Their <b>δ− oxygen</b> ends face the positive Na⁺ ions and their <b>δ+ hydrogen</b> ends face the negative Cl⁻ ions. These attractions pull the ions out of the crystal, and each ion stays wrapped in a <b>hydration shell</b>.')
   :soS=='glu'?(P<.05?'Glucose molecules have many polar –OH groups. Press <b>Dissolve</b>.':'Water molecules form <b>hydrogen bonds</b> with the –OH groups of each glucose molecule and pull it away from the others. Glucose dissolves, which is why it can be carried in blood plasma.')
   :(P<.05?'Oil molecules are non-polar. Press <b>Dissolve</b> to stir them in.':'Oil molecules have no charges to attract water. Water molecules hydrogen bond to <b>each other</b> instead, pushing the oil droplets together until they form a separate layer. Oil is <b>insoluble</b> in water.');
  cap('#socap',c)}
