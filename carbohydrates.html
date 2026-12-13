@@ -224,7 +224,7 @@ input[type=range]{flex:1 1 220px;accent-color:var(--ox);height:44px;margin:0}
 #yref th,#yref td{border:1px solid var(--line,#ccc);padding:6px 8px;text-align:center}
 #yref .yt td{text-align:left}#yref .yt tr.cur th{background:color-mix(in srgb,var(--antiA) 18%,transparent)}
 #yref .yi{display:inline-flex;align-items:center;gap:4px;margin-right:10px;white-space:nowrap}#yref .none{opacity:.6;font-style:italic}
-#yref .ym{max-width:440px}#yref .ym th.corner{font-size:12px;font-weight:600}
+#yref .ym{max-width:440px}#yref .ym .ylab{font-size:15px;letter-spacing:.04em;background:light-dark(#f1f5f9,#1e293b)}#yref .ym .yvert{width:34px;padding:4px}#yref .ym .yvert span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block}#yref .ym th.corner{font-size:12px;font-weight:600}
 #yref .ym button{width:100%;min-width:44px;padding:8px 0;border-radius:8px;border:2px solid transparent;font-size:18px;font-weight:800;cursor:pointer}
 #yref .ym .ok{background:light-dark(#dcfce7,#14532d);color:light-dark(#15803d,#86efac)}#yref .ym .no{background:light-dark(#fee2e2,#7f1d1d);color:light-dark(#b91c1c,#fca5a5)}
 #yref .ym .cur{border-color:currentColor;box-shadow:0 0 0 2px currentColor inset}
@@ -1400,8 +1400,8 @@ function yRefDraw(){const el=$('#yref');if(!el)return;if(yTab!='abo'){el.hidden=
   '</tbody></table><p class="ynote">Your plasma never has antibodies against your own antigens, but it does have antibodies against the ones you lack.</p></div>'}
  {const G=['O','A','B','AB'],rv=yMs=='reveal',ck=yMs=='checked';let right=0,filled=0;
   H+='<div><h3>ABO Matrix: which donor blood can each recipient receive?</h3><div class="ymbar"><div class="seg" role="group" aria-label="Matrix mode"><button data-ym="quiz" aria-pressed="'+!rv+'">Challenge me</button><button data-ym="reveal" aria-pressed="'+rv+'">Reveal answers</button></div>'+(rv?'':'<button class="go" id="ymsub">Submit</button><button id="ymclr">Clear</button>')+'</div>'+
-  '<table class="ym"><thead><tr><th class="corner">Recipient ↓ &nbsp; Donor →</th>'+G.map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody>'+
-  G.map(r=>'<tr><th>'+r+'</th>'+G.map(d=>{const ok=yOK(d,r),cur=d==yDon&&r==yRec,key=d+'>'+r,g=yMq[key];let cls,txt,lab;
+  '<table class="ym"><thead><tr><th class="corner" colspan="2" rowspan="2"></th><th colspan="4" class="ylab">Donor</th></tr><tr>'+G.map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody>'+
+  G.map((r,ri)=>'<tr>'+(ri?'':'<th rowspan="4" class="ylab yvert"><span>Recipient</span></th>')+'<th>'+r+'</th>'+G.map(d=>{const ok=yOK(d,r),cur=d==yDon&&r==yRec,key=d+'>'+r,g=yMq[key];let cls,txt,lab;
    if(rv){cls=ok?'ok':'no';txt=ok?'✓':'✗';lab=ok?'compatible':'agglutination'}
    else{cls=g=='y'?'gy':g=='n'?'gn':'gq';txt=g=='y'?'✓':g=='n'?'✗':'?';lab=g=='y'?'your answer: compatible':g=='n'?'your answer: agglutination':'not answered';if(g)filled++;
     if(ck){const good=g&&(g=='y')==ok;if(good)right++;cls+=good?' right':' wrong'}}
