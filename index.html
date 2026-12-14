@@ -17,6 +17,7 @@ main{padding:32px max(5vw,16px) 56px;display:grid;grid-template-columns:repeat(4
 a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:22px}
 a.card:hover,a.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 a.card h2{font-size:24px;color:var(--c)}a.card p{margin:10px 0 0;color:var(--mute);font-size:16px}a.card ul{margin:10px 0 0;padding-left:1.1em;font-size:15.5px}
+.quizcta{max-width:1300px;margin:0 auto 40px;padding:0 max(5vw,16px)}.quizcta a{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:linear-gradient(120deg,#4c1d95,#7c3aed 55%,#a21caf);border-radius:18px;padding:24px 28px;box-shadow:0 6px 0 #3b0764}.quizcta a:hover{filter:brightness(1.08)}.quizcta a:focus-visible{outline:3px solid #facc15;outline-offset:3px}.quizcta .em{font-size:48px;line-height:1}.quizcta h2{font-size:clamp(24px,3vw,32px);color:#fff}.quizcta p{margin:4px 0 0;color:#ede9fe;font-size:16.5px;max-width:52ch}.quizcta .btn{background:#facc15;color:#1e1b4b;font:700 19px Lexend,system-ui,sans-serif;border-radius:999px;padding:11px 24px;white-space:nowrap}
 footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:15px;text-align:center}
 </style></head><body>
 <header><div class="topsearch"><div data-bvsearch></div></div><h1><img src="logo.webp" width="590" height="700" alt="Biology Visualizers"></h1><p>Interactive pages for exploring the molecules of life: drag, slide and play to see how structure explains function.</p></header>
@@ -26,6 +27,7 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:15px;text-align:
 <a class="card" href="lipids.html" style="--c:light-dark(#b45309,#fbbf24)"><h2>Lipids</h2><p>Fats, oils and membranes.</p><ul><li>Hydrophobic properties</li><li>Triglycerides</li><li>Fatty acids</li><li>Cis &amp; trans fats</li><li>Energy storage</li><li>Lipid bilayer</li><li>Steroids</li></ul></a>
 <a class="card" href="proteins.html" style="--c:light-dark(#be185d,#f472b6)"><h2>Proteins</h2><p>From amino acids to denaturation.</p><ul><li>The 20 amino acids</li><li>Peptide bonds</li><li>Essential amino acids</li><li>Protein diversity</li><li>Effect on structure (denaturation)</li></ul></a>
 </main>
+<section class="quizcta"><a href="quiz.html"><span class="em">🧠</span><span><h2>Test your knowledge</h2><p>Play a 3-level game or keep going in continuous mode. Pick all four visualizers or just the sections you want.</p></span><span class="btn">Start the quiz ▶</span></a></section>
 <footer>Simplified models for learning: drawings and animations are not to scale.</footer>
 <script data-goatcounter="https://biologyvisualizer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="search.js" defer></script>

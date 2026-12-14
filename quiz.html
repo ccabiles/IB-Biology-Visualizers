@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test Your Knowledge · Biology Visualizers</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Bio Visualizers">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101318);--ink:light-dark(#15181e,#e8ebf0);--mute:light-dark(#5a6170,#9ca5b4);--panel:light-dark(#f4f5f7,#181d25);--line:light-dark(#d8dbe1,#2c333f);--good:light-dark(#15803d,#4ade80);--goodbg:light-dark(#dcfce7,#14532d);--bad:light-dark(#b91c1c,#f87171);--badbg:light-dark(#fee2e2,#7f1d1d);--acc:#7c3aed;--gold:#f59e0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.2;margin:0}
+header{background:#0c1426;color:#fff;padding:18px max(4vw,16px) 26px}
+.vbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}.vbar a{display:inline-block;background:var(--vc);color:#fff!important;font-weight:700;font-size:15.5px;text-decoration:none;border:2px solid rgba(255,255,255,.85);border-radius:999px;padding:7px 16px;line-height:1.2}.vbar a:hover{filter:brightness(1.15)}.vbar a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header h1{font-size:clamp(30px,4.6vw,46px)}header h1 span{color:#c4b5fd}header p{margin:8px 0 0;color:#cbd5e1;max-width:62ch}
+main{max-width:980px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 18px}
+.panel>h2{font-size:21px;margin:0 0 12px;color:var(--acc)}
+@supports (color:light-dark(#000,#fff)){.panel>h2{color:light-dark(#6d28d9,#c4b5fd)}}
+button{font:inherit;cursor:pointer}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:640px){.modes{grid-template-columns:1fr}}
+.mode{text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:16px}
+.mode[aria-pressed=true]{border-color:light-dark(#7c3aed,#a78bfa);box-shadow:0 0 0 3px light-dark(#ede9fe,#2e1065)}
+.mode b{display:block;font-family:Lexend,system-ui,sans-serif;font-size:20px;margin-bottom:4px}.mode span{color:var(--mute);font-size:15.5px}.mode .best{display:block;margin-top:8px;font-size:14px;color:light-dark(#b45309,#fbbf24);font-weight:700}
+.allrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.pill{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15.5px;font-weight:700}.pill:hover{border-color:var(--mute)}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:640px){.vgrid{grid-template-columns:1fr}}
+.vbox{background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--vc);border-radius:12px;padding:12px 14px}
+.vbox>label{display:flex;gap:10px;align-items:center;font-family:Lexend,system-ui,sans-serif;font-weight:700;font-size:19px;color:var(--vc);cursor:pointer}
+.vbox ul{list-style:none;margin:8px 0 0;padding:0 0 0 4px;display:grid;gap:2px}.vbox li label{display:flex;gap:9px;align-items:center;font-size:15.5px;cursor:pointer;padding:2px 0}
+.vbox .n{margin-left:auto;color:var(--mute);font-size:13px;font-weight:400;font-family:inherit}
+input[type=checkbox]{width:19px;height:19px;accent-color:#7c3aed;flex:none}
+.startrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.count{color:var(--mute);font-size:16px}
+.go{background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 28px;font-weight:700;font-size:19px;box-shadow:0 4px 0 #5b21b6}.go:hover{filter:brightness(1.1)}.go:active{transform:translateY(2px);box-shadow:0 2px 0 #5b21b6}.go:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:10px 20px;font-weight:700;font-size:16px}
+/* play */
+.hud{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.hud .stat{display:flex;flex-direction:column;align-items:center;min-width:64px}.hud .stat small{font-size:12.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.hud .stat b{font-family:Lexend,system-ui,sans-serif;font-size:23px}
+.hearts{font-size:22px;letter-spacing:2px}.hearts .lost{filter:grayscale(1);opacity:.3}
+.lvl{font-family:Lexend,system-ui,sans-serif;font-weight:700;font-size:15px;border-radius:999px;padding:4px 12px;color:#fff}
+.l1{background:#16a34a}.l2{background:#d97706}.l3{background:#dc2626}
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--line);display:block}.dots i.ok{background:#16a34a}.dots i.no{background:#dc2626}.dots i.cur{outline:3px solid #7c3aed;outline-offset:1px}
+.qcard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.tag{display:inline-block;color:#fff;font-weight:700;font-size:13.5px;border-radius:999px;padding:2px 11px;margin:0 8px 0 0}.tag2{color:var(--mute);font-size:14.5px}
+.qtext{font-family:Lexend,system-ui,sans-serif;font-weight:500;font-size:clamp(20px,2.6vw,25px);margin:12px 0 18px}
+.ans{display:grid;gap:10px}
+.ans button{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.4;transition:transform .1s}
+.ans button:hover:not(:disabled){border-color:#7c3aed;transform:translateY(-1px)}
+.ans button kbd{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font:700 14px Lexend,system-ui,sans-serif}
+.ans button.right{border-color:var(--good);background:var(--goodbg)}.ans button.wrong{border-color:var(--bad);background:var(--badbg)}.ans button:disabled{cursor:default}.ans button.dim{opacity:.55}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;border:2px solid}.fb.ok{border-color:var(--good);background:var(--goodbg)}.fb.no{border-color:var(--bad);background:var(--badbg)}
+.fb h3{font-size:19px;margin:0 0 4px}.fb p{margin:0 0 8px}.fb a{color:inherit;font-weight:700}
+.nextrow{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pop{position:absolute;right:24px;top:14px;font:700 26px Lexend,system-ui,sans-serif;color:var(--good);pointer-events:none;animation:pop 1s ease-out forwards}
+@keyframes pop{from{opacity:1;transform:translateY(0) scale(1.2)}to{opacity:0;transform:translateY(-40px) scale(1)}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.big{text-align:center;padding:30px 20px}.big .em{font-size:64px;line-height:1}.big h2{font-size:clamp(28px,4vw,38px);margin:10px 0 6px}.big p{color:var(--mute);margin:0 auto 16px;max-width:52ch}
+.stars{font-size:46px;letter-spacing:6px}.stars .off{filter:grayscale(1);opacity:.25}
+.sumgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}@media (max-width:640px){.sumgrid{grid-template-columns:repeat(2,1fr)}}
+.sumgrid div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.sumgrid small{display:block;color:var(--mute);font-size:13px}.sumgrid b{font:700 26px Lexend,system-ui,sans-serif}
+.newbest{display:inline-block;background:var(--gold);color:#111;font-weight:700;border-radius:999px;padding:3px 12px;margin-bottom:6px}
+.bars{text-align:left;max-width:520px;margin:0 auto 12px}.bars div{display:grid;grid-template-columns:120px 1fr 52px;gap:10px;align-items:center;font-size:15px;margin:6px 0}.bars span.t{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bars span.t i{display:block;height:100%}
+.missed{text-align:left;max-width:680px;margin:14px auto 0}.missed h3{font-size:18px;margin:0 0 6px}.missed li{margin:0 0 8px;font-size:15.5px}.missed a{font-weight:700;color:inherit}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.pop,.shake,.confetti i{animation:none}.confetti{display:none}}
+footer{color:var(--mute);font-size:15px;text-align:center;padding:0 16px 40px}
+[hidden]{display:none!important}
+</style></head><body>
+<header>
+<nav class="vbar" aria-label="All visualizers"><a href="index.html" style="--vc:#0c1426">⌂ Home</a><a href="water.html" style="--vc:#0369a1">Water</a><a href="carbohydrates.html" style="--vc:#c2410c">Carbohydrates</a><a href="lipids.html" style="--vc:#b45309">Lipids</a><a href="proteins.html" style="--vc:#be185d">Proteins</a></nav>
+<h1>🧠 Test Your <span>Knowledge</span></h1>
+<p>Choose a mode and the topics you want, then answer questions on water, carbohydrates, lipids and proteins. After every answer you can jump to the visualizer section that explains it.</p>
+</header>
+<main>
+<!-- SETUP -->
+<section id="setup">
+ <div class="panel"><h2>1 · Choose a mode</h2>
+  <div class="modes">
+   <button class="mode" data-mode="game" aria-pressed="true"><b>🎮 Game mode</b><span>3 levels of 5 questions: Easy, then Medium, then Hard. You have 3 hearts, and streaks earn bonus points.</span><span class="best" data-best="game"></span></button>
+   <button class="mode" data-mode="cont" aria-pressed="false"><b>♾️ Continuous mode</b><span>Keep going as long as you like. Questions get harder after a streak and easier after a mistake. Stop any time.</span><span class="best" data-best="cont"></span></button>
+  </div></div>
+ <div class="panel"><h2>2 · Choose the content</h2>
+  <div class="allrow"><button class="pill" id="selall">✓ All content</button><button class="pill" id="selnone">Clear all</button></div>
+  <div class="vgrid" id="vgrid"></div>
+ </div>
+ <div class="panel startrow"><span class="count" id="count"></span><button class="go" id="start">Start ▶</button></div>
+</section>
+<!-- PLAY -->
+<section id="play" hidden>
+ <div class="hud">
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="lvl" id="lvl"></span><div class="dots" id="dots"></div><span class="tag2" id="qnum"></span></div>
+  <div style="display:flex;gap:14px;align-items:center">
+   <div class="stat"><small>Score</small><b id="score">0</b></div>
+   <div class="stat"><small>Streak</small><b id="streak">0</b></div>
+   <div class="stat" id="heartsbox"><small>Hearts</small><span class="hearts" id="hearts"></span></div>
+  </div>
+ </div>
+ <div class="qcard" id="qcard">
+  <div><span class="tag" id="qtag"></span><span class="tag2" id="qsec"></span></div>
+  <div class="qtext" id="qtext"></div>
+  <div class="ans" id="ans"></div>
+  <div id="fb"></div>
+  <div class="nextrow"><button class="ghost" id="quit">End session</button><button class="go" id="next" hidden>Next ▶</button></div>
+ </div>
+</section>
+<!-- BETWEEN LEVELS / RESULTS -->
+<section id="msg" class="panel big" hidden></section>
+</main>
+<footer>Questions are based on the content of the four visualizers. Keys: 1–4 to answer, Enter for the next question.</footer>
+<script src="quiz-bank.js"></script>
+<script>
+{
+const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const V=window.QB_VIS,SEC={};V.forEach(v=>v.s.forEach(([id,n])=>SEC[id]={v,n}));
+const Q=window.QB.map((a,i)=>({i,s:a[0],l:a[1],q:a[2],ans:[a[3],a[4],a[5],a[6]],ex:a[7]})).filter(q=>SEC[q.s]);
+const LV=['','Easy','Medium','Hard'],PTS=[0,10,20,30];
+const store={get(k,d){try{const v=localStorage.getItem('bvq-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bvq-'+k,JSON.stringify(v))}catch(e){}}};
+let mode=store.get('mode','game'),sel=new Set(store.get('sel',Object.keys(SEC)));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// ---------- setup ----------
+function buildSetup(){
+ $('#vgrid').innerHTML=V.map(v=>`<div class="vbox" style="--vc:${v.c}"><label><input type="checkbox" data-v="${v.k}"> ${v.n}<span class="n" data-vn="${v.k}"></span></label><ul>${v.s.map(([id,n])=>`<li><label><input type="checkbox" data-s="${id}"> ${esc(n)}<span class="n">${Q.filter(q=>q.s==id).length} Qs</span></label></li>`).join('')}</ul></div>`).join('');
+ $('#vgrid').addEventListener('change',e=>{const t=e.target;if(t.dataset.s){t.checked?sel.add(t.dataset.s):sel.delete(t.dataset.s)}else if(t.dataset.v){const v=V.find(v=>v.k==t.dataset.v);v.s.forEach(([id])=>t.checked?sel.add(id):sel.delete(id))}syncSetup()});
+ document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;syncSetup()}));
+ $('#selall').onclick=()=>{sel=new Set(Object.keys(SEC));syncSetup()};$('#selnone').onclick=()=>{sel.clear();syncSetup()};
+ $('#start').onclick=start;syncSetup()}
+function pool(){return Q.filter(q=>sel.has(q.s))}
+function syncSetup(){
+ document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==mode));
+ document.querySelectorAll('[data-s]').forEach(c=>c.checked=sel.has(c.dataset.s));
+ V.forEach(v=>{const c=document.querySelector(`[data-v="${v.k}"]`),n=v.s.filter(([id])=>sel.has(id)).length;c.checked=n==v.s.length;c.indeterminate=n>0&&n<v.s.length;document.querySelector(`[data-vn="${v.k}"]`).textContent=`${n} of ${v.s.length} sections`});
+ const P=pool(),sc=sel.size;
+ $('#count').innerHTML=sc?`<b>${P.length} questions</b> from ${sc} section${sc>1?'s':''}`+(mode=='game'&&P.length<15?` · game will be shorter than 15 questions`:''):'Select at least one section to start.';
+ $('#start').disabled=!P.length;
+ ['game','cont'].forEach(m=>{const b=store.get('best-'+m,0);document.querySelector(`[data-best="${m}"]`).textContent=b?`🏆 Best score: ${b}`:''});
+ store.set('mode',mode);store.set('sel',[...sel])}
+// ---------- game state ----------
+let G=null;
+function start(){const P=pool();if(!P.length)return;
+ G={mode,score:0,streak:0,best:0,hearts:3,right:0,total:0,per:{},missed:[],used:new Set(),lv:1,run:0,levels:[],li:0,qi:0,res:[]};
+ if(mode=='game'){const left=new Set(P);const take=(L,n)=>{const out=[];for(const d of [0,1,2]){const c=shuffle([...left].filter(q=>Math.abs(q.l-L)==d));for(const q of c){if(out.length>=n)break;out.push(q);left.delete(q)}if(out.length>=n)break}return out.sort((a,b)=>a.l-b.l)};
+  for(const L of [1,2,3]){const qs=take(L,5);if(qs.length)G.levels.push({L,qs})}}
+ $('#setup').hidden=true;$('#msg').hidden=true;$('#play').hidden=false;$('#heartsbox').hidden=mode!='game';
+ if(mode=='game')startLevel();else nextCont()}
+function startLevel(){G.qi=0;G.res=[];G.lvRight=0;show(G.levels[G.li].qs[0])}
+function nextCont(){const P=pool();let c=P.filter(q=>!G.used.has(q.i));if(!c.length){G.used.clear();c=P}
+ for(const d of [0,1,2]){const m=c.filter(q=>Math.abs(q.l-G.lv)==d);if(m.length){show(m[Math.floor(Math.random()*m.length)]);return}}}
+let cur=null,order=[],answered=false;
+function show(q){cur=q;answered=false;G.used.add(q.i);order=shuffle([0,1,2,3]);const v=SEC[q.s].v;
+ $('#play').hidden=false;$('#msg').hidden=true;
+ $('#qtag').textContent=v.n;$('#qtag').style.background=v.c;$('#qsec').textContent=SEC[q.s].n;
+ $('#qtext').textContent=q.q;
+ $('#ans').innerHTML=order.map((k,j)=>`<button data-k="${k}"><kbd>${j+1}</kbd><span>${esc(q.ans[k])}</span></button>`).join('');
+ $('#fb').innerHTML='';$('#next').hidden=true;
+ const L=q.l;$('#lvl').className='lvl l'+L;
+ if(G.mode=='game'){const lv=G.levels[G.li];$('#lvl').textContent=`Level ${G.li+1} of ${G.levels.length} · ${LV[lv.L]}`;
+  $('#dots').innerHTML=lv.qs.map((_,j)=>`<i class="${G.res[j]==null?(j==G.qi?'cur':''):(G.res[j]?'ok':'no')}"></i>`).join('');$('#qnum').textContent=`Question ${G.qi+1} of ${lv.qs.length}`}
+ else{$('#lvl').textContent=`${LV[L]} question`;$('#dots').innerHTML='';$('#qnum').textContent=`Question ${G.total+1}`}
+ hud();{const r=$('#play').getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)$('#play').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}const f=$('#ans button');if(f&&matchMedia('(pointer:fine)').matches)f.focus({preventScroll:true})}
+function hud(){$('#score').textContent=G.score;$('#streak').textContent=G.streak>=2?G.streak+' 🔥':G.streak;
+ $('#hearts').innerHTML=[0,1,2].map(i=>`<span class="${i<G.hearts?'':'lost'}">❤️</span>`).join('')}
+function answer(k){if(answered)return;answered=true;const q=cur,ok=k==0,v=SEC[q.s].v;G.total++;
+ const pv=G.per[v.k]||(G.per[v.k]={r:0,t:0,v});pv.t++;
+ document.querySelectorAll('#ans button').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk==0)b.classList.add('right');else if(kk==k)b.classList.add('wrong');else b.classList.add('dim')});
+ let gained=0;
+ if(ok){G.right++;pv.r++;G.streak++;G.best=Math.max(G.best,G.streak);gained=PTS[q.l]+5*Math.min(Math.max(G.streak-1,0),5);G.score+=gained;
+  const p=document.createElement('div');p.className='pop';p.textContent='+'+gained;$('#qcard').appendChild(p);setTimeout(()=>p.remove(),1000)}
+ else{G.streak=0;G.missed.push(q);if(G.mode=='game')G.hearts--;$('#qcard').classList.remove('shake');void $('#qcard').offsetWidth;$('#qcard').classList.add('shake')}
+ if(G.mode=='game'){G.res[G.qi]=ok;if(ok)G.lvRight++}
+ else{if(ok){G.run++;if(G.run>=3&&G.lv<3){G.lv++;G.run=0}}else{G.run=0;if(G.lv>1)G.lv--}}
+ const link=`${v.p}#${q.s}`;
+ $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><h3>${ok?(G.streak>=3?`Correct! ${G.streak} in a row 🔥`:'Correct! ✅'):'Not quite ❌'}</h3>${ok?'':`<p>The answer is: <b>${esc(q.ans[0])}</b></p>`}<p>${esc(q.ex)}</p><a href="${link}" target="_blank" rel="noopener">📖 Review: ${esc(v.n)} › ${esc(SEC[q.s].n)} ↗</a></div>`;
+ const gameEnd=G.mode=='game'&&G.hearts<=0,lvEnd=G.mode=='game'&&G.qi+1>=G.levels[G.li].qs.length;
+ $('#next').textContent=gameEnd?'See results ▶':lvEnd?(G.li+1>=G.levels.length?'Finish ▶':'Level complete ▶'):'Next ▶';
+ $('#next').hidden=false;$('#next').focus({preventScroll:true});hud();
+ if(G.mode=='game')$('#dots').innerHTML=G.levels[G.li].qs.map((_,j)=>`<i class="${G.res[j]==null?'':(G.res[j]?'ok':'no')}"></i>`).join('')}
+function next(){if(G.mode=='cont'){nextCont();return}
+ if(G.hearts<=0){results(false);return}
+ G.qi++;const lv=G.levels[G.li];if(G.qi<lv.qs.length){show(lv.qs[G.qi]);return}
+ if(G.li+1>=G.levels.length){results(true);return}
+ const r=G.lvRight,n=lv.qs.length,st=r==n?3:r>=n-1?2:r>=Math.ceil(n/2)?1:0;
+ msg(`<div class="em">${st==3?'🌟':st?'⭐':'💪'}</div><h2>Level ${G.li+1} complete!</h2><div class="stars">${[0,1,2].map(i=>`<span class="${i<st?'':'off'}">⭐</span>`).join('')}</div><p>You got ${r} of ${n} right. Score so far: <b>${G.score}</b>. Next up: <b>${LV[G.levels[G.li+1].L]}</b> questions${G.hearts<3?`, with ${G.hearts} heart${G.hearts>1?'s':''} left`:''}.</p><button class="go" id="nextlv">Start level ${G.li+2} ▶</button>`);
+ if(st==3)confetti();
+ $('#nextlv').onclick=()=>{G.li++;startLevel()};$('#nextlv').focus()}
+function msg(h){$('#play').hidden=true;const m=$('#msg');m.hidden=false;m.innerHTML=h;m.scrollIntoView({block:'start',behavior:'smooth'})}
+function results(won,quit){const acc=G.total?Math.round(100*G.right/G.total):0,key='best-'+G.mode,prev=store.get(key,0),nb=G.score>prev&&G.score>0;if(nb)store.set(key,G.score);
+ const head=G.mode=='game'?(won?`<div class="em">🏆</div><h2>You beat all ${G.levels.length} levels!</h2>`:quit?`<div class="em">🏁</div><h2>Game ended</h2><p>You stopped on level ${G.li+1} of ${G.levels.length}.</p>`:`<div class="em">💔</div><h2>Out of hearts</h2><p>You reached level ${G.li+1} of ${G.levels.length}. Review the questions below and try again.</p>`):`<div class="em">🎯</div><h2>Session complete</h2>`;
+ const bars=Object.values(G.per).map(p=>`<div><span>${esc(p.v.n)}</span><span class="t"><i style="width:${Math.round(100*p.r/p.t)}%;background:${p.v.c}"></i></span><span>${p.r}/${p.t}</span></div>`).join('');
+ const seen=new Set(),miss=G.missed.filter(q=>!seen.has(q.i)&&seen.add(q.i));
+ msg(`${head}${nb?'<div class="newbest">🏆 New best score!</div>':''}<div class="sumgrid"><div><small>Score</small><b>${G.score}</b></div><div><small>Correct</small><b>${G.right}/${G.total}</b></div><div><small>Accuracy</small><b>${acc}%</b></div><div><small>Best streak</small><b>${G.best}</b></div></div>${bars?`<div class="bars">${bars}</div>`:''}${miss.length?`<div class="missed"><h3>Questions to review</h3><ul>${miss.map(q=>{const v=SEC[q.s].v;return `<li>${esc(q.q)}<br><span style="color:var(--mute)">Answer: ${esc(q.ans[0])}</span> · <a href="${v.p}#${q.s}" target="_blank" rel="noopener">${esc(v.n)} › ${esc(SEC[q.s].n)} ↗</a></li>`}).join('')}</ul></div>`:''}<div class="nextrow" style="justify-content:center"><button class="ghost" id="again2">Change topics or mode</button><button class="go" id="again">Play again ▶</button></div>`);
+ if(won||(G.mode=='cont'&&acc>=80&&G.total>=5))confetti();
+ $('#again').onclick=start;$('#again2').onclick=()=>{$('#msg').hidden=true;$('#setup').hidden=false;syncSetup();window.scrollTo({top:0,behavior:'smooth'})}}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('div');c.className='confetti';const col=['#7c3aed','#f59e0b','#16a34a','#0369a1','#be185d','#c2410c'];
+ for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=col[i%col.length];p.style.animationDuration=(1.6+Math.random()*1.6)+'s';p.style.animationDelay=Math.random()*.5+'s';c.appendChild(p)}document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}
+$('#ans').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.k)});
+$('#next').onclick=next;
+$('#quit').onclick=()=>{if(!G)return;if(G.total==0){$('#play').hidden=true;$('#setup').hidden=false;return}results(false,true)};
+document.addEventListener('keydown',e=>{if($('#play').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(!answered&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('#ans button')[+e.key-1];if(b){e.preventDefault();answer(+b.dataset.k)}}
+ else if(answered&&e.key=='Enter'&&document.activeElement!=$('#next')&&!$('#next').hidden){e.preventDefault();next()}});
+buildSetup();
+}
+</script>
+<script data-goatcounter="https://biologyvisualizer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
