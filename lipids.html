@@ -858,14 +858,15 @@ const MOL={
  gen:{n:'Generic steroid',f:'17 carbons in 4 fused rings',db:[],me:[],c3:null,c17:null,tail:false},
  chol:{n:'Cholesterol',f:'C₂₇H₄₆O',db:[[5,6,CB]],me:[10,13],c3:'oh',c17:null,tail:true},
  test:{n:'Testosterone',f:'C₁₉H₂₈O₂',db:[[4,5,CA]],me:[10,13],c3:'ket',c17:'oh',tail:false},
+ prog:{n:'Progesterone',f:'C₂₁H₃₀O₂',db:[[4,5,CA]],me:[10,13],c3:'ket',c17:'acet',tail:false},
  estr:{n:'Estrogen (estradiol)',f:'C₁₈H₂₄O₂',db:[[1,2,CA],[3,4,CA],[5,10,CA]],me:[13],c3:'oh',c17:'oh',tail:false}};
 let view='gen',hl=true,num=false,ch=false,fade=1,build=4,bPlay=0,svis=false;const GP=v=>v=='gen'?[54,250,228]:[44,150,236];let gp=GP('gen'),gFrom=gp,gT=1;const ezs=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const DM='light-dark(#dc2626,#f87171)',DP='light-dark(#2563eb,#60a5fa)';
-function mol(type,ox,oy,L,o){const m=MOL[type],P=k=>[ox+G[k][0]*L,oy+G[k][1]*L],fs=L*.36,t=o.t,H=o.hl&&type!='gen';let g='',fg='',hg='',cg='';const dl=(p,tx,c)=>`<text x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="middle" dominant-baseline="central" font-size="${f1(Math.max(11,fs*.72))}" font-weight="700" fill="${c}">${tx}</text>`;
+function mol(type,ox,oy,L,o){const m=typeof type=='string'?MOL[type]:type,P=k=>[ox+G[k][0]*L,oy+G[k][1]*L],fs=Math.max(L*.36,o.mfs||0),t=o.t,H=o.hl&&type!='gen';let g='',fg='',hg='',cg='';const dl=(p,tx,c)=>`<text x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="middle" dominant-baseline="central" font-size="${f1(Math.max(11,fs*.72))}" font-weight="700" fill="${c}">${tx}</text>`;
  const line=(a,b,c='var(--ink)',w=L*.05,op=1)=>`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" opacity="${op}"/>`;
  const txt=(p,tx,c,f=fs,an='middle')=>`<text x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${an}" dominant-baseline="central" font-size="${f1(f)}" font-weight="700" fill="${c}">${tx}</text>`;
  const glow=(p,r,c)=>H?`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="${c}" opacity="${f1(.2*t*100)/100}"/>`:'';
- RINGS.forEach((rg,k)=>{const op=cl(o.build-k);if(op<=0)return;const pts=rg.at.map(P);
+ RINGS.forEach((rg,k)=>{const op=cl(o.build-k);if(op<=0||o.noRings)return;const pts=rg.at.map(P);
   hg=`<polygon points="${pts.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="${rg.k=='D'?PENF:HEXF}" opacity="${op}"/>`+hg;
   rg.e.forEach(([a,b])=>{g+=line(P(a),P(b),'var(--ink)',L*.055,op)});
   if(o.rings){const c=[ox+rg.c[0]*L,oy+rg.c[1]*L];g+=`<g opacity="${op}">`+txt([c[0],c[1]-fs*.3],rg.k,'var(--mute)',fs*1.15)+(type=='gen'?txt([c[0],c[1]+fs*.75],rg.k=='D'?'5 C':'6 C','var(--mute)',fs*.62):'')+'</g>'}});
@@ -879,7 +880,9 @@ function mol(type,ox,oy,L,o){const m=MOL[type],P=k=>[ox+G[k][0]*L,oy+G[k][1]*L],
   if(m.c3=='oh'){fg+=line(p,e,H?COL.oh:'var(--ink)',L*.055,t)+`<g opacity="${t}">${txt([lp[0]-fs*.25,lp[1]],'HO','var(--ox)')}</g>`;if(o.ch)cg+=dl([lp[0]-fs*.62,lp[1]-fs*1.05],'δ+',DP)+dl([lp[0]+fs*.15,lp[1]+fs*1.05],'δ−',DM)}
   else{const n=[-d[1]*L*.07,d[0]*L*.07];fg+=line([p[0]+n[0],p[1]+n[1]],[e[0]+n[0],e[1]+n[1]],H?COL.oh:'var(--ink)',L*.05,t)+line([p[0]-n[0],p[1]-n[1]],[e[0]-n[0],e[1]-n[1]],H?COL.oh:'var(--ink)',L*.05,t)+`<g opacity="${t}">${txt(lp,'O','var(--ox)')}</g>`;if(o.ch){const cc=[ox+CA[0]*L,oy+CA[1]*L];cg+=dl([lp[0],lp[1]-fs*1.05],'δ−',DM)+dl([p[0]+(cc[0]-p[0])*.4,p[1]+(cc[1]-p[1])*.4],'δ+',DP)}}}
  // carbon 17
- if(m.c17){const p=P(17),d=[Math.cos(288*R),Math.sin(288*R)],e=[p[0]+d[0]*L*.6,p[1]+d[1]*L*.6],lp=[p[0]+d[0]*L*.95,p[1]+d[1]*L*.95];hg+=glow([lp[0]+fs*.2,lp[1]],L*.42,COL.oh);fg+=line(p,e,H?COL.oh:'var(--ink)',L*.055,t)+`<g opacity="${t}">${txt([lp[0]+fs*.3,lp[1]],'OH','var(--ox)')}</g>`;if(o.ch)cg+=dl([lp[0]-fs*.45,lp[1]-fs*1.05],'δ−',DM)+dl([lp[0]+fs*1.1,lp[1]-fs*1.05],'δ+',DP)}
+ if(m.c17&&m.c17!='acet'){const p=P(17),d=[Math.cos(288*R),Math.sin(288*R)],e=[p[0]+d[0]*L*.6,p[1]+d[1]*L*.6],lp=[p[0]+d[0]*L*.95,p[1]+d[1]*L*.95];hg+=glow([lp[0]+fs*.2,lp[1]],L*.42,COL.oh);fg+=line(p,e,H?COL.oh:'var(--ink)',L*.055,t)+`<g opacity="${t}">${txt([lp[0]+fs*.3,lp[1]],'OH','var(--ox)')}</g>`;if(o.ch)cg+=dl([lp[0]-fs*.45,lp[1]-fs*1.05],'δ−',DM)+dl([lp[0]+fs*1.1,lp[1]-fs*1.05],'δ+',DP)}
+ if(m.c17=='acet'){const p20=P(20),pO=P(22),p21=P(21),d=[pO[0]-p20[0],pO[1]-p20[1]],nl=Math.hypot(d[0],d[1]),n=[-d[1]/nl*L*.07,d[0]/nl*L*.07],e=[p20[0]+d[0]*.62,p20[1]+d[1]*.62],c=H?COL.oh:'var(--ink)';hg+=glow(pO,L*.42,COL.oh);
+  fg+=line(P(17),p20,H?COL.tail:'var(--ink)',L*.055,t)+line(p20,[p21[0],p21[1]+fs*.5],H?COL.tail:'var(--ink)',L*.055,t)+line([p20[0]+n[0],p20[1]+n[1]],[e[0]+n[0],e[1]+n[1]],c,L*.05,t)+line([p20[0]-n[0],p20[1]-n[1]],[e[0]-n[0],e[1]-n[1]],c,L*.05,t)+`<g opacity="${t}">${txt([pO[0]+fs*.1,pO[1]],'O','var(--ox)')}${txt([p21[0],p21[1]-fs*.05],'CH₃',H?COL.tail:'var(--ink)',fs*.82)}</g>`}
  // hydrocarbon tail
  if(m.tail){const ch=[[17,20],[20,21],[20,22],[22,23],[23,24],[24,25],[25,26],[25,27]];if(H)hg+=`<polyline points="${[17,20,22,23,24,25,26].map(k=>P(k).map(f1).join(',')).join(' ')}" fill="none" stroke="${COL.tail}" stroke-width="${f1(L*.55)}" stroke-linejoin="round" stroke-linecap="round" opacity="${f1(.18*t*100)/100}"/>`;
   ch.forEach(([a,b])=>{fg+=line(P(a),P(b),H?COL.tail:'var(--ink)',L*.055,t)});
@@ -914,11 +917,15 @@ setInfo();draw();requestAnimationFrame(loop);
 let pp=0,pPlay=0,pvis=false;
 const GLU=[...Array(9)].map((_,i)=>[58+(i%3)*44,96+Math.floor(i/3)*62]);
 const ACE=[...Array(18)].map((_,j)=>[226+(j%3)*38,64+Math.floor(j/3)*38]);
+const ez2=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,CX=[322,496,670],PDEF=[
+ {k:'prog',n:'Progesterone',r:'pregnancy hormone · C₂₁',ch:[['rm','Tail cut to 2 C (with C=O)',[6.35,-2.55],.75],['chg','C3: –OH → =O',[-1.7,.5],.7],['chg','C=C moves to ring A',[.35,.55],.55]]},
+ {k:'test',n:'Testosterone',r:'male sex hormone · C₁₉',ch:[['rm','Whole tail removed',[6.2,-2.3],.75],['add','–OH added at C17',[4.95,-3.25],.55],['chg','C3: –OH → =O',[-1.7,.5],.7],['chg','C=C moves to ring A',[.35,.55],.55]]},
+ {k:'estr',n:'Estradiol (estrogen)',r:'female sex hormone · C₁₈',ch:[['rm','Whole tail removed',[6.2,-2.3],.75],['add','–OH added at C17',[4.95,-3.25],.55],['rm','CH₃ removed from C10',[.87,-1.4],.5],['chg','Ring A aromatic (3 C=C)',[0,0],.8]]}];
 const CH=[396,196],PRODS=[['Testosterone','male sex hormone'],['Estradiol (estrogen)','female sex hormone'],['Progesterone','pregnancy hormone'],['Cortisol','stress hormone'],['Aldosterone','salt and water balance']];
 const hex=(c,r,fill,stroke)=>`<polygon points="${[0,1,2,3,4,5].map(k=>{const a=(60*k-30)*R;return f1(c[0]+r*Math.cos(a))+','+f1(c[1]+r*Math.sin(a))}).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
 const arr=(x1,y1,x2,y2,op,lab)=>`<g opacity="${f1(op*100)/100}"><line x1="${x1}" y1="${y1}" x2="${x2-8}" y2="${y2}" stroke="var(--mute)" stroke-width="2.5"/><path d="M${x2} ${y2}l-10 -6v12z" fill="var(--mute)"/>${lab?`<text x="${(x1+x2)/2}" y="${y1-8}" text-anchor="middle" font-size="11.5" fill="var(--mute)">${lab}</text>`:''}</g>`;
 function drawPath(){const e=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,seg=(a,b)=>e(cl((pp-a)/(b-a)));let o='';
- const sB=seg(.12,.42),sC=seg(.5,.74),sD=seg(.8,.97);
+ const sB=seg(.06,.24),sC=seg(.28,.44),mv=seg(.47,.52),PW=[[.53,.68],[.69,.83],[.84,.98]],cur=pp<.53?-1:pp<.69?0:pp<.84?1:2;
  // headings
  o+=`<text x="102" y="34" text-anchor="middle" font-size="14" font-weight="700" opacity="${f1(1-sB*.6)}">9 glucose</text><text x="102" y="52" text-anchor="middle" font-size="12" fill="var(--mute)" opacity="${f1(1-sB*.6)}">C₆H₁₂O₆</text>`;
  if(sB>0)o+=`<g opacity="${f1(Math.min(sB*2,1-sC*.6))}"><text x="264" y="34" text-anchor="middle" font-size="14" font-weight="700">18 acetyl-CoA</text><text x="264" y="52" text-anchor="middle" font-size="12" fill="var(--mute)">2-carbon units</text></g>`;
@@ -931,25 +938,33 @@ function drawPath(){const e=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,seg=(a,b)=>e(cl
   [2*i,2*i+1].forEach((j,h)=>{if(sB<=0||sC>=1)return;const a=ACE[j],st=[g[0]+(h?7:-7),g[1]],x=st[0]+(a[0]-st[0])*sB,y=st[1]+(a[1]-st[1])*sB,
    cx=x+(CH[0]+20-x)*sC,cy=y+(CH[1]-30-y)*sC,r=7+4*cl(sB*2);
    o+=`<g opacity="${f1(cl(sB*3)*(1-sC))}"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r*(1-sC*.5))}" fill="light-dark(#dbeafe,#1e3a5f)" stroke="var(--hc1)" stroke-width="2"/>${sC<.2?`<text x="${f1(cx)}" y="${f1(cy+3.5)}" text-anchor="middle" font-size="9" font-weight="700">C₂</text>`:''}</g>`})});
- // cholesterol
- if(sC>.35){const t=cl((sC-.35)/.65);o+=`<g opacity="${f1(t)}">`+mol('chol',CH[0],CH[1]+10,15,{t:1,hl:true,num:false,build:4,rings:false,lab:false,ch:false})+`<text x="${CH[0]+50}" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="var(--hc7)">Cholesterol</text><text x="${CH[0]+50}" y="270" text-anchor="middle" font-size="12" fill="var(--mute)">C₂₇ · from 18 acetyl-CoA</text></g>`}
- // products
- if(sD>0){PRODS.forEach(([n,r],k)=>{const t=cl(sD*1.6-k*.15),y=52+k*54,x=606;if(t<=0)return;
-  o+=arr(556,Math.max(150,Math.min(210,y+10)),x-6,y+10,t,'');
-  o+=`<g opacity="${f1(t)}"><rect x="${x}" y="${y-10}" width="148" height="42" rx="9" fill="var(--panel)" stroke="var(--hc7)" stroke-width="1.8"/><text x="${x+10}" y="${y+7}" font-size="13.5" font-weight="700">${n}</text><text x="${x+10}" y="${y+24}" font-size="11.5" fill="var(--mute)">${r}</text></g>`});
-  o+=`<text x="680" y="34" text-anchor="middle" font-size="14" font-weight="700" opacity="${f1(sD)}" fill="var(--hc7)">Steroid hormones</text>`}
+ if(mv>0)o=mv<1?`<g opacity="${f1(1-mv)}">${o}</g>`:'';
+ // cholesterol (slides left in step 3)
+ const cx0=CH[0]+(46-CH[0])*mv,cy0=CH[1]+10+(190-CH[1]-10)*mv,LC=15-2*mv;
+ if(sC>.35){const t=cl((sC-.35)/.65);o+=`<g opacity="${f1(t)}">`+mol('chol',cx0,cy0,LC,{t:1,hl:true,num:false,build:4,rings:false,lab:false,ch:false,mfs:8.5})+`<text x="${f1(cx0+50-6*mv)}" y="${f1(cy0+46)}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--hc7)">Cholesterol</text><text x="${f1(cx0+50-6*mv)}" y="${f1(cy0+64)}" text-anchor="middle" font-size="12" fill="var(--mute)">${mv>.5?'C₂₇ · the starting molecule':'C₂₇ · from 18 acetyl-CoA'}</text></g>`}
+ // products: each one morphs from a copy of cholesterol
+ if(mv>0){o+=arr(186,150,226,150,mv,'')+`<text x="206" y="178" text-anchor="middle" font-size="10.5" fill="var(--mute)" opacity="${f1(mv)}">enzymes</text>`;
+  const RM='light-dark(#dc2626,#f87171)',AD='light-dark(#16a34a,#4ade80)',CHG='light-dark(#d97706,#fbbf24)';
+  PDEF.forEach((d,k)=>{const u=cl((pp-PW[k][0])/(PW[k][1]-PW[k][0]));if(u<=0)return;const L=17,cx=CX[k],ox=cx-2.3*L,oy=130,fl=ez2(cl(u/.28)),mo=ez2(cl((u-.32)/.45)),bd=cl((u-.3)/.12);
+   o+=`<text x="${cx}" y="34" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--hc7)" opacity="${f1(fl)}">${d.n}</text><text x="${cx}" y="51" text-anchor="middle" font-size="11.5" fill="var(--mute)" opacity="${f1(fl)}">${d.r}</text>`;
+   if(mo<=0){const x=cx0+(ox-cx0)*fl,y=cy0+(oy-cy0)*fl,LL=LC+(L-LC)*fl;o+=`<g opacity="${f1(.35+.65*fl)}">`+mol('chol',x,y,LL,{t:1,hl:true,num:false,build:4,rings:false,lab:false,ch:false,mfs:8.5})+'</g>'}
+   else{o+=mol(d.k,ox,oy,L,{t:mo,hl:true,num:false,build:4,rings:false,lab:false,ch:false,mfs:8.5})+mol('chol',ox,oy,L,{t:1-mo,hl:true,num:false,build:4,rings:false,lab:false,ch:false,mfs:8.5,noRings:true})}
+   if(bd>0)d.ch.forEach((c,i)=>{const col=c[0]=='rm'?RM:c[0]=='add'?AD:CHG,px=ox+c[2][0]*L,py=oy+c[2][1]*L,r=c[3]*L;
+    o+=`<g opacity="${f1(bd)}"><circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(r)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${f1(px+r*.72)}" cy="${f1(py-r*.72)}" r="7.5" fill="${col}"/><text x="${f1(px+r*.72)}" y="${f1(py-r*.72+3.6)}" text-anchor="middle" font-size="10" font-weight="700" fill="light-dark(#fff,#111)">${i+1}</text></g>`;
+    const lt=cl((u-.35-i*.1)/.12);if(lt>0)o+=`<g opacity="${f1(lt)}"><circle cx="${cx-80}" cy="${206+i*24}" r="7.5" fill="${col}"/><text x="${cx-80}" y="${209.6+i*24}" text-anchor="middle" font-size="10" font-weight="700" fill="light-dark(#fff,#111)">${i+1}</text><text x="${cx-68}" y="${210+i*24}" font-size="11.5">${c[1]}</text></g>`})});
+  if(pp>=.98)o+=`<text x="490" y="322" text-anchor="middle" font-size="12" fill="var(--mute)">Also made from cholesterol: cortisol and aldosterone (adrenal glands), vitamin D and bile.</text><g font-size="11" font-weight="700"><text x="250" y="304" fill="${RM}">● removed</text><text x="330" y="304" fill="${AD}">● added</text><text x="398" y="304" fill="${CHG}">● changed / moved</text></g>`}
  $('#stpsvg').innerHTML=o;
- const st=pp<.1?0:pp<.46?1:pp<.78?2:3;
- $('#stpstep').textContent=['Start: 9 glucose molecules','Step 1: glucose → acetyl-CoA','Step 2: 18 acetyl-CoA → cholesterol','Step 3: cholesterol → steroid hormones'][st];
+ const st=pp<.05?0:pp<.26?1:pp<.46?2:3;
+ $('#stpstep').textContent=['Start: 9 glucose molecules','Step 1: glucose → acetyl-CoA','Step 2: 18 acetyl-CoA → cholesterol','Step 3: cholesterol → steroid hormones'][st]+(st==3&&cur>=0&&pp<.98?': '+PDEF[cur].n.split(' (')[0].toLowerCase():'');
  $('#stpcap').innerHTML=['Cholesterol is built from small 2-carbon units called <b>acetyl-CoA</b>. These can come from glucose. Press <b>Play</b> or drag the slider.',
   'In <b>respiration</b>, glycolysis and the link reaction turn each glucose (6 C) into <b>2 acetyl-CoA</b> (2 C each), releasing CO₂. So <b>9 glucose → 18 acetyl-CoA</b>.',
   'In the <b>liver</b>, many enzyme-controlled steps join <b>18 acetyl-CoA</b> into one <b>cholesterol</b> molecule (27 C). Some carbon is lost as CO₂ along the way.',
-  '<b>All steroid hormones are made by converting cholesterol.</b> Enzymes trim and modify its groups but keep the four-ring core: testosterone, estradiol, progesterone, cortisol and aldosterone. Cholesterol is also used to make vitamin D and bile.'][st];
+  (cur<0||pp>=.98?'<b>All steroid hormones are made by converting cholesterol.</b> Enzymes keep the four-ring core but cut off the tail and add, remove or move a few groups. The numbered circles show each change: <b style="color:light-dark(#dc2626,#f87171)">removed</b>, <b style="color:light-dark(#16a34a,#4ade80)">added</b> or <b style="color:light-dark(#d97706,#fbbf24)">changed</b>.':['<b>Cholesterol → progesterone</b> (in the ovaries, placenta and adrenal glands): enzymes cut the tail down to 2 carbons with a C=O, change the –OH at carbon 3 to =O, and move the C=C double bond from ring B to ring A.','<b>Cholesterol → testosterone</b> (in the testes, via progesterone-like steps): the whole tail is removed and an –OH is added at carbon 17. Like progesterone, carbon 3 has =O and the C=C is in ring A.','<b>Cholesterol → estradiol</b> (in the ovaries, from testosterone by the enzyme <b>aromatase</b>): the tail is gone, –OH sits at carbons 3 and 17, one CH₃ is removed and ring A becomes aromatic with 3 alternating C=C.'][cur])][st];
  $('#stpsl').value=Math.round(pp*1000);$('#stpplay').textContent=pPlay?'❚❚ Pause':pp>=1?'↺ Replay':'▶ Play'}
 $('#stpplay').addEventListener('click',()=>{if(pPlay){pPlay=0}else{if(pp>=1)pp=0;if(reduce){pp=1}else pPlay=1}drawPath()});
 $('#stpsl').addEventListener('input',e=>{pp=e.target.value/1000;pPlay=0;drawPath()});
 new IntersectionObserver(es=>{pvis=es[0].isIntersecting}).observe($('#stpath'));
-let plast=performance.now();const ploop=now=>{const dt=Math.min(.1,(now-plast)/1000);plast=now;if(pvis&&pPlay){pp=Math.min(1,pp+dt/12);if(pp>=1)pPlay=0;drawPath()}requestAnimationFrame(ploop)};
+let plast=performance.now();const ploop=now=>{const dt=Math.min(.1,(now-plast)/1000);plast=now;if(pvis&&pPlay){pp=Math.min(1,pp+dt/24);if(pp>=1)pPlay=0;drawPath()}requestAnimationFrame(ploop)};
 drawPath();requestAnimationFrame(ploop);
 }
 </script>
